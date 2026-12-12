@@ -367,7 +367,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .st-info { min-width: 0; }
     .st-name {
@@ -382,6 +382,65 @@
       font-size: 0.74rem;
       font-weight: 600;
       color: var(--text-muted);
+    }
+
+    .st-forecast-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 9px;
+      font-size: 0.76rem;
+    }
+    .fc-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fc-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .fc-desc {
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fc-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      display: block;
+    }
+    .fc-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+    .fc-prob {
+      background: var(--brand-soft);
+      color: var(--brand);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+    }
+    .fc-range {
+      color: var(--text-secondary);
+      font-size: 0.76rem;
     }
 
     .st-temps {
@@ -443,7 +502,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      padding-top: 10px;
+      padding-top: 9px;
       border-top: 1px solid #f1f5f9;
       text-align: center;
     }
@@ -508,6 +567,30 @@
       font-weight: 700;
     }
     .chart-head p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .hourly-fc-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 2px 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      scrollbar-width: none;
+    }
+    .hourly-fc-strip::-webkit-scrollbar { display: none; }
+    .h-slot {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      min-width: 66px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .h-time { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+    .h-icon { margin: 4px auto; width: 22px; height: 22px; display: grid; place-items: center; }
+    .h-temp { font-size: 0.85rem; font-weight: 700; color: var(--text-main); }
+    .h-prob { font-size: 0.65rem; font-weight: 700; color: var(--brand); margin-top: 1px; }
 
     .chart-tabs {
       display: flex;
@@ -655,9 +738,9 @@
       </div>
 
       <div class="color-legend" id="colorLegend">
-        <span id="legendMin">-5 °C</span>
+        <span id="legendMin">--</span>
         <div class="legend-bar" id="legendBar"></div>
-        <span id="legendMax">50 °C</span>
+        <span id="legendMax">--</span>
       </div>
     </section>
 
@@ -668,6 +751,7 @@
         <thead>
           <tr>
             <th>Estación</th>
+            <th>24h</th>
             <th>Alt.</th>
             <th>Actual</th>
             <th>Máx hoy</th>
@@ -687,8 +771,9 @@
     <section class="chart-card">
       <div class="chart-head">
         <h2 id="chartTitle">Evolución · Sorbas</h2>
-        <p>Toca cualquier estación arriba para ver su gráfica</p>
+        <p>Predicción próximas 24 h e histórico registrado</p>
       </div>
+      <div class="hourly-fc-strip" id="hourlyForecastStrip"></div>
       <div class="chart-tabs" id="metricTabs">
         <button type="button" class="c-tab active" data-metric="temp">Temperatura</button>
         <button type="button" class="c-tab" data-metric="hum">Humedad</button>
@@ -715,7 +800,7 @@
             <span>AMETSE</span>
           </span>
         </a>
-        <span>en Sorbas.</span>
+        <span>· Predicción: Open-Meteo</span>
       </div>
       <div>Paisajes diarios: <a class="ext-link" href="https://conociendosorbas.com" target="_blank" rel="noopener">conociendosorbas.com</a></div>
     </footer>
@@ -756,6 +841,42 @@
       { id: "ISORBA22",    nombre: "Rabía",                    zona: "Pedanías", altitud: 445 }
     ];
 
+    function obtenerIconoTiempo(code, size = 22) {
+      const c = Number(code ?? 0);
+      if (c === 0) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#F59E0B"/><g stroke="#F59E0B" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></g></svg>`;
+      }
+      if (c === 1 || c === 2) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="9" r="4" fill="#F59E0B"/><path d="M15.5 19H8a4.5 4.5 0 0 1-.4-8.98 5.5 5.5 0 0 1 10.6 1.53A3.8 3.8 0 0 1 15.5 19Z" fill="#94A3B8"/></svg>`;
+      }
+      if (c === 3) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><path d="M17.5 19H7a5 5 0 0 1-.45-9.98 6 6 0 0 1 11.6 1.65A4.2 4.2 0 0 1 17.5 19Z" fill="#64748B"/></svg>`;
+      }
+      if (c === 45 || c === 48) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></svg>`;
+      }
+      if (c >= 95) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><path d="M17.5 15H7a4.5 4.5 0 0 1-.4-8.98 5.5 5.5 0 0 1 10.6 1.53A3.8 3.8 0 0 1 17.5 15Z" fill="#475569"/><path d="M13 13l-3 5h3l-1 4 4-5h-3l0-4Z" fill="#F59E0B"/></svg>`;
+      }
+      if ((c >= 71 && c <= 77) || c === 85 || c === 86) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><path d="M17.5 15H7a4.5 4.5 0 0 1-.4-8.98 5.5 5.5 0 0 1 10.6 1.53A3.8 3.8 0 0 1 17.5 15Z" fill="#94A3B8"/><circle cx="9" cy="18.5" r="1.2" fill="#0284C7"/><circle cx="15" cy="18.5" r="1.2" fill="#0284C7"/><circle cx="12" cy="21" r="1.2" fill="#0284C7"/></svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><path d="M17.5 15H7a4.5 4.5 0 0 1-.4-8.98 5.5 5.5 0 0 1 10.6 1.53A3.8 3.8 0 0 1 17.5 15Z" fill="#64748B"/><path d="M9 17.5l-1 3M13 17.5l-1 3M17 17.5l-1 3" stroke="#0284C7" stroke-width="2" stroke-linecap="round"/></svg>`;
+    }
+
+    function describirCodigoWMO(code) {
+      const c = Number(code ?? 0);
+      if (c === 0) return "Despejado";
+      if (c === 1 || c === 2) return "Poco nuboso";
+      if (c === 3) return "Nuboso";
+      if (c === 45 || c === 48) return "Niebla";
+      if (c >= 51 && c <= 57) return "Llovizna";
+      if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return "Lluvia";
+      if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "Nieve";
+      if (c >= 95) return "Tormenta";
+      return "Variable";
+    }
+
     function interpolarEscala(valor, paradas) {
       const p0 = paradas[0];
       if (valor <= p0.v) return `rgb(${p0.c[0]}, ${p0.c[1]}, ${p0.c[2]})`;
@@ -776,17 +897,6 @@
       return "#cbd5e1";
     }
 
-    const ESCALA_TEMPERATURA = [
-      { v: -15, c: [15, 23, 82] },
-      { v: -5,  c: [29, 78, 216] },
-      { v: 6,   c: [6, 182, 212] },
-      { v: 17,  c: [16, 185, 129] },
-      { v: 28,  c: [250, 204, 21] },
-      { v: 39,  c: [249, 115, 22] },
-      { v: 50,  c: [220, 38, 38] },
-      { v: 60,  c: [127, 29, 29] }
-    ];
-
     const ESCALA_LLUVIA_DIARIA = [
       { v: 0,   c: [255, 255, 255] },
       { v: 10,  c: [22, 163, 74] },
@@ -805,19 +915,26 @@
     function obtenerColorMarco(valor, metric, minDinamico, maxDinamico) {
       if (valor === null || valor === undefined || isNaN(valor)) return "#cbd5e1";
 
-      if (esParametroTemperatura(metric)) {
-        return interpolarEscala(valor, ESCALA_TEMPERATURA);
-      }
-
-      if (metric === "lluvia") {
-        return interpolarEscala(Math.max(0, valor), ESCALA_LLUVIA_DIARIA);
-      }
-
       const ini = minDinamico;
       const fin = maxDinamico > minDinamico ? maxDinamico : minDinamico + 1;
       const p25 = ini + (fin - ini) * 0.25;
       const p50 = ini + (fin - ini) * 0.50;
       const p75 = ini + (fin - ini) * 0.75;
+
+      /* Degradado continuo puro de Azul (valor más bajo) a Rojo (valor más alto) */
+      if (esParametroTemperatura(metric)) {
+        return interpolarEscala(valor, [
+          { v: ini, c: [29, 78, 216] },     // Azul intenso (valor más bajo)
+          { v: p25, c: [59, 130, 246] },    // Azul medio
+          { v: p50, c: [139, 92, 246] },    // Violeta intermedio azul-rojo
+          { v: p75, c: [239, 68, 68] },     // Rojo claro
+          { v: fin, c: [185, 28, 28] }      // Rojo intenso (valor más alto)
+        ]);
+      }
+
+      if (metric === "lluvia") {
+        return interpolarEscala(Math.max(0, valor), ESCALA_LLUVIA_DIARIA);
+      }
 
       if (metric === "hum" || metric === "lluvia_anual") {
         return interpolarEscala(valor, [
@@ -860,9 +977,9 @@
       const lBar = document.getElementById("legendBar");
 
       if (esParametroTemperatura(metric)) {
-        lMin.textContent = "-5 °C";
-        lMax.textContent = "50 °C";
-        lBar.style.background = "linear-gradient(90deg, #1d4ed8 0%, #06b6d4 20%, #10b981 40%, #facc15 60%, #f97316 80%, #dc2626 100%)";
+        lMin.textContent = `${Number(minDinamico.toFixed(1))} °C`;
+        lMax.textContent = `${Number(maxDinamico.toFixed(1))} °C`;
+        lBar.style.background = "linear-gradient(90deg, #1d4ed8 0%, #3b82f6 25%, #8b5cf6 50%, #ef4444 75%, #b91c1c 100%)";
         return;
       }
 
@@ -923,6 +1040,29 @@
       });
     }
 
+    function construirPrediccionSimulada(baseTemp, i) {
+      const code = i % 4 === 0 ? 1 : i % 4 === 1 ? 0 : i % 4 === 2 ? 2 : 3;
+      const tramos = [];
+      for (let h = 0; h < 24; h += 3) {
+        const hora = `${String((new Date().getHours() + h) % 24).padStart(2, "0")}:00`;
+        const delta = Math.sin((h - 6) / 24 * Math.PI * 2) * 3.8;
+        tramos.push({
+          hora,
+          temp: Number((baseTemp + delta).toFixed(1)),
+          prob: code >= 3 ? 15 : 0,
+          code
+        });
+      }
+      return {
+        code,
+        texto: describirCodigoWMO(code),
+        temp_min: Number((baseTemp - 3.5).toFixed(1)),
+        temp_max: Number((baseTemp + 4.2).toFixed(1)),
+        prob_lluvia: code >= 3 ? 15 : 0,
+        tramos
+      };
+    }
+
     function generarSimulacion() {
       const ahora = new Date();
       const estaciones = FALLBACK_STATIONS.map((s, i) => {
@@ -940,7 +1080,8 @@
           racha: Number((12 + (i * 3.1) % 24).toFixed(1)),
           lluvia: 0.0,
           lluvia_anual: Number((185.0 + i * 11.4).toFixed(1)),
-          presion: Number((1018.8 - i * 0.6).toFixed(1))
+          presion: Number((1018.8 - i * 0.6).toFixed(1)),
+          prediccion_24h: construirPrediccionSimulada(baseTemp, i)
         };
       });
 
@@ -972,6 +1113,66 @@
       };
     }
 
+    async function completarPrediccionesEnVivo(estaciones) {
+      const faltan = estaciones.some(e => !e.prediccion_24h);
+      if (!faltan) return;
+
+      try {
+        const res = await fetch(
+          "https://api.open-meteo.com/v1/forecast?latitude=37.0976&longitude=-2.1235&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Europe%2FMadrid&forecast_days=2"
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        const h = data.hourly || {};
+        const times = h.time || [];
+        const temps = h.temperature_2m || [];
+        const probs = h.precipitation_probability || [];
+        const codes = h.weather_code || [];
+
+        const nowIso = new Date().toISOString().slice(0, 13) + ":00";
+        let idx0 = times.findIndex(t => t >= nowIso);
+        if (idx0 < 0) idx0 = 0;
+
+        const sliceT = times.slice(idx0, idx0 + 24);
+        const sliceTemp = temps.slice(idx0, idx0 + 24).filter(v => v !== null);
+        const sliceProb = probs.slice(idx0, idx0 + 24).filter(v => v !== null);
+        const sliceCode = codes.slice(idx0, idx0 + 24).filter(v => v !== null);
+
+        const baseMin = Math.min(...sliceTemp);
+        const baseMax = Math.max(...sliceTemp);
+        const maxProb = sliceProb.length ? Math.max(...sliceProb) : 0;
+        const domCode = sliceCode.length ? Math.max(...sliceCode) : 0;
+
+        const tramosBase = [];
+        for (let k = 0; k < Math.min(24, sliceT.length); k += 3) {
+          tramosBase.push({
+            hora: sliceT[k].slice(-5),
+            temp: temps[idx0 + k],
+            prob: probs[idx0 + k] || 0,
+            code: codes[idx0 + k] || 0
+          });
+        }
+
+        estaciones.forEach(e => {
+          if (e.prediccion_24h) return;
+          const diffAlt = (e.altitud ?? 409) - 409;
+          const ajuste = Number((-diffAlt * 0.0065).toFixed(1));
+          e.prediccion_24h = {
+            code: domCode,
+            texto: describirCodigoWMO(domCode),
+            temp_min: Number((baseMin + ajuste).toFixed(1)),
+            temp_max: Number((baseMax + ajuste).toFixed(1)),
+            prob_lluvia: maxProb,
+            tramos: tramosBase.map(tr => ({
+              ...tr,
+              temp: tr.temp !== null ? Number((tr.temp + ajuste).toFixed(1)) : null
+            }))
+          };
+        });
+      } catch (err) {
+      }
+    }
+
     async function cargarDatos() {
       let simulado = false;
       try {
@@ -985,6 +1186,7 @@
         if (diffMin > 45) simulado = true;
 
         appData = { ...json, simulado };
+        await completarPrediccionesEnVivo(appData.estaciones || []);
       } catch (e) {
         appData = generarSimulacion();
       }
@@ -1034,7 +1236,6 @@
         e.nombre.toLowerCase().includes(filtro)
       );
 
-      // Todo de mayor a menor, excepto temp_min (mínima hoy) y temp_min_anual (mínima anual) que van de menor a mayor
       const esAscendente = sortMetric === "temp_min" || sortMetric === "temp_min_anual";
 
       return [...filtradas].sort((a, b) => {
@@ -1113,6 +1314,23 @@
         const principal = formatearDatoPrincipal(e, anioTxt);
         const colorMarco = obtenerColorMarco(e[sortMetric], sortMetric, minDinamico, maxDinamico);
 
+        const fc = e.prediccion_24h;
+        const bloquePrediccion = fc ? `
+          <div class="st-forecast-strip">
+            <div class="fc-left">
+              <div class="fc-icon">${obtenerIconoTiempo(fc.code, 22)}</div>
+              <div>
+                <span class="fc-tag">Próx. 24 h</span>
+                <div class="fc-desc">${fc.texto}</div>
+              </div>
+            </div>
+            <div class="fc-right">
+              ${fc.prob_lluvia >= 15 ? `<span class="fc-prob">☂ ${fc.prob_lluvia}%</span>` : ""}
+              <span class="fc-range">${fc.temp_min}° / ${fc.temp_max}°</span>
+            </div>
+          </div>
+        ` : "";
+
         const primerDato = sortMetric === "temp"
           ? `<div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>`
           : `<div class="sub-box"><span class="sub-lbl">Actual</span><span class="sub-val">${tempTxt}</span></div>`;
@@ -1139,6 +1357,7 @@
                 </div>
               </div>
             </div>
+            ${bloquePrediccion}
             <div class="st-sub-grid">
               ${primerDato}
               ${datoViento}
@@ -1163,10 +1382,12 @@
         const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia}` : "0";
         const lluviaAnioTxt = e.lluvia_anual !== null && e.lluvia_anual !== undefined ? `${e.lluvia_anual}` : "0";
         const colorMarco = obtenerColorMarco(e[sortMetric], sortMetric, minDinamico, maxDinamico);
+        const fcIcon = e.prediccion_24h ? obtenerIconoTiempo(e.prediccion_24h.code, 18) : "--";
 
         return `
           <tr class="${e.id === selectedId ? "active-row" : ""}" style="border-left: 5px solid ${colorMarco}" onclick="seleccionarEstacion('${e.id}')">
             <td><strong>${e.nombre}</strong></td>
+            <td>${fcIcon}</td>
             <td>${altTxt}</td>
             <td><strong>${tempTxt}</strong></td>
             <td style="color:var(--warm)">${maxTxt}</td>
@@ -1189,6 +1410,23 @@
 
       const altLabel = est.altitud ? ` · ${est.altitud} m` : "";
       document.getElementById("chartTitle").textContent = `Evolución · ${est.nombre}${altLabel}`;
+
+      const strip = document.getElementById("hourlyForecastStrip");
+      const tramos = (est.prediccion_24h && est.prediccion_24h.tramos) || [];
+      if (tramos.length) {
+        strip.style.display = "flex";
+        strip.innerHTML = tramos.map(tr => `
+          <div class="h-slot">
+            <div class="h-time">${tr.hora}</div>
+            <div class="h-icon">${obtenerIconoTiempo(tr.code, 22)}</div>
+            <div class="h-temp">${tr.temp !== null ? tr.temp + "°" : "--"}</div>
+            ${tr.prob >= 15 ? `<div class="h-prob">☂ ${tr.prob}%</div>` : ""}
+          </div>
+        `).join("");
+      } else {
+        strip.style.display = "none";
+      }
+
       const serie = (appData.historial && appData.historial[est.id]) || [];
       const labels = serie.map(p => p.t);
       const valores = serie.map(p => p[selectedMetric]);
