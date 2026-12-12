@@ -50,7 +50,7 @@ def obtener_foto_diaria(fecha_str, datos_previos):
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MeteoSorbasBot/1.0"
     }
 
-    # 1. Intentar obtener medios de paisaje desde la API REST de WordPress de conociendosorbas.es
+    # 1. Intentar obtener medios de paisaje desde la API REST de WordPress de conociendosorbas.com
     try:
         api_wp = f"{DOMINIO_FOTOS}/wp-json/wp/v2/media?per_page=50&media_type=image"
         req = urllib.request.Request(api_wp, headers=headers)
@@ -71,7 +71,7 @@ def obtener_foto_diaria(fecha_str, datos_previos):
     except Exception:
         pass
 
-    # 2. Si no hubo resultados por API, extraer imágenes directamente del HTML de conociendosorbas.es
+    # 2. Si no hubo resultados por API, extraer imágenes directamente del HTML de conociendosorbas.com
     if not candidatas:
         rutas_explorar = [
             f"{DOMINIO_FOTOS}/",
