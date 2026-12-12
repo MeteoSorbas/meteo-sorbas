@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 URL_BASE = "https://redmeteo.ametse.org/estacion.php?eid="
-DOMINIO_FOTOS = "https://conociendosorbas.es"
+DOMINIO_FOTOS = "https://conociendosorbas.com"
 ARCHIVO_ESTACIONES = "estaciones.json"
 ARCHIVO_SALIDA = "datos.json"
 MAX_PUNTOS_HISTORIAL = 2016  # 7 días a intervalos de ~5 min
