@@ -52,7 +52,7 @@
       min-height: 270px;
       background-color: #1e293b;
       background-image:
-        linear-gradient(180deg, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0.82) 100%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0.84) 100%),
         var(--bg-photo, none);
       background-size: cover;
       background-position: center;
@@ -135,6 +135,29 @@
       align-items: flex-end;
       flex-wrap: wrap;
       gap: 16px;
+    }
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero-logo-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .hero-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
     .hero-title h1 {
       font-family: 'Fraunces', Georgia, serif;
@@ -467,15 +490,46 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       font-size: 0.82rem;
       color: var(--text-muted);
     }
-    footer a { color: var(--brand); font-weight: 600; text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    .footer-ametse {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ametse-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 8px;
+      color: var(--text-main);
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .ametse-badge:hover {
+      border-color: var(--brand);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .ametse-badge img {
+      height: 20px;
+      width: auto;
+      display: block;
+    }
+    footer a.photo-link { color: var(--brand); font-weight: 600; text-decoration: none; }
+    footer a.photo-link:hover { text-decoration: underline; }
 
     @media (max-width: 640px) {
       .hero-banner { padding: 18px 16px 26px; min-height: 230px; }
+      .hero-logo-box { width: 52px; height: 52px; border-radius: 13px; }
       .main-container { padding: 0 12px 32px; }
       .stations-grid { grid-template-columns: 1fr; }
       .select-clean { width: 100%; min-width: 0; }
@@ -496,9 +550,21 @@
       </div>
 
       <div class="hero-title-row">
-        <div class="hero-title">
-          <h1>MeteoSorbas</h1>
-          <p>Seguimiento climático en tiempo real de los núcleos y pedanías de Sorbas (Almería)</p>
+        <div class="hero-brand">
+          <!-- Logo MeteoSorbas (usa logo-meteosorbas.png si lo subes al repo, o muestra el emblema oficial SVG) -->
+          <div class="hero-logo-box" aria-label="Logotipo MeteoSorbas">
+            <img src="logo-meteosorbas.png" alt="Logo MeteoSorbas" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <svg style="display:none;" width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="44" cy="20" r="9" fill="#FBBF24" />
+              <path d="M10 44L24 26L35 38L44 29L54 44H10Z" fill="#E2E8F0" />
+              <path d="M24 26L31 34L26 37L20 33L24 26Z" fill="#FFFFFF" />
+              <path d="M8 49C16 46 24 52 32 49C40 46 48 52 56 49" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="hero-title">
+            <h1>MeteoSorbas</h1>
+            <p>Seguimiento climático en tiempo real de los núcleos y pedanías de Sorbas (Almería)</p>
+          </div>
         </div>
         <a id="photoLink" class="photo-credit-badge" href="https://conociendosorbas.com" target="_blank" rel="noopener">
           Paisaje del día · Conociendo Sorbas ↗
@@ -582,8 +648,23 @@
     </section>
 
     <footer>
-      <div>Datos meteorológicos recogidos de la red colaboradora <strong>AMETSE</strong> en el municipio de Sorbas.</div>
-      <div>Fotografía diaria de paisajes: <a href="https://conociendosorbas.com" target="_blank" rel="noopener">conociendosorbas.com</a></div>
+      <div class="footer-ametse">
+        <span>Datos meteorológicos de la red colaboradora</span>
+        <!-- Logo AMETSE (usa logo-ametse.png si lo subes al repo, o muestra el emblema SVG de AMETSE) -->
+        <a class="ametse-badge" href="https://redmeteo.ametse.org" target="_blank" rel="noopener" title="Asociación Meteorológica del Sureste">
+          <img src="logo-ametse.png" alt="Logo AMETSE" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+          <span style="display:none; align-items:center; gap:6px;">
+            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="16" cy="16" r="14" fill="#0F4C81" />
+              <circle cx="21" cy="11" r="4" fill="#F59E0B" />
+              <path d="M7 21C10 18 14 18 17 21C20 24 23 23 25 20" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+            <span>AMETSE</span>
+          </span>
+        </a>
+        <span>en el municipio de Sorbas.</span>
+      </div>
+      <div>Fotografía diaria de paisajes: <a class="photo-link" href="https://conociendosorbas.com" target="_blank" rel="noopener">conociendosorbas.com</a></div>
     </footer>
   </main>
 
