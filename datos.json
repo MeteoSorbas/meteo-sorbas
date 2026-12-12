@@ -1,10 +1,10 @@
 {
-  "actualizado_iso": "2026-12-12T23:52:04.797453+00:00",
-  "actualizado_texto": "00:52",
+  "actualizado_iso": "2026-12-12T23:59:02.859207+00:00",
+  "actualizado_texto": "00:59",
   "anio_natural": "2026",
   "foto_fecha": "2026-12-13",
   "foto_fondo": "https://conociendosorbas.com/wp-content/uploads/2026/03/LG8_3245.webp",
-  "debug_ametse": "",
+  "debug_ametse": "URLS:['https://fonts.googleapis.com/css?family=Open+Sans|Roboto+Condensed', ', Open Sans, Trebuchet MS, Verdana;\\n  font-size:0.6em;\\n  color: coral;\\n  font-weight: italic;\\n}\\n.estacionuno {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tmin-width: 400px;\\n\\tfont-size: 30px;\\n\\tcolor: white;\\n\\tborder: 0px;\\n\\ttext-shadow: 2px 2px 4px #000000;\\n}\\n\\n.Temperatura {\\n\\tfont-size: 70px;\\n}\\n.Humedad {\\n\\tfont-size: 55px;\\n}\\n.thmax {\\n\\tcolor: Crimson;\\n}\\n.thmin {\\n\\tcolor: MediumTurquoise;\\n}\\n\\n.hrdivisor {\\n\\twidth :80%;\\n\\tborder: 1px solid black;\\n\\topacity: 0.2;\\n}\\n\\n.ffecha {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tcolor :gray;\\n\\tfont-size: 10px;\\n\\tposition: absolute;\\n\\tright: 2px;\\n\\ttop:0px;\\n\\tdisplay: inline-block;\\n\\ttext-align: right;\\n\\tz-index: 100;\\n}\\n.divoverflow {\\nheight :400px;\\nwidth: 800px;\\noverflow-y :scroll;\\n}\\n\\n.infolluvia {\\n\\tfont-size:10px;\\n\\tcolor:lightgray;\\n\\tdisplay:block;\\n}\\n\\t.outerrotated {\\n\\t\\tdisplay: table;\\n\\t\\t width: 30%;\\n\\t\\t height: 30%;\\n\\t}\\n\\t.image_std {\\n\\t\\tbackground: url(img/wdir.png) no-repeat;\\n\\t\\twidth:32px; height:32px;\\n\\t\\tdisplay: table-cell;\\n\\t\\ttext-align: center;\\n\\t\\tvertical-align: middle;\\n\\t}\\n\\t\\n.tablainfo {\\n\\tfont-family: Roboto Condensed;\\n\\tbackground-color:white;\\n\\tborder-radius: 10px;\\n\\tfont-size:15px;\\n\\tborder-color:white;\\n\\twidth: 100%;\\n\\tmax-width: 900px;\\n\\t!margin-bottom: 5px;\\n    margin-top: 15px;\\n}\\n.tablainfo th {\\n\\tborder:0px;\\n\\tfont-size:20px;\\n    padding-top: 7px;\\n\\tpadding-bottom: 10px;\\n\\tborder-bottom: 2px solid black;\\n\\tbackground-color:white;\\n}\\n.tablainfo .campo {\\n\\ttext-align: right !important;\\n\\tbackground-color: WhiteSmoke;\\n\\tfont-weight: bold;\\n\\tborder-radius: 3px;\\n}\\n.tablainfo .dato {\\n\\ttext-align: left;\\n\\tfont-size:18px;\\n\\tbackground-color:white;\\n}\\n\\n#tabladedatos {\\n\\tfont-family: Roboto Condensed;\\n\\tmargin-bottom: 10px;\\n    margin-top: 10px;\\n\\tfont-size: 1.2em;\\n\\twidth: 100%;\\n\\tmax-width: 900px;\\n}\\n@media only screen and (min-width: 900px) {\\n\\n\\tcanvas {\\n\\tpadding: 10px;\\n\\t}\\n\\t\\n\\t.mapa {\\n\\theight: 500px;\\n\\t}\\n\\t\\n\\t.estacionuno {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tmin-width: 400px;\\n\\tfont-size: 20px;\\n\\tcolor: white;\\n\\tborder: 0px;\\n\\ttext-shadow: 2px 2px 4px #000000;\\n}\\n\\n.Temperatura {\\n\\tfont-size: 50px;\\n}\\n.Humedad {\\n\\tfont-size: 40px;\\n}\\n\\n}\\n\\nmain {\\n  width: 800px;\\n  padding: 5px;\\n  box-sizing: border-box;\\n  margin: 0 auto;\\n  background-color: #eee;\\n}\\n\\n.btn {\\n  display: inline-block;\\n  background-color: firebrick;\\n  padding: 6px 12px;\\n  color: #fff;\\n  border-radius: 18px;\\n  text-decoration: none;\\n  transition: 0.3s;\\n}\\n\\n.btn:hover {\\n  filter: brightness(1.1);\\n}\\n\\n.hes-gallery {\\n  display: grid;\\n  grid-template-columns: 1fr 1fr 1fr 1fr;\\n  grid-gap: 10px;\\n  padding: 10px;\\n  columns: 4;\\n}\\n\\n.hes-gallery img {\\n  width: 100%;\\n  object-fit: cover;\\n  transition: 0.3s;\\n  cursor: pointer;\\n}\\n\\n.hes-gallery img:hover {\\n  transform: scale(1.04);\\n  box-shadow: 2px 2px 6px #555;\\n}\\n\\nh2 {\\n  margin-top: 30px;\\n  margin-bottom: 5px;\\n  font-variant: small-caps;\\n  text-align: center;\\n  color: #481212;\\n}\\n.elink {\\ncolor:orange!important;\\nvisited:orange;\\nfont: 15px!important;\\n}\\n\\np {\\n  margin: 0;\\n}\\n\\n@media (max-width: 800px) {\\n  main {\\n    width: 100%;\\n  }\\n  header img {\\n    width: 80%;\\n    object-fit: contain;\\n  }\\n  .hes-gallery {\\n    grid-template-columns: 1fr 1fr 1fr;\\n  }\\n}\\n\\n@media (max-width: 500px) {\\n  .hes-gallery {\\n    grid-template-columns: 1fr 1fr;\\n  }\\n}\\n\\n\\n#hg-subtext {\\n\\tfont-family:   Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n}\\n\\n.boton\\n{\\nborder: 15px solid #202f4c;\\nbackground-color: #202f4c;\\ntext-align: center;\\nfont-family: ', 'Datos entre 13/12/2026 00:00 y 13/12/2026 00:59', 'Lluvia anual', 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js', ' class=mapa src=mapa.php?estacion=ISORBA2&dia=></iframe>\\n<div >\\n<center>\\n<a href=', './estacion.php?eid=ISORBA2&dia=&cd=24h', './estacion.php?eid=ISORBA2&dia=&cd=dia'] || JS:  \nChart.defaults.global.defaultFontColor = 'black';\nChart.defaults.global.defaultFontFamily = \"'Roboto Condensed','Open Sans', 'Verdana'\";\n\nvar TempHum = document.getElementById('grafico1');\nvar timeFormat = 'DD/MM/YYYY || EXTRA:[('./estacion.php?eid=ISORBA2&dia=&cd=24h', \"\\n<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />\\n<head>\\n<meta http-equiv='refresh' content='300'>\\n<meta name='vie\"), ('./estacion.php?eid=ISORBA2&dia=&cd=dia', \"\\n<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />\\n<head>\\n<meta http-equiv='refresh' content='300'>\\n<meta name='vie\")]",
   "acumulado_anual": {
     "ISORBA2": {
       "total": 0.0,
@@ -77,72 +77,72 @@
   },
   "extremos_anuales": {
     "ISORBA2": {
-      "max": 5.1,
-      "min": 5.1
+      "max": 42.9,
+      "min": 1.0
     },
     "ISORBAS2": {
-      "max": null,
-      "min": null
+      "max": 24.0,
+      "min": 1.4
     },
     "ISORBA9": {
-      "max": 8.4,
-      "min": 8.4
+      "max": 8.8,
+      "min": 1.4
     },
     "ISORBA24": {
-      "max": 8.6,
-      "min": 8.6
-    },
-    "ISORBA23": {
-      "max": 9.1,
-      "min": 9.1
-    },
-    "ISORBA18": {
-      "max": 7.2,
-      "min": 7.2
-    },
-    "ISORBA16": {
-      "max": 8.2,
-      "min": 8.2
-    },
-    "ISORBA17": {
-      "max": 8.5,
-      "min": 8.5
-    },
-    "ISORBA15": {
-      "max": 6.9,
-      "min": 6.9
-    },
-    "ISORBA20": {
-      "max": 6.4,
-      "min": 6.4
-    },
-    "ISORBA13": {
-      "max": 8.2,
-      "min": 8.2
-    },
-    "ISORBA4": {
-      "max": 6.1,
+      "max": 19.7,
       "min": 6.1
     },
+    "ISORBA23": {
+      "max": 22.9,
+      "min": 0.7
+    },
+    "ISORBA18": {
+      "max": 20.8,
+      "min": 1.4
+    },
+    "ISORBA16": {
+      "max": 20.6,
+      "min": 0.4
+    },
+    "ISORBA17": {
+      "max": 20.8,
+      "min": 3.6
+    },
+    "ISORBA15": {
+      "max": 20.8,
+      "min": 2.2
+    },
+    "ISORBA20": {
+      "max": 15.8,
+      "min": 4.2
+    },
+    "ISORBA13": {
+      "max": 19.3,
+      "min": 1.4
+    },
+    "ISORBA4": {
+      "max": 21.6,
+      "min": 2.7
+    },
     "ISORBA7": {
-      "max": 9.3,
-      "min": 9.3
+      "max": 20.1,
+      "min": 7.9
     },
     "IANDALUC124": {
-      "max": 5.7,
+      "max": 24.4,
       "min": 5.7
     },
     "ISORBA19": {
-      "max": 9.3,
-      "min": 9.3
+      "max": 40.9,
+      "min": 5.4
     },
     "ISORBA26": {
-      "max": 4.6,
-      "min": 4.6
+      "max": 19.6,
+      "min": 1.2
     },
     "ISORBA22": {
-      "max": 6.1,
-      "min": 6.1
+      "max": 20.7,
+      "min": 4.2
     }
   },
   "estaciones": [
@@ -164,7 +164,7 @@
         "code": 1,
         "texto": "Poco nuboso",
         "temp_min": 4.8,
-        "temp_max": 16.2,
+        "temp_max": 16.0,
         "prob_lluvia": 0,
         "tramos": [
           {
@@ -175,19 +175,19 @@
           },
           {
             "hora": "03:00",
-            "temp": 6.1,
+            "temp": 6.3,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "06:00",
-            "temp": 5.1,
+            "temp": 5.2,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "09:00",
-            "temp": 5.3,
+            "temp": 5.4,
             "prob": 0,
             "code": 0
           },
@@ -199,29 +199,29 @@
           },
           {
             "hora": "15:00",
-            "temp": 16.2,
+            "temp": 15.9,
             "prob": 0,
             "code": 1
           },
           {
             "hora": "18:00",
-            "temp": 13.0,
+            "temp": 12.8,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "21:00",
-            "temp": 7.7,
+            "temp": 7.6,
             "prob": 0,
-            "code": 0
+            "code": 1
           }
         ]
       },
       "lluvia_anual": 142.9,
-      "temp_max": 5.1,
+      "temp_max": 42.9,
       "temp_min": 5.1,
-      "temp_max_anual": 5.1,
-      "temp_min_anual": 5.1
+      "temp_max_anual": 42.9,
+      "temp_min_anual": 1.0
     },
     {
       "id": "ISORBAS2",
@@ -241,7 +241,7 @@
         "code": 1,
         "texto": "Poco nuboso",
         "temp_min": 4.1,
-        "temp_max": 15.5,
+        "temp_max": 15.3,
         "prob_lluvia": 0,
         "tramos": [
           {
@@ -252,19 +252,19 @@
           },
           {
             "hora": "03:00",
-            "temp": 5.4,
+            "temp": 5.6,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "06:00",
-            "temp": 4.4,
+            "temp": 4.5,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "09:00",
-            "temp": 4.6,
+            "temp": 4.7,
             "prob": 0,
             "code": 0
           },
@@ -276,29 +276,29 @@
           },
           {
             "hora": "15:00",
-            "temp": 15.5,
+            "temp": 15.2,
             "prob": 0,
             "code": 1
           },
           {
             "hora": "18:00",
-            "temp": 12.3,
+            "temp": 12.1,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "21:00",
-            "temp": 7.0,
+            "temp": 6.9,
             "prob": 0,
-            "code": 0
+            "code": 1
           }
         ]
       },
       "lluvia_anual": 82.0,
-      "temp_max": null,
-      "temp_min": null,
-      "temp_max_anual": null,
-      "temp_min_anual": null
+      "temp_max": 21.2,
+      "temp_min": 10.6,
+      "temp_max_anual": 24.0,
+      "temp_min_anual": 1.4
     },
     {
       "id": "ISORBA9",
@@ -306,8 +306,8 @@
       "zona": "Pedanías",
       "altitud": 436,
       "online": true,
-      "temp": 8.4,
-      "hum": 86.0,
+      "temp": 8.2,
+      "hum": 87.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
@@ -318,7 +318,7 @@
         "code": 1,
         "texto": "Poco nuboso",
         "temp_min": 4.9,
-        "temp_max": 16.3,
+        "temp_max": 16.1,
         "prob_lluvia": 0,
         "tramos": [
           {
@@ -329,167 +329,13 @@
           },
           {
             "hora": "03:00",
-            "temp": 6.2,
+            "temp": 6.4,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "06:00",
-            "temp": 5.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 13.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.8,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 103.2,
-      "temp_max": 8.4,
-      "temp_min": 8.4,
-      "temp_max_anual": 8.4,
-      "temp_min_anual": 8.4
-    },
-    {
-      "id": "ISORBA24",
-      "nombre": "El Granadino",
-      "zona": "Pedanías",
-      "altitud": 357,
-      "online": true,
-      "temp": 8.6,
-      "hum": 89.0,
-      "viento": null,
-      "racha": null,
-      "lluvia": 0.0,
-      "presion": null,
-      "radiacion": null,
-      "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.5,
-        "temp_max": 16.7,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 6.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 15.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.5,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.9,
-            "prob": 0,
-            "code": 1
-          }
-        ]
-      },
-      "lluvia_anual": 54.6,
-      "temp_max": 8.6,
-      "temp_min": 8.6,
-      "temp_max_anual": 8.6,
-      "temp_min_anual": 8.6
-    },
-    {
-      "id": "ISORBA23",
-      "nombre": "Gacia Bajo",
-      "zona": "Pedanías",
-      "altitud": 434,
-      "online": true,
-      "temp": 9.1,
-      "hum": 94.0,
-      "viento": 0.0,
-      "racha": null,
-      "lluvia": 0.0,
-      "presion": null,
-      "radiacion": null,
-      "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.9,
-        "temp_max": 16.4,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.2,
+            "temp": 5.3,
             "prob": 0,
             "code": 0
           },
@@ -501,45 +347,45 @@
           },
           {
             "hora": "12:00",
-            "temp": 15.0,
+            "temp": 14.9,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "15:00",
-            "temp": 16.3,
+            "temp": 16.0,
             "prob": 0,
             "code": 1
           },
           {
             "hora": "18:00",
-            "temp": 13.1,
+            "temp": 12.9,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "21:00",
-            "temp": 7.9,
+            "temp": 7.7,
             "prob": 0,
-            "code": 0
+            "code": 1
           }
         ]
       },
-      "lluvia_anual": 177.0,
-      "temp_max": 9.1,
-      "temp_min": 9.1,
-      "temp_max_anual": 9.1,
-      "temp_min_anual": 9.1
+      "lluvia_anual": 103.2,
+      "temp_max": 8.4,
+      "temp_min": 3.2,
+      "temp_max_anual": 8.8,
+      "temp_min_anual": 1.4
     },
     {
-      "id": "ISORBA18",
-      "nombre": "Gafarillos",
+      "id": "ISORBA24",
+      "nombre": "El Granadino",
       "zona": "Pedanías",
-      "altitud": 355,
+      "altitud": 357,
       "online": true,
-      "temp": 7.2,
-      "hum": 95.0,
-      "viento": 0.0,
+      "temp": 8.4,
+      "hum": 91.0,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
@@ -548,15 +394,15 @@
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
-        "temp_min": 4.5,
-        "temp_max": 16.7,
+        "temp_min": 4.6,
+        "temp_max": 16.5,
         "prob_lluvia": 0,
         "tramos": [
           {
             "hora": "00:00",
-            "temp": 6.6,
+            "temp": 6.7,
             "prob": 0,
-            "code": 1
+            "code": 0
           },
           {
             "hora": "03:00",
@@ -566,7 +412,7 @@
           },
           {
             "hora": "06:00",
-            "temp": 4.7,
+            "temp": 4.8,
             "prob": 0,
             "code": 0
           },
@@ -584,7 +430,7 @@
           },
           {
             "hora": "15:00",
-            "temp": 16.5,
+            "temp": 16.2,
             "prob": 0,
             "code": 1
           },
@@ -592,21 +438,175 @@
             "hora": "18:00",
             "temp": 12.9,
             "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "21:00",
+            "temp": 8.2,
+            "prob": 0,
+            "code": 0
+          }
+        ]
+      },
+      "lluvia_anual": 54.6,
+      "temp_max": 19.7,
+      "temp_min": 6.1,
+      "temp_max_anual": 19.7,
+      "temp_min_anual": 6.1
+    },
+    {
+      "id": "ISORBA23",
+      "nombre": "Gacia Bajo",
+      "zona": "Pedanías",
+      "altitud": 434,
+      "online": true,
+      "temp": 8.9,
+      "hum": 94.0,
+      "viento": 0.0,
+      "racha": null,
+      "lluvia": 0.0,
+      "presion": null,
+      "radiacion": null,
+      "uv": null,
+      "prediccion_24h": {
+        "code": 1,
+        "texto": "Poco nuboso",
+        "temp_min": 5.0,
+        "temp_max": 16.2,
+        "prob_lluvia": 0,
+        "tramos": [
+          {
+            "hora": "00:00",
+            "temp": 7.3,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "03:00",
+            "temp": 6.4,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "06:00",
+            "temp": 5.3,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "09:00",
+            "temp": 5.6,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "12:00",
+            "temp": 15.0,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "15:00",
+            "temp": 16.1,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "18:00",
+            "temp": 13.0,
+            "prob": 0,
             "code": 0
           },
           {
             "hora": "21:00",
-            "temp": 7.9,
+            "temp": 7.8,
             "prob": 0,
             "code": 1
           }
         ]
       },
+      "lluvia_anual": 177.0,
+      "temp_max": 22.9,
+      "temp_min": 6.9,
+      "temp_max_anual": 22.9,
+      "temp_min_anual": 0.7
+    },
+    {
+      "id": "ISORBA18",
+      "nombre": "Gafarillos",
+      "zona": "Pedanías",
+      "altitud": 355,
+      "online": true,
+      "temp": 7.0,
+      "hum": 95.0,
+      "viento": 0.0,
+      "racha": null,
+      "lluvia": 0.0,
+      "presion": null,
+      "radiacion": null,
+      "uv": null,
+      "prediccion_24h": {
+        "code": 1,
+        "texto": "Poco nuboso",
+        "temp_min": 4.6,
+        "temp_max": 16.5,
+        "prob_lluvia": 0,
+        "tramos": [
+          {
+            "hora": "00:00",
+            "temp": 6.7,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "03:00",
+            "temp": 5.4,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "06:00",
+            "temp": 4.8,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "09:00",
+            "temp": 5.1,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "12:00",
+            "temp": 15.3,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "15:00",
+            "temp": 16.2,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "18:00",
+            "temp": 12.9,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "21:00",
+            "temp": 8.2,
+            "prob": 0,
+            "code": 0
+          }
+        ]
+      },
       "lluvia_anual": 179.8,
-      "temp_max": 7.2,
-      "temp_min": 7.2,
-      "temp_max_anual": 7.2,
-      "temp_min_anual": 7.2
+      "temp_max": 20.8,
+      "temp_min": 4.2,
+      "temp_max_anual": 20.8,
+      "temp_min_anual": 1.4
     },
     {
       "id": "ISORBA16",
@@ -614,8 +614,8 @@
       "zona": "Pedanías",
       "altitud": 380,
       "online": true,
-      "temp": 8.2,
-      "hum": 93.0,
+      "temp": 8.0,
+      "hum": 94.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
@@ -625,15 +625,15 @@
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
-        "temp_min": 4.4,
-        "temp_max": 16.6,
+        "temp_min": 4.5,
+        "temp_max": 16.3,
         "prob_lluvia": 0,
         "tramos": [
           {
             "hora": "00:00",
-            "temp": 6.5,
+            "temp": 6.6,
             "prob": 0,
-            "code": 1
+            "code": 0
           },
           {
             "hora": "03:00",
@@ -643,7 +643,7 @@
           },
           {
             "hora": "06:00",
-            "temp": 4.5,
+            "temp": 4.6,
             "prob": 0,
             "code": 0
           },
@@ -661,7 +661,7 @@
           },
           {
             "hora": "15:00",
-            "temp": 16.4,
+            "temp": 16.1,
             "prob": 0,
             "code": 1
           },
@@ -669,21 +669,21 @@
             "hora": "18:00",
             "temp": 12.7,
             "prob": 0,
-            "code": 0
+            "code": 1
           },
           {
             "hora": "21:00",
-            "temp": 7.7,
+            "temp": 8.0,
             "prob": 0,
-            "code": 1
+            "code": 0
           }
         ]
       },
       "lluvia_anual": 167.4,
-      "temp_max": 8.2,
-      "temp_min": 8.2,
-      "temp_max_anual": 8.2,
-      "temp_min_anual": 8.2
+      "temp_max": 20.6,
+      "temp_min": 8.0,
+      "temp_max_anual": 20.6,
+      "temp_min_anual": 0.4
     },
     {
       "id": "ISORBA17",
@@ -691,8 +691,8 @@
       "zona": "Pedanías",
       "altitud": 174,
       "online": true,
-      "temp": 8.5,
-      "hum": 85.0,
+      "temp": 8.6,
+      "hum": 86.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
@@ -702,15 +702,15 @@
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
-        "temp_min": 5.7,
-        "temp_max": 17.9,
+        "temp_min": 5.8,
+        "temp_max": 17.7,
         "prob_lluvia": 0,
         "tramos": [
           {
             "hora": "00:00",
-            "temp": 7.8,
+            "temp": 7.9,
             "prob": 0,
-            "code": 1
+            "code": 0
           },
           {
             "hora": "03:00",
@@ -720,7 +720,7 @@
           },
           {
             "hora": "06:00",
-            "temp": 5.9,
+            "temp": 6.0,
             "prob": 0,
             "code": 0
           },
@@ -738,7 +738,7 @@
           },
           {
             "hora": "15:00",
-            "temp": 17.7,
+            "temp": 17.4,
             "prob": 0,
             "code": 1
           },
@@ -746,21 +746,21 @@
             "hora": "18:00",
             "temp": 14.1,
             "prob": 0,
-            "code": 0
+            "code": 1
           },
           {
             "hora": "21:00",
-            "temp": 9.1,
+            "temp": 9.4,
             "prob": 0,
-            "code": 1
+            "code": 0
           }
         ]
       },
       "lluvia_anual": 193.9,
-      "temp_max": 8.5,
-      "temp_min": 8.5,
-      "temp_max_anual": 8.5,
-      "temp_min_anual": 8.5
+      "temp_max": 20.8,
+      "temp_min": 6.7,
+      "temp_max_anual": 20.8,
+      "temp_min_anual": 3.6
     },
     {
       "id": "ISORBA15",
@@ -768,76 +768,20 @@
       "zona": "Pedanías",
       "altitud": 545,
       "online": true,
-      "temp": 6.9,
-      "hum": 85.0,
+      "temp": 6.4,
+      "hum": 83.0,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.2,
-        "temp_max": 15.6,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 6.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 4.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 15.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.1,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
+      "prediccion_24h": null,
       "lluvia_anual": 186.7,
-      "temp_max": 6.9,
-      "temp_min": 6.9,
-      "temp_max_anual": 6.9,
-      "temp_min_anual": 6.9
+      "temp_max": 20.8,
+      "temp_min": 3.1,
+      "temp_max_anual": 20.8,
+      "temp_min_anual": 2.2
     },
     {
       "id": "ISORBA20",
@@ -856,15 +800,15 @@
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
-        "temp_min": 4.6,
-        "temp_max": 16.8,
+        "temp_min": 4.7,
+        "temp_max": 16.5,
         "prob_lluvia": 0,
         "tramos": [
           {
             "hora": "00:00",
-            "temp": 6.7,
+            "temp": 6.8,
             "prob": 0,
-            "code": 1
+            "code": 0
           },
           {
             "hora": "03:00",
@@ -874,7 +818,7 @@
           },
           {
             "hora": "06:00",
-            "temp": 4.7,
+            "temp": 4.8,
             "prob": 0,
             "code": 0
           },
@@ -892,7 +836,7 @@
           },
           {
             "hora": "15:00",
-            "temp": 16.6,
+            "temp": 16.3,
             "prob": 0,
             "code": 1
           },
@@ -900,21 +844,21 @@
             "hora": "18:00",
             "temp": 12.9,
             "prob": 0,
-            "code": 0
+            "code": 1
           },
           {
             "hora": "21:00",
-            "temp": 7.9,
+            "temp": 8.2,
             "prob": 0,
-            "code": 1
+            "code": 0
           }
         ]
       },
       "lluvia_anual": 156.8,
-      "temp_max": 6.4,
-      "temp_min": 6.4,
-      "temp_max_anual": 6.4,
-      "temp_min_anual": 6.4
+      "temp_max": 15.8,
+      "temp_min": 4.2,
+      "temp_max_anual": 15.8,
+      "temp_min_anual": 4.2
     },
     {
       "id": "ISORBA13",
@@ -922,7 +866,7 @@
       "zona": "Pedanías",
       "altitud": 207,
       "online": true,
-      "temp": 8.2,
+      "temp": 8.5,
       "hum": 90.0,
       "viento": 0.0,
       "racha": null,
@@ -933,15 +877,15 @@
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
-        "temp_min": 5.5,
-        "temp_max": 17.7,
+        "temp_min": 5.6,
+        "temp_max": 17.4,
         "prob_lluvia": 0,
         "tramos": [
           {
             "hora": "00:00",
-            "temp": 7.6,
+            "temp": 7.7,
             "prob": 0,
-            "code": 1
+            "code": 0
           },
           {
             "hora": "03:00",
@@ -951,7 +895,7 @@
           },
           {
             "hora": "06:00",
-            "temp": 5.6,
+            "temp": 5.7,
             "prob": 0,
             "code": 0
           },
@@ -969,7 +913,7 @@
           },
           {
             "hora": "15:00",
-            "temp": 17.5,
+            "temp": 17.2,
             "prob": 0,
             "code": 1
           },
@@ -977,21 +921,21 @@
             "hora": "18:00",
             "temp": 13.8,
             "prob": 0,
-            "code": 0
+            "code": 1
           },
           {
             "hora": "21:00",
-            "temp": 8.8,
+            "temp": 9.1,
             "prob": 0,
-            "code": 1
+            "code": 0
           }
         ]
       },
       "lluvia_anual": 161.4,
-      "temp_max": 8.2,
-      "temp_min": 8.2,
-      "temp_max_anual": 8.2,
-      "temp_min_anual": 8.2
+      "temp_max": 19.3,
+      "temp_min": 4.5,
+      "temp_max_anual": 19.3,
+      "temp_min_anual": 1.4
     },
     {
       "id": "ISORBA4",
@@ -999,86 +943,9 @@
       "zona": "Pedanías",
       "altitud": 460,
       "online": true,
-      "temp": 6.1,
-      "hum": 88.0,
-      "viento": 0.0,
-      "racha": null,
-      "lluvia": 0.0,
-      "presion": null,
-      "radiacion": null,
-      "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.7,
-        "temp_max": 16.2,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.7,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 156.6,
-      "temp_max": 6.1,
-      "temp_min": 6.1,
-      "temp_max_anual": 6.1,
-      "temp_min_anual": 6.1
-    },
-    {
-      "id": "ISORBA7",
-      "nombre": "Los Llanos de Gacía Alto",
-      "zona": "Pedanías",
-      "altitud": 457,
-      "online": true,
-      "temp": 9.3,
-      "hum": 92.0,
-      "viento": 0.0,
+      "temp": 5.4,
+      "hum": 89.0,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
@@ -1088,7 +955,7 @@
         "code": 1,
         "texto": "Poco nuboso",
         "temp_min": 4.8,
-        "temp_max": 16.2,
+        "temp_max": 16.0,
         "prob_lluvia": 0,
         "tramos": [
           {
@@ -1099,7 +966,7 @@
           },
           {
             "hora": "03:00",
-            "temp": 6.1,
+            "temp": 6.2,
             "prob": 0,
             "code": 0
           },
@@ -1111,7 +978,7 @@
           },
           {
             "hora": "09:00",
-            "temp": 5.3,
+            "temp": 5.4,
             "prob": 0,
             "code": 0
           },
@@ -1123,29 +990,106 @@
           },
           {
             "hora": "15:00",
-            "temp": 16.2,
+            "temp": 15.9,
             "prob": 0,
             "code": 1
           },
           {
             "hora": "18:00",
-            "temp": 13.0,
+            "temp": 12.8,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "21:00",
-            "temp": 7.7,
+            "temp": 7.6,
+            "prob": 0,
+            "code": 1
+          }
+        ]
+      },
+      "lluvia_anual": 156.6,
+      "temp_max": 21.6,
+      "temp_min": 2.7,
+      "temp_max_anual": 21.6,
+      "temp_min_anual": 2.7
+    },
+    {
+      "id": "ISORBA7",
+      "nombre": "Los Llanos de Gacía Alto",
+      "zona": "Pedanías",
+      "altitud": 457,
+      "online": true,
+      "temp": 9.5,
+      "hum": 91.0,
+      "viento": null,
+      "racha": null,
+      "lluvia": 0.0,
+      "presion": null,
+      "radiacion": null,
+      "uv": null,
+      "prediccion_24h": {
+        "code": 1,
+        "texto": "Poco nuboso",
+        "temp_min": 4.8,
+        "temp_max": 16.0,
+        "prob_lluvia": 0,
+        "tramos": [
+          {
+            "hora": "00:00",
+            "temp": 7.1,
             "prob": 0,
             "code": 0
+          },
+          {
+            "hora": "03:00",
+            "temp": 6.3,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "06:00",
+            "temp": 5.2,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "09:00",
+            "temp": 5.4,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "12:00",
+            "temp": 14.8,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "15:00",
+            "temp": 15.9,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "18:00",
+            "temp": 12.8,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "21:00",
+            "temp": 7.6,
+            "prob": 0,
+            "code": 1
           }
         ]
       },
       "lluvia_anual": 161.9,
-      "temp_max": 9.3,
-      "temp_min": 9.3,
-      "temp_max_anual": 9.3,
-      "temp_min_anual": 9.3
+      "temp_max": 20.1,
+      "temp_min": 7.9,
+      "temp_max_anual": 20.1,
+      "temp_min_anual": 7.9
     },
     {
       "id": "IANDALUC124",
@@ -1164,15 +1108,15 @@
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
-        "temp_min": 4.9,
-        "temp_max": 17.1,
+        "temp_min": 5.0,
+        "temp_max": 16.8,
         "prob_lluvia": 0,
         "tramos": [
           {
             "hora": "00:00",
-            "temp": 7.0,
+            "temp": 7.1,
             "prob": 0,
-            "code": 1
+            "code": 0
           },
           {
             "hora": "03:00",
@@ -1182,7 +1126,7 @@
           },
           {
             "hora": "06:00",
-            "temp": 5.0,
+            "temp": 5.1,
             "prob": 0,
             "code": 0
           },
@@ -1200,7 +1144,7 @@
           },
           {
             "hora": "15:00",
-            "temp": 16.9,
+            "temp": 16.6,
             "prob": 0,
             "code": 1
           },
@@ -1208,20 +1152,20 @@
             "hora": "18:00",
             "temp": 13.2,
             "prob": 0,
-            "code": 0
+            "code": 1
           },
           {
             "hora": "21:00",
-            "temp": 8.2,
+            "temp": 8.5,
             "prob": 0,
-            "code": 1
+            "code": 0
           }
         ]
       },
       "lluvia_anual": 123.4,
-      "temp_max": 5.7,
+      "temp_max": 24.4,
       "temp_min": 5.7,
-      "temp_max_anual": 5.7,
+      "temp_max_anual": 24.4,
       "temp_min_anual": 5.7
     },
     {
@@ -1230,7 +1174,7 @@
       "zona": "Pedanías",
       "altitud": 495,
       "online": true,
-      "temp": 9.3,
+      "temp": 9.8,
       "hum": 86.0,
       "viento": null,
       "racha": null,
@@ -1241,8 +1185,8 @@
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
-        "temp_min": 4.5,
-        "temp_max": 16.0,
+        "temp_min": 4.6,
+        "temp_max": 15.8,
         "prob_lluvia": 0,
         "tramos": [
           {
@@ -1253,19 +1197,19 @@
           },
           {
             "hora": "03:00",
-            "temp": 5.8,
+            "temp": 6.0,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "06:00",
-            "temp": 4.8,
+            "temp": 4.9,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "09:00",
-            "temp": 5.1,
+            "temp": 5.2,
             "prob": 0,
             "code": 0
           },
@@ -1277,29 +1221,29 @@
           },
           {
             "hora": "15:00",
-            "temp": 15.9,
+            "temp": 15.7,
             "prob": 0,
             "code": 1
           },
           {
             "hora": "18:00",
-            "temp": 12.7,
+            "temp": 12.6,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "21:00",
-            "temp": 7.5,
+            "temp": 7.4,
             "prob": 0,
-            "code": 0
+            "code": 1
           }
         ]
       },
       "lluvia_anual": 140.9,
-      "temp_max": 9.3,
+      "temp_max": 40.9,
       "temp_min": 9.3,
-      "temp_max_anual": 9.3,
-      "temp_min_anual": 9.3
+      "temp_max_anual": 40.9,
+      "temp_min_anual": 5.4
     },
     {
       "id": "ISORBA26",
@@ -1307,8 +1251,8 @@
       "zona": "Pedanías",
       "altitud": 278,
       "online": true,
-      "temp": 4.6,
-      "hum": 96.0,
+      "temp": 4.7,
+      "hum": 97.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
@@ -1318,15 +1262,15 @@
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
-        "temp_min": 5.0,
-        "temp_max": 17.2,
+        "temp_min": 5.1,
+        "temp_max": 17.0,
         "prob_lluvia": 0,
         "tramos": [
           {
             "hora": "00:00",
-            "temp": 7.1,
+            "temp": 7.2,
             "prob": 0,
-            "code": 1
+            "code": 0
           },
           {
             "hora": "03:00",
@@ -1336,7 +1280,7 @@
           },
           {
             "hora": "06:00",
-            "temp": 5.2,
+            "temp": 5.3,
             "prob": 0,
             "code": 0
           },
@@ -1354,7 +1298,7 @@
           },
           {
             "hora": "15:00",
-            "temp": 17.0,
+            "temp": 16.7,
             "prob": 0,
             "code": 1
           },
@@ -1362,21 +1306,21 @@
             "hora": "18:00",
             "temp": 13.4,
             "prob": 0,
-            "code": 0
+            "code": 1
           },
           {
             "hora": "21:00",
-            "temp": 8.4,
+            "temp": 8.7,
             "prob": 0,
-            "code": 1
+            "code": 0
           }
         ]
       },
       "lluvia_anual": 55.1,
-      "temp_max": 4.6,
-      "temp_min": 4.6,
-      "temp_max_anual": 4.6,
-      "temp_min_anual": 4.6
+      "temp_max": 19.6,
+      "temp_min": 1.2,
+      "temp_max_anual": 19.6,
+      "temp_min_anual": 1.2
     },
     {
       "id": "ISORBA22",
@@ -1384,7 +1328,7 @@
       "zona": "Pedanías",
       "altitud": 510,
       "online": true,
-      "temp": 6.1,
+      "temp": 6.0,
       "hum": 82.0,
       "viento": null,
       "racha": null,
@@ -1395,8 +1339,8 @@
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
-        "temp_min": 4.4,
-        "temp_max": 15.9,
+        "temp_min": 4.5,
+        "temp_max": 15.7,
         "prob_lluvia": 0,
         "tramos": [
           {
@@ -1407,19 +1351,19 @@
           },
           {
             "hora": "03:00",
-            "temp": 5.7,
+            "temp": 5.9,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "06:00",
-            "temp": 4.7,
+            "temp": 4.8,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "09:00",
-            "temp": 5.0,
+            "temp": 5.1,
             "prob": 0,
             "code": 0
           },
@@ -1431,35 +1375,46 @@
           },
           {
             "hora": "15:00",
-            "temp": 15.8,
+            "temp": 15.6,
             "prob": 0,
             "code": 1
           },
           {
             "hora": "18:00",
-            "temp": 12.6,
+            "temp": 12.5,
             "prob": 0,
             "code": 0
           },
           {
             "hora": "21:00",
-            "temp": 7.4,
+            "temp": 7.3,
             "prob": 0,
-            "code": 0
+            "code": 1
           }
         ]
       },
       "lluvia_anual": 193.4,
-      "temp_max": 6.1,
-      "temp_min": 6.1,
-      "temp_max_anual": 6.1,
-      "temp_min_anual": 6.1
+      "temp_max": 20.7,
+      "temp_min": 4.2,
+      "temp_max_anual": 20.7,
+      "temp_min_anual": 4.2
     }
   ],
   "historial": {
     "ISORBA2": [
       {
         "t": "13/12 00:52",
+        "temp": 5.1,
+        "hum": 1.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 00:59",
         "temp": 5.1,
         "hum": 1.0,
         "viento": 0.0,
@@ -1482,6 +1437,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 8.2,
+        "hum": 87.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA24": [
@@ -1495,12 +1461,34 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 8.4,
+        "hum": 91.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA23": [
       {
         "t": "13/12 00:52",
         "temp": 9.1,
+        "hum": 94.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 8.9,
         "hum": 94.0,
         "viento": 0.0,
         "racha": null,
@@ -1521,6 +1509,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 7.0,
+        "hum": 95.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA16": [
@@ -1528,6 +1527,17 @@
         "t": "13/12 00:52",
         "temp": 8.2,
         "hum": 93.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 8.0,
+        "hum": 94.0,
         "viento": null,
         "racha": null,
         "lluvia": 0.0,
@@ -1547,6 +1557,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 8.6,
+        "hum": 86.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA15": [
@@ -1560,11 +1581,33 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 6.4,
+        "hum": 83.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA20": [
       {
         "t": "13/12 00:52",
+        "temp": 6.4,
+        "hum": 87.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 00:59",
         "temp": 6.4,
         "hum": 87.0,
         "viento": null,
@@ -1586,6 +1629,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 8.5,
+        "hum": 90.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA4": [
@@ -1594,6 +1648,17 @@
         "temp": 6.1,
         "hum": 88.0,
         "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 5.4,
+        "hum": 89.0,
+        "viento": null,
         "racha": null,
         "lluvia": 0.0,
         "presion": null,
@@ -1612,11 +1677,33 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 9.5,
+        "hum": 91.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "IANDALUC124": [
       {
         "t": "13/12 00:52",
+        "temp": 5.7,
+        "hum": 87.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 00:59",
         "temp": 5.7,
         "hum": 87.0,
         "viento": 0.0,
@@ -1638,6 +1725,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 9.8,
+        "hum": 86.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA26": [
@@ -1651,12 +1749,34 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 4.7,
+        "hum": 97.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA22": [
       {
         "t": "13/12 00:52",
         "temp": 6.1,
+        "hum": 82.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 00:59",
+        "temp": 6.0,
         "hum": 82.0,
         "viento": null,
         "racha": null,
