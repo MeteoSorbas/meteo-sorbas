@@ -1,6 +1,7 @@
 import json
 import re
 import urllib.request
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
@@ -8,6 +9,43 @@ URL_BASE = "https://redmeteo.ametse.org/estacion.php?eid="
 ARCHIVO_ESTACIONES = "estaciones.json"
 ARCHIVO_SALIDA = "datos.json"
 MAX_PUNTOS_HISTORIAL = 2016  # 7 días a intervalos de ~5 min
+
+FOTOS_RESPALDO = [
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sorbas_-_Casas_colgadas.jpg/1280px-Sorbas_-_Casas_colgadas.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Sorbas_Almer%C3%ADa.jpg/1280px-Sorbas_Almer%C3%ADa.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Karst_en_Yesos_de_Sorbas.jpg/1280px-Karst_en_Yesos_de_Sorbas.jpg"
+]
+
+def obtener_foto_diaria(fecha_str, datos_previos):
+    if datos_previos.get("foto_fecha") == fecha_str and datos_previos.get("foto_fondo"):
+        return datos_previos["foto_fondo"]
+
+    try:
+        query = urllib.parse.quote("Sorbas Almeria")
+        api_url = (
+            f"https://commons.wikimedia.org/w/api.php?action=query&generator=search"
+            f"&gsrsearch=filetype:bitmap+{query}&gsrnamespace=6&gsrlimit=30"
+            f"&prop=imageinfo&iiprop=url&iiurlwidth=1600&format=json"
+        )
+        req = urllib.request.Request(api_url, headers={"User-Agent": "MeteoSorbasBot/1.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+
+        pages = list(data.get("query", {}).get("pages", {}).values())
+        urls = [
+            p["imageinfo"][0].get("thumburl") or p["imageinfo"][0].get("url")
+            for p in pages
+            if p.get("imageinfo")
+        ]
+        urls = [u for u in urls if u and not u.lower().endswith((".svg", ".pdf", ".tif"))]
+        if urls:
+            dia_ano = datetime.now().timetuple().tm_yday
+            return urls[dia_ano % len(urls)]
+    except Exception:
+        pass
+
+    dia_ano = datetime.now().timetuple().tm_yday
+    return FOTOS_RESPALDO[dia_ano % len(FOTOS_RESPALDO)]
 
 def extraer_valor(html, patrones, por_defecto=None):
     for patron in patrones:
@@ -103,7 +141,11 @@ def main():
     historial = datos_previos.get("historial", {})
     ahora_utc = datetime.now(timezone.utc)
     ahora_es = ahora_utc + timedelta(hours=1)
+    hoy_prefix = ahora_es.strftime("%d/%m")
+    fecha_iso_dia = ahora_es.strftime("%Y-%m-%d")
     marca_tiempo = ahora_es.strftime("%d/%m %H:%M")
+
+    foto_fondo = obtener_foto_diaria(fecha_iso_dia, datos_previos)
 
     with ThreadPoolExecutor(max_workers=12) as pool:
         resultados = list(pool.map(consultar_estacion, estaciones))
@@ -126,9 +168,21 @@ def main():
             })
             historial[eid] = historial[eid][-MAX_PUNTOS_HISTORIAL:]
 
+        temps_hoy = [
+            p["temp"] for p in historial[eid]
+            if p.get("t", "").startswith(hoy_prefix) and p.get("temp") is not None
+        ]
+        if r.get("temp") is not None:
+            temps_hoy.append(r["temp"])
+
+        r["temp_max"] = max(temps_hoy) if temps_hoy else None
+        r["temp_min"] = min(temps_hoy) if temps_hoy else None
+
     salida = {
         "actualizado_iso": ahora_utc.isoformat(),
         "actualizado_texto": ahora_es.strftime("%H:%M"),
+        "foto_fecha": fecha_iso_dia,
+        "foto_fondo": foto_fondo,
         "estaciones": resultados,
         "historial": historial
     }
