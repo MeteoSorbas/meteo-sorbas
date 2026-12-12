@@ -3,154 +3,271 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MeteoSorbas — Panel de Estaciones</title>
+  <title>MeteoSorbas · Red Meteorológica Municipal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: rgba(15, 23, 42, 0.78);
-      --panel-hover: rgba(30, 41, 59, 0.9);
-      --border: rgba(148, 163, 184, 0.22);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
+      --bg-base: #0a101d;
+      --surface: rgba(15, 23, 42, 0.72);
+      --surface-elevated: rgba(23, 35, 61, 0.86);
+      --surface-active: rgba(30, 48, 82, 0.92);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
       --accent: #38bdf8;
       --warm: #fb923c;
       --cold: #60a5fa;
       --rain: #2dd4bf;
       --warn: #f59e0b;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --shadow-card: 0 10px 30px -10px rgba(2, 6, 23, 0.55);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      background-image: linear-gradient(to bottom, rgba(11, 17, 32, 0.72), rgba(11, 17, 32, 0.88)), var(--bg-photo, none);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(14, 116, 144, 0.22), transparent 45%),
+        linear-gradient(180deg, rgba(10, 16, 29, 0.68) 0%, rgba(10, 16, 29, 0.88) 55%, rgba(10, 16, 29, 0.95) 100%),
+        var(--bg-photo, none);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      color: var(--text);
-      padding: 16px;
-      line-height: 1.4;
+      color: var(--text-primary);
+      padding: 28px 20px 40px;
+      line-height: 1.45;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1440px; margin: 0 auto; }
 
+    body.embed-mode { padding: 14px 12px 24px; }
+    body.embed-mode footer { display: none; }
+
+    .container { max-width: 1380px; margin: 0 auto; }
+
+    /* Cabecera Institucional */
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
+      gap: 16px;
+      padding: 20px 24px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 22px;
     }
-    .brand h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+
+    .brand-wrap { display: flex; align-items: center; gap: 14px; }
+    .brand-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(45, 212, 191, 0.15));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
     .brand h1 span { color: var(--accent); }
-    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .brand p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      letter-spacing: 0.01em;
+    }
 
     .status-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pill {
-      background: var(--panel);
-      backdrop-filter: blur(10px);
+      background: rgba(15, 23, 42, 0.65);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 0.8rem;
-      color: var(--muted);
-      display: flex;
+      color: var(--text-secondary);
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .pill strong { color: var(--text-primary); font-weight: 600; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
     .badge-sim {
       display: none;
-      background: rgba(245, 158, 11, 0.22);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--warn);
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
       color: #fde68a;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
     }
     .badge-sim.visible { display: inline-flex; align-items: center; gap: 6px; }
 
+    /* Indicadores destacados del municipio */
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
     }
     .stat-box {
-      background: var(--panel);
-      backdrop-filter: blur(12px);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
     }
-    .stat-label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
-    .stat-val { font-size: 1.35rem; font-weight: 700; margin: 2px 0; }
-    .stat-sub { font-size: 0.82rem; color: var(--muted); }
+    .stat-box::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--stat-accent, var(--accent)), transparent);
+      opacity: 0.75;
+    }
+    .stat-label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+    .stat-val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin: 4px 0 2px;
+      letter-spacing: -0.02em;
+    }
+    .stat-sub { font-size: 0.84rem; color: var(--text-secondary); font-weight: 500; }
 
+    /* Barra de búsqueda y ordenación */
     .controls {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .filter-group {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
+      flex: 1;
+    }
+    .search-wrap { position: relative; min-width: 240px; max-width: 320px; flex: 1; }
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
     }
     .search-input, .sort-select {
-      background: var(--panel);
-      backdrop-filter: blur(12px);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
-    .search-input { width: 250px; max-width: 100%; }
-    .sort-select { cursor: pointer; }
-    .search-input:focus, .sort-select:focus { outline: none; border-color: var(--accent); }
-    .count-info { font-size: 0.85rem; color: var(--muted); }
+    .search-input { width: 100%; padding-left: 36px; }
+    .sort-select { cursor: pointer; min-width: 280px; }
+    .search-input:focus, .sort-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface-elevated);
+    }
+    .sort-select option { background: #0f172a; color: #f8fafc; }
+    .count-info { font-size: 0.84rem; color: var(--text-secondary); font-weight: 500; }
 
+    /* Cuadrícula de estaciones */
     .stations-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-      gap: 12px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
     }
     .card {
-      background: var(--panel);
-      backdrop-filter: blur(12px);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
-    .card:hover { background: var(--panel-hover); transform: translateY(-2px); }
-    .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .card:hover {
+      background: var(--surface-elevated);
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .card.active {
+      background: var(--surface-active);
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 1px var(--accent), var(--shadow-card);
+    }
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
     }
-    .card-title { font-weight: 600; font-size: 0.98rem; color: var(--text); }
+    .card-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
     .card-alt {
       font-size: 0.72rem;
-      color: var(--muted);
+      color: var(--text-secondary);
       background: rgba(255, 255, 255, 0.08);
-      padding: 2px 7px;
-      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2px 8px;
+      border-radius: 999px;
       white-space: nowrap;
       font-weight: 500;
     }
@@ -158,17 +275,28 @@
     .card-temp-row {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 10px;
+      align-items: center;
+      margin-bottom: 12px;
     }
-    .card-temp { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
+    .card-temp {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 2.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
     .card-extremes {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      gap: 3px;
       font-size: 0.78rem;
       font-weight: 600;
-      line-height: 1.3;
+    }
+    .ext-pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.55);
     }
     .ext-max { color: var(--warm); }
     .ext-min { color: var(--cold); }
@@ -176,55 +304,110 @@
     .card-metrics {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px 10px;
+      gap: 8px 12px;
       border-top: 1px solid var(--border);
-      padding-top: 8px;
-      font-size: 0.78rem;
+      padding-top: 10px;
+      font-size: 0.8rem;
     }
-    .metric span { display: block; color: var(--muted); font-size: 0.68rem; }
-    .metric strong { font-weight: 600; color: var(--text); }
+    .metric span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .metric strong { font-weight: 600; color: var(--text-primary); }
 
+    /* Panel de gráfica */
     .chart-panel {
-      background: var(--panel);
-      backdrop-filter: blur(12px);
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
     }
     .chart-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    .chart-title { font-size: 1.1rem; font-weight: 600; }
+    .chart-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .chart-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
     .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .tab {
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.65);
       border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 8px;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-family: inherit;
       font-size: 0.8rem;
+      font-weight: 500;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .tab.active { background: var(--accent); color: #0b1120; border-color: var(--accent); font-weight: 600; }
-    .chart-wrapper { position: relative; height: 280px; width: 100%; }
+    .tab:hover { border-color: rgba(255, 255, 255, 0.25); color: var(--text-primary); }
+    .tab.active {
+      background: var(--accent);
+      color: #08101e;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .chart-wrapper { position: relative; height: 290px; width: 100%; }
+
+    footer {
+      margin-top: 22px;
+      padding: 14px 4px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    footer a { color: var(--text-secondary); text-decoration: none; border-bottom: 1px dotted var(--text-muted); }
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 600px) {
+      body { padding: 14px 12px 28px; }
+      header { padding: 16px; }
+      .stations-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+      .card { padding: 12px 14px; }
+      .card-temp { font-size: 1.8rem; }
+      .sort-select { width: 100%; min-width: 0; }
+      .search-wrap { max-width: 100%; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="brand">
-        <h1>Meteo<span>Sorbas</span></h1>
-        <p>Panel de control en tiempo real · 17 estaciones AMETSE</p>
+      <div class="brand-wrap">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+        </div>
+        <div class="brand">
+          <h1>Meteo<span>Sorbas</span></h1>
+          <p>Red de Observación Meteorológica · Término Municipal de Sorbas</p>
+        </div>
       </div>
       <div class="status-bar">
-        <span id="simBadge" class="badge-sim">⚠ Modo Simulación (sin datos recientes)</span>
-        <div class="pill"><span class="dot"></span> Actualizado: <strong id="lastUpdate">--:--</strong></div>
-        <div class="pill">Refresco en <strong id="countdown">03:00</strong></div>
+        <span id="simBadge" class="badge-sim">⚠ Modo Simulación (sin lecturas recientes)</span>
+        <div class="pill"><span class="dot"></span> Lectura: <strong id="lastUpdate">--:--</strong></div>
+        <div class="pill">Actualización en <strong id="countdown">03:00</strong></div>
       </div>
     </header>
 
@@ -232,18 +415,23 @@
 
     <div class="controls">
       <div class="filter-group">
-        <input type="text" id="searchInput" class="search-input" placeholder="Buscar estación..." />
-        <select id="sortSelect" class="sort-select" aria-label="Ordenar por">
-          <option value="temp">Ordenar: Temperatura actual (mayor a menor)</option>
-          <option value="temp_max">Ordenar: Máxima del día (mayor a menor)</option>
-          <option value="temp_min">Ordenar: Mínima del día (mayor a menor)</option>
-          <option value="lluvia">Ordenar: Lluvia hoy (mayor a menor)</option>
-          <option value="lluvia_anual">Ordenar: Lluvia año natural (mayor a menor)</option>
-          <option value="altitud">Ordenar: Altitud (mayor a menor)</option>
-          <option value="hum">Ordenar: Humedad (mayor a menor)</option>
-          <option value="viento">Ordenar: Viento (mayor a menor)</option>
-          <option value="racha">Ordenar: Racha máxima (mayor a menor)</option>
-          <option value="presion">Ordenar: Presión (mayor a menor)</option>
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Filtrar localidad o estación..." />
+        </div>
+        <select id="sortSelect" class="sort-select" aria-label="Criterio de ordenación">
+          <option value="temp">Ordenar por: Temperatura actual (mayor a menor)</option>
+          <option value="temp_max">Ordenar por: Máxima del día (mayor a menor)</option>
+          <option value="temp_min">Ordenar por: Mínima del día (mayor a menor)</option>
+          <option value="lluvia">Ordenar por: Precipitación hoy (mayor a menor)</option>
+          <option value="lluvia_anual">Ordenar por: Acumulado año natural (mayor a menor)</option>
+          <option value="altitud">Ordenar por: Altitud sobre el mar (mayor a menor)</option>
+          <option value="hum">Ordenar por: Humedad relativa (mayor a menor)</option>
+          <option value="viento">Ordenar por: Viento medio (mayor a menor)</option>
+          <option value="racha">Ordenar por: Racha máxima (mayor a menor)</option>
+          <option value="presion">Ordenar por: Presión atmosférica (mayor a menor)</option>
         </select>
       </div>
       <div class="count-info" id="countInfo">Mostrando 0 estaciones</div>
@@ -253,7 +441,10 @@
 
     <section class="chart-panel">
       <div class="chart-header">
-        <div class="chart-title" id="chartTitle">Evolución · Sorbas</div>
+        <div>
+          <div class="chart-title" id="chartTitle">Evolución · Sorbas</div>
+          <div class="chart-subtitle">Selecciona cualquier estación superior para consultar su serie histórica</div>
+        </div>
         <div class="tabs" id="metricTabs">
           <button class="tab active" data-metric="temp">Temperatura (°C)</button>
           <button class="tab" data-metric="hum">Humedad (%)</button>
@@ -266,9 +457,18 @@
         <canvas id="meteoChart"></canvas>
       </div>
     </section>
+
+    <footer>
+      <div>Datos suministrados por las estaciones colaboradoras de la red <strong>AMETSE</strong> en Sorbas.</div>
+      <div>Fotografía diaria: <a id="photoLink" href="https://commons.wikimedia.org/wiki/Category:Sorbas" target="_blank" rel="noopener">Wikimedia Commons · Sorbas</a></div>
+    </footer>
   </div>
 
   <script>
+    if (new URLSearchParams(window.location.search).get("embed") === "1") {
+      document.body.classList.add("embed-mode");
+    }
+
     const REFRESH_SECONDS = 180;
     let secondsLeft = REFRESH_SECONDS;
     let appData = null;
@@ -302,6 +502,8 @@
     function aplicarFondo(urlFoto) {
       const foto = urlFoto || DEFAULT_BG;
       document.body.style.setProperty("--bg-photo", `url("${foto}")`);
+      const link = document.getElementById("photoLink");
+      if (link) link.href = foto;
     }
 
     function generarSimulacion() {
@@ -384,22 +586,22 @@
       const maxAnual = validas.reduce((a, b) => ((b.lluvia_anual || 0) > (a.lluvia_anual || 0) ? b : a));
 
       document.getElementById("summaryGrid").innerHTML = `
-        <div class="stat-box">
-          <div class="stat-label">Temperatura máxima</div>
+        <div class="stat-box" style="--stat-accent: var(--warm)">
+          <div class="stat-label">Temperatura máxima actual</div>
           <div class="stat-val" style="color:var(--warm)">${maxT.temp.toFixed(1)} °C</div>
           <div class="stat-sub">${maxT.nombre}</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Temperatura mínima</div>
+        <div class="stat-box" style="--stat-accent: var(--cold)">
+          <div class="stat-label">Temperatura mínima actual</div>
           <div class="stat-val" style="color:var(--cold)">${minT.temp.toFixed(1)} °C</div>
           <div class="stat-sub">${minT.nombre}</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Racha máxima</div>
+        <div class="stat-box" style="--stat-accent: #a78bfa">
+          <div class="stat-label">Racha máxima registrada</div>
           <div class="stat-val">${(maxV.racha ?? maxV.viento ?? 0).toFixed(1)} km/h</div>
           <div class="stat-sub">${maxV.nombre}</div>
         </div>
-        <div class="stat-box">
+        <div class="stat-box" style="--stat-accent: var(--rain)">
           <div class="stat-label">Máx. lluvia año natural</div>
           <div class="stat-val" style="color:var(--rain)">${(maxAnual.lluvia_anual ?? 0).toFixed(1)} mm</div>
           <div class="stat-sub">${maxAnual.nombre}</div>
@@ -444,8 +646,8 @@
             <div class="card-temp-row">
               <div class="card-temp">${tempTxt}</div>
               <div class="card-extremes">
-                <span class="ext-max">▲ ${maxTxt}</span>
-                <span class="ext-min">▼ ${minTxt}</span>
+                <span class="ext-pill ext-max">Máx ${maxTxt}</span>
+                <span class="ext-pill ext-min">Mín ${minTxt}</span>
               </div>
             </div>
             <div class="card-metrics">
@@ -464,7 +666,7 @@
       if (!est) return;
       selectedId = est.id;
 
-      const altLabel = est.altitud ? ` · ${est.altitud} m` : "";
+      const altLabel = est.altitud ? ` · ${est.altitud} m s.n.m.` : "";
       document.getElementById("chartTitle").textContent = `Evolución · ${est.nombre}${altLabel}`;
       const serie = (appData.historial && appData.historial[est.id]) || [];
       const labels = serie.map(p => p.t);
@@ -489,11 +691,12 @@
             label: est.nombre,
             data: valores,
             borderColor: colores[selectedMetric],
-            backgroundColor: colores[selectedMetric] + "33",
-            borderWidth: 2,
-            tension: 0.3,
+            backgroundColor: colores[selectedMetric] + "2e",
+            borderWidth: 2.2,
+            tension: 0.35,
             fill: true,
-            pointRadius: 2
+            pointRadius: 2,
+            pointHoverRadius: 5
           }]
         },
         options: {
@@ -501,8 +704,14 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: "#cbd5e1", maxTicksLimit: 12 }, grid: { color: "rgba(148, 163, 184, 0.15)" } },
-            y: { ticks: { color: "#cbd5e1" }, grid: { color: "rgba(148, 163, 184, 0.15)" } }
+            x: {
+              ticks: { color: "#cbd5e1", maxTicksLimit: 12, font: { family: "Inter", size: 11 } },
+              grid: { color: "rgba(255, 255, 255, 0.07)" }
+            },
+            y: {
+              ticks: { color: "#cbd5e1", font: { family: "Inter", size: 11 } },
+              grid: { color: "rgba(255, 255, 255, 0.07)" }
+            }
           }
         }
       });
