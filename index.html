@@ -653,6 +653,27 @@
     .ametse-pill img { height: 18px; width: auto; display: block; }
     footer a.ext-link { color: var(--brand); font-weight: 600; text-decoration: none; }
 
+    /* Contador de visitas e interacciones */
+    .traffic-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .traffic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+    .traffic-pill strong { color: var(--brand); font-weight: 700; }
+
     @media (min-width: 720px) {
       .hero { padding: 20px 24px 36px; }
       .main { padding: 0 24px 48px; }
@@ -802,7 +823,16 @@
         </a>
         <span>· Predicción: Open-Meteo</span>
       </div>
-      <div>Paisajes diarios: <a class="ext-link" href="https://conociendosorbas.com" target="_blank" rel="noopener">conociendosorbas.com</a></div>
+
+      <div class="traffic-bar" aria-label="Estadísticas de tráfico de la web">
+        <span class="traffic-pill" title="Número total de visitas a la página">
+          👁 Visitas: <strong id="visitCounter">--</strong>
+        </span>
+        <span class="traffic-pill" title="Consultas de estaciones, filtros y gráficas">
+          ⚡ Interacciones: <strong id="interactionCounter">--</strong>
+        </span>
+        <span>· Paisajes: <a class="ext-link" href="https://conociendosorbas.com" target="_blank" rel="noopener">conociendosorbas.com</a></span>
+      </div>
     </footer>
   </main>
 
@@ -818,6 +848,82 @@
     let selectedMetric = "temp";
     let sortMetric = "temp";
     let chartInstance = null;
+
+    /* Sistema de contador de visitas e interacción */
+    const COUNTER_NS = "meteosorbas-observatorio-v1";
+    let localVisits = Number(localStorage.getItem("ms_visits") || "0");
+    let localInteractions = Number(localStorage.getItem("ms_interactions") || "0");
+    let interactionSyncTimer = null;
+    let pendingInteractions = 0;
+
+    function actualizarTextoTrafico(visitas, interacciones) {
+      const vEl = document.getElementById("visitCounter");
+      const iEl = document.getElementById("interactionCounter");
+      if (vEl && visitas !== null && visitas !== undefined) {
+        vEl.textContent = Number(visitas).toLocaleString("es-ES");
+      }
+      if (iEl && interacciones !== null && interacciones !== undefined) {
+        iEl.textContent = Number(interacciones).toLocaleString("es-ES");
+      }
+    }
+
+    async function inicializarContadoresTrafico() {
+      localVisits += 1;
+      localStorage.setItem("ms_visits", String(localVisits));
+      actualizarTextoTrafico(localVisits, localInteractions);
+
+      try {
+        const [resV, resI] = await Promise.all([
+          fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/visitas/up`),
+          fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/interacciones`)
+        ]);
+        if (resV.ok) {
+          const dataV = await resV.json();
+          if (typeof dataV.count === "number") {
+            localVisits = Math.max(localVisits, dataV.count);
+            localStorage.setItem("ms_visits", String(localVisits));
+          }
+        }
+        if (resI.ok) {
+          const dataI = await resI.json();
+          if (typeof dataI.count === "number") {
+            localInteractions = Math.max(localInteractions, dataI.count);
+            localStorage.setItem("ms_interactions", String(localInteractions));
+          }
+        }
+        actualizarTextoTrafico(localVisits, localInteractions);
+      } catch (e) {
+        // Mantiene el contador local si el navegador bloquea dominios externos
+      }
+    }
+
+    function registrarInteraccion() {
+      localInteractions += 1;
+      pendingInteractions += 1;
+      localStorage.setItem("ms_interactions", String(localInteractions));
+      actualizarTextoTrafico(localVisits, localInteractions);
+
+      clearTimeout(interactionSyncTimer);
+      interactionSyncTimer = setTimeout(async () => {
+        const lote = pendingInteractions;
+        pendingInteractions = 0;
+        if (lote <= 0) return;
+        try {
+          let ultimoTotal = localInteractions;
+          for (let k = 0; k < Math.min(lote, 5); k++) {
+            const r = await fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/interacciones/up`);
+            if (r.ok) {
+              const j = await r.json();
+              if (typeof j.count === "number") ultimoTotal = Math.max(ultimoTotal, j.count);
+            }
+          }
+          localInteractions = ultimoTotal;
+          localStorage.setItem("ms_interactions", String(localInteractions));
+          actualizarTextoTrafico(localVisits, localInteractions);
+        } catch (e) {
+        }
+      }, 1200);
+    }
 
     const DEFAULT_BG = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sorbas_-_Casas_colgadas.jpg/1280px-Sorbas_-_Casas_colgadas.jpg";
 
@@ -922,15 +1028,14 @@
       const p60 = ini + (fin - ini) * 0.60;
       const p80 = ini + (fin - ini) * 0.80;
 
-      /* Degradado continuo rico en colores intermedios desde la más fría (Azul) a la más cálida (Rojo) */
       if (esParametroTemperatura(metric)) {
         return interpolarEscala(valor, [
-          { v: ini, c: [29, 78, 216] },     // Azul intenso (valor más bajo)
-          { v: p20, c: [6, 182, 212] },     // Cian / Celeste
-          { v: p40, c: [16, 185, 129] },    // Verde esmeralda
-          { v: p60, c: [234, 179, 8] },     // Amarillo vivo
-          { v: p80, c: [249, 115, 22] },    // Naranja intenso
-          { v: fin, c: [220, 38, 38] }      // Rojo carmesí (valor más alto)
+          { v: ini, c: [29, 78, 216] },
+          { v: p20, c: [6, 182, 212] },
+          { v: p40, c: [16, 185, 129] },
+          { v: p60, c: [234, 179, 8] },
+          { v: p80, c: [249, 115, 22] },
+          { v: fin, c: [220, 38, 38] }
         ]);
       }
 
@@ -1034,6 +1139,7 @@
     }
 
     function cambiarVista(vista) {
+      registrarInteraccion();
       document.getElementById("btnCards").classList.toggle("active", vista === "cards");
       document.getElementById("btnTable").classList.toggle("active", vista === "table");
       document.getElementById("stationsGrid").style.display = vista === "cards" ? "grid" : "none";
@@ -1079,8 +1185,8 @@
           temp: Number(baseTemp.toFixed(1)),
           temp_max: Number((baseTemp + 4.3).toFixed(1)),
           temp_min: Number((baseTemp - 3.6).toFixed(1)),
-          temp_max_anual: Number((39.5 + (i % 6) * 0.9 - i * 0.1).toFixed(1)),
-          temp_min_anual: Number((-2.8 + (i % 4) * 0.7 + i * 0.08).toFixed(1)),
+          temp_max_anual: null,
+          temp_min_anual: null,
           hum: 56 + (i * 4) % 28,
           viento: Number((5 + (i * 2.3) % 15).toFixed(1)),
           racha: Number((12 + (i * 3.1) % 24).toFixed(1)),
@@ -1179,12 +1285,31 @@
       }
     }
 
+    function sanearLecturas(datos) {
+      (datos.estaciones || []).forEach(e => {
+        ["temp", "temp_max", "temp_min", "temp_max_anual", "temp_min_anual"].forEach(k => {
+          if (typeof e[k] === "number" && (e[k] < -20 || e[k] > 52)) {
+            e[k] = null;
+          }
+        });
+      });
+      if (datos.historial) {
+        Object.keys(datos.historial).forEach(eid => {
+          datos.historial[eid] = (datos.historial[eid] || []).filter(
+            p => p.temp === null || p.temp === undefined || (p.temp >= -20 && p.temp <= 52)
+          );
+        });
+      }
+    }
+
     async function cargarDatos() {
       let simulado = false;
       try {
         const res = await fetch(`datos.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("Sin datos.json");
         const json = await res.json();
+        sanearLecturas(json);
+
         const activas = (json.estaciones || []).filter(e => e.online && e.temp !== null);
         if (activas.length === 0) throw new Error("Estaciones sin lectura");
 
@@ -1483,6 +1608,7 @@
     }
 
     function seleccionarEstacion(id) {
+      registrarInteraccion();
       selectedId = id;
       renderizarEstaciones();
       renderizarGrafica();
@@ -1495,10 +1621,14 @@
       renderizarGrafica();
     }
 
-    document.getElementById("searchInput").addEventListener("input", renderizarEstaciones);
+    document.getElementById("searchInput").addEventListener("input", () => {
+      registrarInteraccion();
+      renderizarEstaciones();
+    });
 
     document.getElementById("sortChips").addEventListener("click", (ev) => {
       if (!ev.target.classList.contains("sort-chip")) return;
+      registrarInteraccion();
       sortMetric = ev.target.dataset.sort;
       actualizarChipActivo(sortMetric);
       renderizarEstaciones();
@@ -1506,6 +1636,7 @@
 
     document.getElementById("metricTabs").addEventListener("click", (ev) => {
       if (!ev.target.classList.contains("c-tab")) return;
+      registrarInteraccion();
       document.querySelectorAll(".c-tab").forEach(t => t.classList.remove("active"));
       ev.target.classList.add("active");
       selectedMetric = ev.target.dataset.metric;
@@ -1526,6 +1657,7 @@
       document.getElementById("countdown").textContent = `${m}:${s}`;
     }, 1000);
 
+    inicializarContadoresTrafico();
     cargarDatos();
   </script>
 </body>
