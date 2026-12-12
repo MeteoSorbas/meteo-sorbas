@@ -8,11 +8,11 @@
   <style>
     :root {
       --bg: #0b1120;
-      --panel: #131c31;
-      --panel-hover: #1a2642;
-      --border: #24324d;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --panel: rgba(15, 23, 42, 0.78);
+      --panel-hover: rgba(30, 41, 59, 0.9);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
       --accent: #38bdf8;
       --warm: #fb923c;
       --cold: #60a5fa;
@@ -22,10 +22,15 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: linear-gradient(to bottom, rgba(11, 17, 32, 0.72), rgba(11, 17, 32, 0.88)), var(--bg-photo, none);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
       color: var(--text);
       padding: 16px;
       line-height: 1.4;
+      min-height: 100vh;
     }
     .container { max-width: 1440px; margin: 0 auto; }
 
@@ -39,13 +44,14 @@
       border-bottom: 1px solid var(--border);
       margin-bottom: 18px;
     }
-    .brand h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
     .brand h1 span { color: var(--accent); }
     .brand p { font-size: 0.85rem; color: var(--muted); }
 
     .status-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pill {
       background: var(--panel);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       padding: 6px 12px;
       border-radius: 999px;
@@ -58,9 +64,10 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
     .badge-sim {
       display: none;
-      background: rgba(245, 158, 11, 0.15);
+      background: rgba(245, 158, 11, 0.22);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--warn);
-      color: var(--warn);
+      color: #fde68a;
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.8rem;
@@ -76,13 +83,14 @@
     }
     .stat-box {
       background: var(--panel);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 16px;
     }
     .stat-label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
     .stat-val { font-size: 1.35rem; font-weight: 700; margin: 2px 0; }
-    .stat-sub { font-size: 0.8rem; color: var(--muted); }
+    .stat-sub { font-size: 0.82rem; color: var(--muted); }
 
     .controls {
       display: flex;
@@ -92,27 +100,35 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .search-input {
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-input, .sort-select {
       background: var(--panel);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 8px 14px;
       border-radius: 8px;
       font-size: 0.9rem;
-      width: 280px;
-      max-width: 100%;
     }
-    .search-input:focus { outline: none; border-color: var(--accent); }
+    .search-input { width: 250px; max-width: 100%; }
+    .sort-select { cursor: pointer; }
+    .search-input:focus, .sort-select:focus { outline: none; border-color: var(--accent); }
     .count-info { font-size: 0.85rem; color: var(--muted); }
 
     .stations-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 12px;
       margin-bottom: 24px;
     }
     .card {
       background: var(--panel);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
@@ -121,10 +137,27 @@
     }
     .card:hover { background: var(--panel-hover); transform: translateY(-2px); }
     .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
-    .card-title { font-weight: 600; font-size: 0.96rem; }
-    .card-code { font-size: 0.68rem; color: var(--muted); background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
-    .card-temp { font-size: 1.95rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .card-header { margin-bottom: 6px; }
+    .card-title { font-weight: 600; font-size: 1rem; color: var(--text); }
+
+    .card-temp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .card-temp { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
+    .card-extremes {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .ext-max { color: var(--warm); }
+    .ext-min { color: var(--cold); }
+
     .card-metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -138,6 +171,7 @@
 
     .chart-panel {
       background: var(--panel);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px;
@@ -153,7 +187,7 @@
     .chart-title { font-size: 1.1rem; font-weight: 600; }
     .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .tab {
-      background: var(--bg);
+      background: rgba(15, 23, 42, 0.75);
       border: 1px solid var(--border);
       color: var(--muted);
       padding: 6px 12px;
@@ -182,7 +216,19 @@
     <section class="summary-grid" id="summaryGrid"></section>
 
     <div class="controls">
-      <input type="text" id="searchInput" class="search-input" placeholder="Buscar estación (ej. El Puntal, Río Aguas...)" />
+      <div class="filter-group">
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar estación..." />
+        <select id="sortSelect" class="sort-select" aria-label="Ordenar por">
+          <option value="temp">Ordenar: Temperatura actual (mayor a menor)</option>
+          <option value="temp_max">Ordenar: Máxima del día (mayor a menor)</option>
+          <option value="temp_min">Ordenar: Mínima del día (mayor a menor)</option>
+          <option value="hum">Ordenar: Humedad (mayor a menor)</option>
+          <option value="viento">Ordenar: Viento (mayor a menor)</option>
+          <option value="racha">Ordenar: Racha máxima (mayor a menor)</option>
+          <option value="lluvia">Ordenar: Lluvia hoy (mayor a menor)</option>
+          <option value="presion">Ordenar: Presión (mayor a menor)</option>
+        </select>
+      </div>
       <div class="count-info" id="countInfo">Mostrando 0 estaciones</div>
     </div>
 
@@ -211,7 +257,10 @@
     let appData = null;
     let selectedId = "ISORBA2";
     let selectedMetric = "temp";
+    let sortMetric = "temp";
     let chartInstance = null;
+
+    const DEFAULT_BG = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sorbas_-_Casas_colgadas.jpg/1280px-Sorbas_-_Casas_colgadas.jpg";
 
     const FALLBACK_STATIONS = [
       { id: "ISORBA2",     nombre: "Sorbas",                   zona: "Núcleo" },
@@ -233,6 +282,11 @@
       { id: "ISORBA22",    nombre: "Rabía",                    zona: "Pedanías" }
     ];
 
+    function aplicarFondo(urlFoto) {
+      const foto = urlFoto || DEFAULT_BG;
+      document.body.style.setProperty("--bg-photo", `url("${foto}")`);
+    }
+
     function generarSimulacion() {
       const ahora = new Date();
       const estaciones = FALLBACK_STATIONS.map((s, i) => {
@@ -241,6 +295,8 @@
           ...s,
           online: true,
           temp: Number(baseTemp.toFixed(1)),
+          temp_max: Number((baseTemp + 4.3).toFixed(1)),
+          temp_min: Number((baseTemp - 3.6).toFixed(1)),
           hum: 56 + (i * 4) % 28,
           viento: Number((5 + (i * 2.3) % 15).toFixed(1)),
           racha: Number((12 + (i * 3.1) % 24).toFixed(1)),
@@ -269,6 +325,7 @@
 
       return {
         simulado: true,
+        foto_fondo: DEFAULT_BG,
         actualizado_texto: ahora.toTimeString().slice(0, 5),
         estaciones,
         historial
@@ -292,6 +349,7 @@
         appData = generarSimulacion();
       }
 
+      aplicarFondo(appData.foto_fondo);
       document.getElementById("simBadge").classList.toggle("visible", Boolean(appData.simulado));
       document.getElementById("lastUpdate").textContent = appData.actualizado_texto || "--:--";
       renderizarTodo();
@@ -332,15 +390,26 @@
 
     function renderizarTarjetas() {
       const filtro = document.getElementById("searchInput").value.toLowerCase().trim();
-      const lista = (appData.estaciones || []).filter(e =>
-        e.nombre.toLowerCase().includes(filtro) || e.id.toLowerCase().includes(filtro)
+      const filtradas = (appData.estaciones || []).filter(e =>
+        e.nombre.toLowerCase().includes(filtro)
       );
+
+      // Ordenar de mayor a menor según la variable seleccionada (los nulos van al final)
+      const lista = [...filtradas].sort((a, b) => {
+        const valA = a[sortMetric];
+        const valB = b[sortMetric];
+        if (valA === null || valA === undefined) return 1;
+        if (valB === null || valB === undefined) return -1;
+        return valB - valA;
+      });
 
       document.getElementById("countInfo").textContent = `Mostrando ${lista.length} de ${appData.estaciones.length} estaciones`;
 
       const grid = document.getElementById("stationsGrid");
       grid.innerHTML = lista.map(e => {
         const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)}°` : "--";
+        const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)}°` : "--";
+        const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
         const humTxt = e.hum !== null && e.hum !== undefined ? `${e.hum}%` : "--";
         const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento} km/h` : "--";
         const lluviaTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia} mm` : "0 mm";
@@ -349,9 +418,14 @@
           <article class="card ${e.id === selectedId ? "active" : ""}" onclick="seleccionarEstacion('${e.id}')">
             <div class="card-header">
               <div class="card-title">${e.nombre}</div>
-              <span class="card-code">${e.id}</span>
             </div>
-            <div class="card-temp">${tempTxt}</div>
+            <div class="card-temp-row">
+              <div class="card-temp">${tempTxt}</div>
+              <div class="card-extremes">
+                <span class="ext-max">▲ ${maxTxt}</span>
+                <span class="ext-min">▼ ${minTxt}</span>
+              </div>
+            </div>
             <div class="card-metrics">
               <div class="metric"><span>Humedad</span><strong>${humTxt}</strong></div>
               <div class="metric"><span>Viento</span><strong>${vientoTxt}</strong></div>
@@ -367,7 +441,7 @@
       if (!est) return;
       selectedId = est.id;
 
-      document.getElementById("chartTitle").textContent = `Evolución · ${est.nombre} (${est.id})`;
+      document.getElementById("chartTitle").textContent = `Evolución · ${est.nombre}`;
       const serie = (appData.historial && appData.historial[est.id]) || [];
       const labels = serie.map(p => p.t);
       const valores = serie.map(p => p[selectedMetric]);
@@ -403,8 +477,8 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: "#94a3b8", maxTicksLimit: 12 }, grid: { color: "#1e293b" } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+            x: { ticks: { color: "#cbd5e1", maxTicksLimit: 12 }, grid: { color: "rgba(148, 163, 184, 0.15)" } },
+            y: { ticks: { color: "#cbd5e1" }, grid: { color: "rgba(148, 163, 184, 0.15)" } }
           }
         }
       });
@@ -424,11 +498,19 @@
 
     document.getElementById("searchInput").addEventListener("input", renderizarTarjetas);
 
+    document.getElementById("sortSelect").addEventListener("change", (ev) => {
+      sortMetric = ev.target.value;
+      renderizarTarjetas();
+    });
+
     document.getElementById("metricTabs").addEventListener("click", (ev) => {
       if (!ev.target.classList.contains("tab")) return;
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       ev.target.classList.add("active");
       selectedMetric = ev.target.dataset.metric;
+      sortMetric = selectedMetric;
+      document.getElementById("sortSelect").value = selectedMetric;
+      renderizarTarjetas();
       renderizarGrafica();
     });
 
