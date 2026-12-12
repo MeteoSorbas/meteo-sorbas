@@ -323,7 +323,6 @@
       color: #ffffff;
     }
 
-    /* Leyenda de escala cromática activa */
     .color-legend {
       margin-top: 10px;
       padding-top: 8px;
@@ -339,7 +338,7 @@
       flex: 1;
       height: 7px;
       border-radius: 999px;
-      border: 1px solid rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(15, 23, 42, 0.15);
     }
 
     .cards-list {
@@ -349,10 +348,9 @@
       margin-bottom: 20px;
     }
 
-    /* Marco grueso dinámico según el parámetro seleccionado */
     .st-card {
       background: var(--bg-card);
-      border: 3.5px solid var(--card-frame, #cbd5e1);
+      border: 4px solid var(--card-frame, #cbd5e1);
       border-radius: var(--radius-lg);
       padding: 13px 14px;
       box-shadow: var(--shadow-sm);
@@ -754,43 +752,49 @@
       { id: "ISORBA22",    nombre: "Rabía",                    zona: "Pedanías", altitud: 445 }
     ];
 
-    /* Motor de degradados continuos para el marco de cada tarjeta */
+    /* Interpolación continua de alta precisión decimal: valores distintos producen tonos RGB distintos */
     function interpolarEscala(valor, paradas) {
-      if (valor <= paradas[0].v) return `rgb(${paradas[0].c.join(",")})`;
+      const p0 = paradas[0];
+      if (valor <= p0.v) return `rgb(${p0.c[0]}, ${p0.c[1]}, ${p0.c[2]})`;
       const ult = paradas[paradas.length - 1];
-      if (valor >= ult.v) return `rgb(${ult.c.join(",")})`;
+      if (valor >= ult.v) return `rgb(${ult.c[0]}, ${ult.c[1]}, ${ult.c[2]})`;
 
       for (let i = 0; i < paradas.length - 1; i++) {
         const p1 = paradas[i];
         const p2 = paradas[i + 1];
         if (valor >= p1.v && valor <= p2.v) {
           const t = (valor - p1.v) / (p2.v - p1.v);
-          const r = Math.round(p1.c[0] + (p2.c[0] - p1.c[0]) * t);
-          const g = Math.round(p1.c[1] + (p2.c[1] - p1.c[1]) * t);
-          const b = Math.round(p1.c[2] + (p2.c[2] - p1.c[2]) * t);
+          const r = (p1.c[0] + (p2.c[0] - p1.c[0]) * t).toFixed(2);
+          const g = (p1.c[1] + (p2.c[1] - p1.c[1]) * t).toFixed(2);
+          const b = (p1.c[2] + (p2.c[2] - p1.c[2]) * t).toFixed(2);
           return `rgb(${r}, ${g}, ${b})`;
         }
       }
       return "#cbd5e1";
     }
 
+    /* Temperatura: Azul (-5 °C) hasta Rojo (50 °C) continuo en cada décima */
     const ESCALA_TEMPERATURA = [
-      { v: -5, c: [29, 78, 216] },     // Azul intenso (-5 °C)
-      { v: 6,  c: [14, 165, 233] },    // Azul celeste (6 °C)
-      { v: 16, c: [16, 185, 129] },    // Verde templado (16 °C)
-      { v: 26, c: [250, 204, 21] },    // Amarillo cálido (26 °C)
-      { v: 36, c: [249, 115, 22] },    // Naranja fuerte (36 °C)
-      { v: 50, c: [220, 38, 38] }      // Rojo extremo (50 °C)
+      { v: -15, c: [15, 23, 82] },
+      { v: -5,  c: [29, 78, 216] },     // -5 °C -> Azul
+      { v: 6,   c: [6, 182, 212] },     //  6 °C -> Cian
+      { v: 17,  c: [16, 185, 129] },    // 17 °C -> Verde
+      { v: 28,  c: [250, 204, 21] },    // 28 °C -> Amarillo
+      { v: 39,  c: [249, 115, 22] },    // 39 °C -> Naranja
+      { v: 50,  c: [220, 38, 38] },     // 50 °C -> Rojo
+      { v: 60,  c: [127, 29, 29] }
     ];
 
+    /* Lluvia diaria: 0 blanco -> 10 verde -> 20 amarillo -> 30 naranja -> 40 rojo -> 50 azul -> 70 negro */
     const ESCALA_LLUVIA_DIARIA = [
-      { v: 0,  c: [255, 255, 255] },   // 0 mm -> Blanco
-      { v: 10, c: [22, 163, 74] },     // 10 mm -> Verde
-      { v: 20, c: [234, 179, 8] },     // 20 mm -> Amarillo
-      { v: 30, c: [249, 115, 22] },    // 30 mm -> Naranja
-      { v: 40, c: [220, 38, 38] },     // 40 mm -> Rojo
-      { v: 50, c: [37, 99, 235] },     // 50 mm -> Azul
-      { v: 70, c: [15, 23, 42] }       // 70 mm -> Negro
+      { v: 0,   c: [255, 255, 255] },   // 0 mm -> Blanco
+      { v: 10,  c: [22, 163, 74] },     // 10 mm -> Verde
+      { v: 20,  c: [234, 179, 8] },     // 20 mm -> Amarillo
+      { v: 30,  c: [249, 115, 22] },    // 30 mm -> Naranja
+      { v: 40,  c: [220, 38, 38] },     // 40 mm -> Rojo
+      { v: 50,  c: [37, 99, 235] },     // 50 mm -> Azul
+      { v: 70,  c: [15, 23, 42] },      // 70 mm -> Negro
+      { v: 150, c: [0, 0, 0] }
     ];
 
     function obtenerColorMarco(valor, metric, minDinamico, maxDinamico) {
@@ -801,43 +805,47 @@
       }
 
       if (metric === "lluvia") {
-        if (valor <= 0) return "#ffffff";
-        return interpolarEscala(valor, ESCALA_LLUVIA_DIARIA);
+        return interpolarEscala(Math.max(0, valor), ESCALA_LLUVIA_DIARIA);
       }
 
-      // Para el resto de parámetros: degradado bien repartido entre el mínimo y el máximo del grupo
       const ini = minDinamico;
       const fin = maxDinamico > minDinamico ? maxDinamico : minDinamico + 1;
-      const medio = ini + (fin - ini) * 0.5;
+      const p25 = ini + (fin - ini) * 0.25;
+      const p50 = ini + (fin - ini) * 0.50;
+      const p75 = ini + (fin - ini) * 0.75;
 
       if (metric === "hum" || metric === "lluvia_anual") {
         return interpolarEscala(valor, [
-          { v: ini,   c: [226, 232, 240] },
-          { v: medio, c: [14, 165, 233] },
-          { v: fin,   c: [15, 76, 129] }
+          { v: ini, c: [241, 245, 249] },
+          { v: p25, c: [125, 211, 252] },
+          { v: p50, c: [14, 165, 233] },
+          { v: p75, c: [3, 105, 161] },
+          { v: fin, c: [15, 23, 42] }
         ]);
       }
 
       if (metric === "viento" || metric === "racha") {
         return interpolarEscala(valor, [
-          { v: ini,   c: [34, 197, 94] },
-          { v: medio, c: [245, 158, 11] },
-          { v: fin,   c: [185, 28, 28] }
+          { v: ini, c: [22, 163, 74] },
+          { v: p25, c: [132, 204, 22] },
+          { v: p50, c: [234, 179, 8] },
+          { v: p75, c: [249, 115, 22] },
+          { v: fin, c: [185, 28, 28] }
         ]);
       }
 
       if (metric === "altitud") {
         return interpolarEscala(valor, [
-          { v: ini,   c: [22, 163, 74] },
-          { v: medio, c: [217, 119, 6] },
-          { v: fin,   c: [120, 53, 15] }
+          { v: ini, c: [22, 163, 74] },
+          { v: p50, c: [217, 119, 6] },
+          { v: fin, c: [120, 53, 15] }
         ]);
       }
 
       return interpolarEscala(valor, [
-        { v: ini,   c: [56, 189, 248] },
-        { v: medio, c: [168, 85, 247] },
-        { v: fin,   c: [225, 29, 72] }
+        { v: ini, c: [37, 99, 235] },
+        { v: p50, c: [147, 51, 234] },
+        { v: fin, c: [220, 38, 38] }
       ]);
     }
 
@@ -849,13 +857,13 @@
       if (metric === "temp" || metric === "temp_max" || metric === "temp_min") {
         lMin.textContent = "-5 °C";
         lMax.textContent = "50 °C";
-        lBar.style.background = "linear-gradient(90deg, #1d4ed8 0%, #0ea5e9 20%, #10b981 38%, #facc15 56%, #f97316 74%, #dc2626 100%)";
+        lBar.style.background = "linear-gradient(90deg, #1d4ed8 0%, #06b6d4 20%, #10b981 40%, #facc15 60%, #f97316 80%, #dc2626 100%)";
         return;
       }
 
       if (metric === "lluvia") {
         lMin.textContent = "0 mm";
-        lMax.textContent = "70+ mm";
+        lMax.textContent = "70 mm";
         lBar.style.background = "linear-gradient(90deg, #ffffff 0%, #16a34a 14.3%, #eab308 28.6%, #f97316 42.8%, #dc2626 57.1%, #2563eb 71.4%, #0f172a 100%)";
         return;
       }
@@ -873,13 +881,13 @@
       lMax.textContent = `${Number(maxDinamico.toFixed(1))} ${u}`;
 
       if (metric === "hum" || metric === "lluvia_anual") {
-        lBar.style.background = "linear-gradient(90deg, #e2e8f0 0%, #0ea5e9 50%, #0f4c81 100%)";
+        lBar.style.background = "linear-gradient(90deg, #f1f5f9 0%, #7dd3fc 25%, #0ea5e9 50%, #0369a1 75%, #0f172a 100%)";
       } else if (metric === "viento" || metric === "racha") {
-        lBar.style.background = "linear-gradient(90deg, #22c55e 0%, #f59e0b 50%, #b91c1c 100%)";
+        lBar.style.background = "linear-gradient(90deg, #16a34a 0%, #84cc16 25%, #eab308 50%, #f97316 75%, #b91c1c 100%)";
       } else if (metric === "altitud") {
         lBar.style.background = "linear-gradient(90deg, #16a34a 0%, #d97706 50%, #78350f 100%)";
       } else {
-        lBar.style.background = "linear-gradient(90deg, #38bdf8 0%, #a855f7 50%, #e11d48 100%)";
+        lBar.style.background = "linear-gradient(90deg, #2563eb 0%, #9333ea 50%, #dc2626 100%)";
       }
     }
 
