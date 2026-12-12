@@ -1,6 +1,6 @@
 {
-  "actualizado_iso": "2026-12-12T23:39:29.831906+00:00",
-  "actualizado_texto": "00:39",
+  "actualizado_iso": "2026-12-12T23:42:34.558282+00:00",
+  "actualizado_texto": "00:42",
   "anio_natural": "2026",
   "foto_fecha": "2026-12-13",
   "foto_fondo": "https://conociendosorbas.com/wp-content/uploads/2026/03/LG8_3245.webp",
@@ -150,73 +150,17 @@
       "nombre": "Sorbas",
       "zona": "Núcleo",
       "altitud": 450,
-      "online": true,
-      "temp": 4.9,
-      "hum": 1.0,
-      "viento": 0.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.8,
-        "temp_max": 16.2,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.2,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 13.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.7,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 142.9,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 5.5,
       "temp_min": 4.9,
       "temp_max_anual": 9.2,
@@ -230,70 +174,14 @@
       "online": false,
       "temp": null,
       "hum": null,
-      "viento": 0.0,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.1,
-        "temp_max": 15.5,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 6.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 4.6,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 15.5,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.0,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 82.0,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": null,
       "temp_min": null,
       "temp_max_anual": null,
@@ -304,73 +192,17 @@
       "nombre": "Los Andreses",
       "zona": "Pedanías",
       "altitud": 436,
-      "online": true,
-      "temp": 8.6,
-      "hum": 86.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.9,
-        "temp_max": 16.3,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 13.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.8,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 103.2,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 8.8,
       "temp_min": 8.3,
       "temp_max_anual": 11.4,
@@ -381,73 +213,17 @@
       "nombre": "El Granadino",
       "zona": "Pedanías",
       "altitud": 357,
-      "online": true,
-      "temp": 9.4,
-      "hum": 89.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.5,
-        "temp_max": 16.7,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 6.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 15.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.5,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.9,
-            "prob": 0,
-            "code": 1
-          }
-        ]
-      },
-      "lluvia_anual": 54.6,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 9.7,
       "temp_min": 9.2,
       "temp_max_anual": 9.8,
@@ -458,73 +234,17 @@
       "nombre": "Gacia Bajo",
       "zona": "Pedanías",
       "altitud": 434,
-      "online": true,
-      "temp": 9.1,
-      "hum": 94.0,
-      "viento": 0.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.9,
-        "temp_max": 16.4,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 15.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 13.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.9,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 177.0,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 9.5,
       "temp_min": 9.1,
       "temp_max_anual": 9.5,
@@ -535,73 +255,17 @@
       "nombre": "Gafarillos",
       "zona": "Pedanías",
       "altitud": 355,
-      "online": true,
-      "temp": 7.2,
-      "hum": 95.0,
-      "viento": 0.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.5,
-        "temp_max": 16.7,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 6.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 15.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.5,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.9,
-            "prob": 0,
-            "code": 1
-          }
-        ]
-      },
-      "lluvia_anual": 179.8,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 7.8,
       "temp_min": 7.2,
       "temp_max_anual": 7.8,
@@ -612,73 +276,17 @@
       "nombre": "La Herradura",
       "zona": "Pedanías",
       "altitud": 380,
-      "online": true,
-      "temp": 8.2,
-      "hum": 93.0,
-      "viento": 0.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.4,
-        "temp_max": 16.6,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 6.5,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 4.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 15.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.4,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.7,
-            "prob": 0,
-            "code": 1
-          }
-        ]
-      },
-      "lluvia_anual": 167.4,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 8.6,
       "temp_min": 8.0,
       "temp_max_anual": 10.1,
@@ -689,73 +297,17 @@
       "nombre": "La Huelga",
       "zona": "Pedanías",
       "altitud": 174,
-      "online": true,
-      "temp": 8.6,
-      "hum": 85.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 5.7,
-        "temp_max": 17.9,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.8,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.6,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 6.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 16.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 17.7,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 14.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 9.1,
-            "prob": 0,
-            "code": 1
-          }
-        ]
-      },
-      "lluvia_anual": 193.9,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 8.9,
       "temp_min": 8.6,
       "temp_max_anual": 10.6,
@@ -766,73 +318,17 @@
       "nombre": "La Mela",
       "zona": "Pedanías",
       "altitud": 545,
-      "online": true,
-      "temp": 6.3,
-      "hum": 85.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.2,
-        "temp_max": 15.6,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 6.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 4.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 15.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.1,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 186.7,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 6.3,
       "temp_min": 5.8,
       "temp_max_anual": 9.3,
@@ -843,73 +339,17 @@
       "nombre": "Los Castaños",
       "zona": "Pedanías",
       "altitud": 350,
-      "online": true,
-      "temp": 6.4,
-      "hum": 88.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.6,
-        "temp_max": 16.8,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 6.7,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 15.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.9,
-            "prob": 0,
-            "code": 1
-          }
-        ]
-      },
-      "lluvia_anual": 156.8,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 6.6,
       "temp_min": 6.0,
       "temp_max_anual": 9.4,
@@ -920,73 +360,17 @@
       "nombre": "Los Feos",
       "zona": "Pedanías",
       "altitud": 207,
-      "online": true,
-      "temp": 8.4,
-      "hum": 89.0,
-      "viento": 0.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 5.5,
-        "temp_max": 17.7,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.6,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 6.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 16.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 17.5,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 13.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 8.8,
-            "prob": 0,
-            "code": 1
-          }
-        ]
-      },
-      "lluvia_anual": 161.4,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 9.2,
       "temp_min": 8.4,
       "temp_max_anual": 10.7,
@@ -997,73 +381,17 @@
       "nombre": "Los Guapos",
       "zona": "Pedanías",
       "altitud": 460,
-      "online": true,
-      "temp": 5.7,
-      "hum": 90.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.7,
-        "temp_max": 16.2,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.7,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 156.6,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 6.1,
       "temp_min": 5.1,
       "temp_max_anual": 8.4,
@@ -1074,73 +402,17 @@
       "nombre": "Los Llanos de Gacía Alto",
       "zona": "Pedanías",
       "altitud": 457,
-      "online": true,
-      "temp": 9.4,
-      "hum": 93.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.8,
-        "temp_max": 16.2,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.2,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 13.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.7,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 161.9,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 9.7,
       "temp_min": 9.3,
       "temp_max_anual": 10.8,
@@ -1151,73 +423,17 @@
       "nombre": "Los Molinos de Río Aguas",
       "zona": "Pedanías",
       "altitud": 304,
-      "online": true,
-      "temp": 5.9,
-      "hum": 87.0,
-      "viento": 0.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.9,
-        "temp_max": 17.1,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.0,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 15.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 13.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 8.2,
-            "prob": 0,
-            "code": 1
-          }
-        ]
-      },
-      "lluvia_anual": 123.4,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 6.2,
       "temp_min": 5.9,
       "temp_max_anual": 6.2,
@@ -1228,73 +444,17 @@
       "nombre": "Los Pérez",
       "zona": "Pedanías",
       "altitud": 495,
-      "online": true,
-      "temp": 9.3,
-      "hum": 86.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.5,
-        "temp_max": 16.0,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 6.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.6,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 15.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.5,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 140.9,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 10.0,
       "temp_min": 9.3,
       "temp_max_anual": 11.4,
@@ -1305,73 +465,17 @@
       "nombre": "Peñas Negras",
       "zona": "Pedanías",
       "altitud": 278,
-      "online": true,
-      "temp": 4.6,
-      "hum": 96.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 5.0,
-        "temp_max": 17.2,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 7.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.6,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 15.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 17.0,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 13.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 8.4,
-            "prob": 0,
-            "code": 1
-          }
-        ]
-      },
-      "lluvia_anual": 55.1,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.2,
       "temp_max": 5.0,
       "temp_min": 4.6,
       "temp_max_anual": 5.0,
@@ -1382,73 +486,17 @@
       "nombre": "Rabía",
       "zona": "Pedanías",
       "altitud": 510,
-      "online": true,
-      "temp": 5.9,
-      "hum": 82.0,
+      "online": false,
+      "temp": null,
+      "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": {
-        "code": 1,
-        "texto": "Poco nuboso",
-        "temp_min": 4.4,
-        "temp_max": 15.9,
-        "prob_lluvia": 0,
-        "tramos": [
-          {
-            "hora": "00:00",
-            "temp": 6.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.7,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 15.8,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.6,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.4,
-            "prob": 0,
-            "code": 0
-          }
-        ]
-      },
-      "lluvia_anual": 193.4,
+      "prediccion_24h": null,
+      "lluvia_anual": 0.0,
       "temp_max": 9.0,
       "temp_min": 5.9,
       "temp_max_anual": 9.0,
