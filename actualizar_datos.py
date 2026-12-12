@@ -44,8 +44,10 @@ PALABRAS_PAISAJE = (
     "pedania", "pueblo", "entorno", "ruta", "sendero", "paraje", "almeria"
 )
 
+
 def es_temp_valida(val):
     return val is not None and TEMP_MIN_VALIDA <= val <= TEMP_MAX_VALIDA
+
 
 def es_paisaje_valido(url, texto_alt="", exigir_palabra_paisaje=False):
     if not url:
@@ -65,6 +67,7 @@ def es_paisaje_valido(url, texto_alt="", exigir_palabra_paisaje=False):
         return any(p in combinado for p in PALABRAS_PAISAJE)
 
     return True
+
 
 def obtener_foto_diaria(fecha_str, datos_previos):
     if datos_previos.get("foto_fecha") == fecha_str and datos_previos.get("foto_fondo"):
@@ -141,6 +144,7 @@ def obtener_foto_diaria(fecha_str, datos_previos):
 
     return FOTOS_RESPALDO[dia_ano % len(FOTOS_RESPALDO)]
 
+
 def describir_codigo_wmo(code):
     if code == 0:
         return "Despejado"
@@ -159,6 +163,7 @@ def describir_codigo_wmo(code):
     if code in (95, 96, 99):
         return "Tormenta"
     return "Variable"
+
 
 def obtener_prediccion_24h(altitud):
     elev_param = f"&elevation={int(altitud)}" if altitud is not None else ""
@@ -193,7 +198,11 @@ def obtener_prediccion_24h(altitud):
         if not slice_temp:
             return None
 
-        prioridad = {95: 90, 96: 95, 99: 99, 71: 80, 73: 82, 75: 85, 85: 81, 86: 84, 65: 75, 82: 74, 63: 70, 81: 69, 61: 65, 80: 64, 51: 55, 53: 56, 55: 57, 45: 45, 48: 46, 3: 30, 2: 20, 1: 10, 0: 5}
+        prioridad = {
+            95: 90, 96: 95, 99: 99, 71: 80, 73: 82, 75: 85, 85: 81, 86: 84,
+            65: 75, 82: 74, 63: 70, 81: 69, 61: 65, 80: 64, 51: 55, 53: 56,
+            55: 57, 45: 45, 48: 46, 3: 30, 2: 20, 1: 10, 0: 5
+        }
         codigo_dominante = max(slice_code, key=lambda c: prioridad.get(c, 15)) if slice_code else 0
 
         tramos = []
@@ -216,6 +225,7 @@ def obtener_prediccion_24h(altitud):
     except Exception:
         return None
 
+
 def extraer_valor(html, patrones, por_defecto=None, min_val=None, max_val=None):
     for patron in patrones:
         m = re.search(patron, html, re.IGNORECASE | re.DOTALL)
@@ -228,3 +238,319 @@ def extraer_valor(html, patrones, por_defecto=None, min_val=None, max_val=None):
                 if max_val is not None and val > max_val:
                     continue
                 return val
+            except ValueError:
+                pass
+    return por_defecto
+
+
+def extraer_extremos_anuales_ametse(html, eid, headers):
+    paginas_html = [html]
+
+    urls_extra = [
+        f"{URL_BASE}{eid}&periodo=anual",
+        f"https://redmeteo.ametse.org/extremos.php?eid={eid}"
+    ]
+    for u_ext in urls_extra:
+        try:
+            req = urllib.request.Request(u_ext, headers=headers)
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                txt = resp.read().decode("utf-8", errors="ignore")
+                if len(txt) > 500:
+                    paginas_html.append(txt)
+        except Exception:
+            pass
+
+    for doc in paginas_html:
+        for tabla in re.findall(r'<table[^>]*>(.*?)</table>', doc, re.IGNORECASE | re.DOTALL):
+            if not re.search(r'\b(?:A[nñ]o|Anual)\b', tabla, re.IGNORECASE):
+                continue
+            for fila in re.findall(r'<tr[^>]*>(.*?)</tr>', tabla, re.IGNORECASE | re.DOTALL):
+                if not re.search(r'Temp', fila, re.IGNORECASE):
+                    continue
+                celdas = re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', fila, re.IGNORECASE | re.DOTALL)
+                valores_fila = []
+                for c in celdas:
+                    c_limpia = re.sub(r'<[^>]+>', ' ', c)
+                    for m in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])', c_limpia):
+                        try:
+                            v = float(m.group(1).replace(",", "."))
+                            if es_temp_valida(v):
+                                valores_fila.append(v)
+                        except ValueError:
+                            pass
+                if len(valores_fila) >= 2:
+                    return max(valores_fila), min(valores_fila)
+
+        bloque_anual = re.search(
+            r'(?:Resumen\s+anual|Extremos\s+anuales|Datos\s+anuales|A[nñ]o\s+20\d{2}|Anual)(.*?)(?:</table>|</section>|</div>)',
+            doc,
+            re.IGNORECASE | re.DOTALL
+        )
+        if bloque_anual:
+            fragmento = re.sub(r'<[^>]+>', ' ', bloque_anual.group(1))
+            temps_en_bloque = []
+            for m in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])\s*°?C?', fragmento):
+                try:
+                    v = float(m.group(1).replace(",", "."))
+                    if es_temp_valida(v):
+                        temps_en_bloque.append(v)
+                except ValueError:
+                    pass
+            if len(temps_en_bloque) >= 2:
+                return max(temps_en_bloque), min(temps_en_bloque)
+
+        max_anual = extraer_valor(doc, [
+            r'M[aá]x(?:ima)?\s+(?:del\s+)?a[nñ]o[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+            r'M[aá]x(?:ima)?\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+            r'Temperatura\s+m[aá]xima\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+            r'T\.?\s*M[aá]x\.?\s*Anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C'
+        ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
+
+        min_anual = extraer_valor(doc, [
+            r'M[ií]n(?:ima)?\s+(?:del\s+)?a[nñ]o[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+            r'M[ií]n(?:ima)?\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+            r'Temperatura\s+m[ií]nima\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+            r'T\.?\s*M[ií]n\.?\s*Anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C'
+        ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
+
+        if max_anual is not None or min_anual is not None:
+            return max_anual, min_anual
+
+    return None, None
+
+
+def consultar_estacion(est):
+    eid = est["id"]
+    url = f"{URL_BASE}{eid}"
+    headers = {"User-Agent": "Mozilla/5.0 (MeteoSorbasBot/1.0)"}
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            html = resp.read().decode("utf-8", errors="ignore")
+
+        temp = extraer_valor(html, [
+            r'id=["\']temp["\'][^>]*>\s*([\-0-9.,]+)',
+            r'Temperatura\s*(?:actual)?[^0-9\-]{0,40}([\-0-9]+\.[0-9])\s*°?C',
+            r'([\-0-9]+\.[0-9])\s*°C'
+        ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
+
+        temp_max_dia_web = extraer_valor(html, [
+            r'M[aá]x(?:ima)?\s+(?:hoy|diaria|d[ií]a)[^0-9\-]{0,40}([\-0-9.,]+)\s*°?C',
+            r'id=["\']tmax["\'][^>]*>\s*([\-0-9.,]+)'
+        ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
+
+        temp_min_dia_web = extraer_valor(html, [
+            r'M[ií]n(?:ima)?\s+(?:hoy|diaria|d[ií]a)[^0-9\-]{0,40}([\-0-9.,]+)\s*°?C',
+            r'id=["\']tmin["\'][^>]*>\s*([\-0-9.,]+)'
+        ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
+
+        temp_max_anual_web, temp_min_anual_web = extraer_extremos_anuales_ametse(html, eid, headers)
+
+        hum = extraer_valor(html, [
+            r'id=["\']hum["\'][^>]*>\s*([0-9.,]+)',
+            r'Humedad[^0-9]{0,40}([0-9.,]+)\s*%'
+        ], min_val=0.0, max_val=100.0)
+
+        viento = extraer_valor(html, [
+            r'id=["\']viento["\'][^>]*>\s*([0-9.,]+)',
+            r'Viento[^0-9]{0,40}([0-9.,]+)\s*km/h'
+        ], min_val=0.0, max_val=250.0)
+
+        racha = extraer_valor(html, [
+            r'id=["\']racha["\'][^>]*>\s*([0-9.,]+)',
+            r'Racha[^0-9]{0,40}([0-9.,]+)\s*km/h'
+        ], min_val=0.0, max_val=300.0)
+
+        lluvia = extraer_valor(html, [
+            r'id=["\']lluvia["\'][^>]*>\s*([0-9.,]+)',
+            r'Precipitaci[oó]n[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)',
+            r'Lluvia[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)'
+        ], 0.0, min_val=0.0, max_val=500.0)
+
+        lluvia_anual_web = extraer_valor(html, [
+            r'(?:Anual|A[nñ]o)[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)',
+            r'Precipitaci[oó]n\s+anual[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)'
+        ], min_val=0.0, max_val=3000.0)
+
+        altitud_web = extraer_valor(html, [
+            r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,40}([0-9.,]+)\s*m\b'
+        ], min_val=0.0, max_val=3000.0)
+
+        presion = extraer_valor(html, [
+            r'id=["\']presion["\'][^>]*>\s*([0-9.,]+)',
+            r'Presi[oó]n[^0-9]{0,40}([0-9.,]+)\s*hPa'
+        ], min_val=850.0, max_val=1080.0)
+
+        radiacion = extraer_valor(html, [
+            r'id=["\']rad["\'][^>]*>\s*([0-9.,]+)',
+            r'Radiaci[oó]n[^0-9]{0,40}([0-9.,]+)\s*W/m'
+        ], min_val=0.0, max_val=1600.0)
+
+        uv = extraer_valor(html, [
+            r'id=["\']uv["\'][^>]*>\s*([0-9.,]+)',
+            r'\bUV\b[^0-9]{0,30}([0-9.,]+)'
+        ], min_val=0.0, max_val=18.0)
+
+        altitud_final = est.get("altitud")
+        if altitud_final is None and altitud_web is not None:
+            altitud_final = int(round(altitud_web))
+
+        online = es_temp_valida(temp)
+        return {
+            "id": eid,
+            "nombre": est["nombre"],
+            "zona": est.get("zona", "Sorbas"),
+            "altitud": altitud_final,
+            "online": online,
+            "temp": temp if online else None,
+            "temp_max_dia_web": temp_max_dia_web,
+            "temp_min_dia_web": temp_min_dia_web,
+            "temp_max_anual_web": temp_max_anual_web,
+            "temp_min_anual_web": temp_min_anual_web,
+            "hum": hum,
+            "viento": viento,
+            "racha": racha,
+            "lluvia": lluvia,
+            "lluvia_anual_web": lluvia_anual_web,
+            "presion": presion,
+            "radiacion": radiacion,
+            "uv": uv
+        }
+    except Exception as e:
+        return {
+            "id": eid,
+            "nombre": est["nombre"],
+            "zona": est.get("zona", "Sorbas"),
+            "altitud": est.get("altitud"),
+            "online": False,
+            "error": str(e)
+        }
+
+
+def main():
+    with open(ARCHIVO_ESTACIONES, "r", encoding="utf-8") as f:
+        estaciones = json.load(f)
+
+    try:
+        with open(ARCHIVO_SALIDA, "r", encoding="utf-8") as f:
+            datos_previos = json.load(f)
+    except Exception:
+        datos_previos = {"historial": {}, "acumulado_anual": {}, "extremos_anuales": {}}
+
+    historial = datos_previos.get("historial", {})
+    acumulado_anual = datos_previos.get("acumulado_anual", {})
+    extremos_anuales = datos_previos.get("extremos_anuales", {})
+    ahora_utc = datetime.now(timezone.utc)
+    ahora_es = ahora_utc + timedelta(hours=1)
+    anio_actual = str(ahora_es.year)
+    hoy_prefix = ahora_es.strftime("%d/%m")
+    fecha_iso_dia = ahora_es.strftime("%Y-%m-%d")
+    marca_tiempo = ahora_es.strftime("%d/%m %H:%M")
+
+    if datos_previos.get("anio_natural") != anio_actual:
+        acumulado_anual = {}
+        extremos_anuales = {}
+
+    foto_fondo = obtener_foto_diaria(fecha_iso_dia, datos_previos)
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        resultados = list(pool.map(consultar_estacion, estaciones))
+
+    altitudes_unicas = {r.get("altitud") for r in resultados}
+    mapa_predicciones = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futuros = {alt: pool.submit(obtener_prediccion_24h, alt) for alt in altitudes_unicas}
+        for alt, fut in futuros.items():
+            mapa_predicciones[alt] = fut.result()
+
+    for r in resultados:
+        eid = r["id"]
+        if eid not in historial:
+            historial[eid] = []
+
+        historial[eid] = [
+            p for p in historial[eid]
+            if es_temp_valida(p.get("temp"))
+        ]
+
+        r["prediccion_24h"] = mapa_predicciones.get(r.get("altitud"))
+
+        reg_anual = acumulado_anual.get(eid, {"total": 0.0, "ultima_diaria": 0.0})
+        lluvia_hoy = r.get("lluvia") or 0.0
+        if lluvia_hoy >= reg_anual["ultima_diaria"]:
+            reg_anual["total"] += (lluvia_hoy - reg_anual["ultima_diaria"])
+        else:
+            reg_anual["total"] += lluvia_hoy
+        reg_anual["ultima_diaria"] = lluvia_hoy
+        acumulado_anual[eid] = reg_anual
+
+        if r.get("lluvia_anual_web") is not None:
+            r["lluvia_anual"] = round(r["lluvia_anual_web"], 1)
+        else:
+            r["lluvia_anual"] = round(reg_anual["total"], 1)
+        r.pop("lluvia_anual_web", None)
+
+        if r.get("online") and es_temp_valida(r.get("temp")):
+            historial[eid].append({
+                "t": marca_tiempo,
+                "temp": r["temp"],
+                "hum": r["hum"],
+                "viento": r["viento"],
+                "racha": r["racha"],
+                "lluvia": r["lluvia"],
+                "presion": r["presion"],
+                "rad": r["radiacion"],
+                "uv": r["uv"]
+            })
+            historial[eid] = historial[eid][-MAX_PUNTOS_HISTORIAL:]
+
+        temps_hoy = [
+            p["temp"] for p in historial[eid]
+            if p.get("t", "").startswith(hoy_prefix) and es_temp_valida(p.get("temp"))
+        ]
+        if es_temp_valida(r.get("temp")):
+            temps_hoy.append(r["temp"])
+        if es_temp_valida(r.get("temp_max_dia_web")):
+            temps_hoy.append(r["temp_max_dia_web"])
+        if es_temp_valida(r.get("temp_min_dia_web")):
+            temps_hoy.append(r["temp_min_dia_web"])
+
+        r["temp_max"] = max(temps_hoy) if temps_hoy else None
+        r["temp_min"] = min(temps_hoy) if temps_hoy else None
+
+        ext_reg = extremos_anuales.get(eid, {"max": None, "min": None})
+        web_max = r.get("temp_max_anual_web") if es_temp_valida(r.get("temp_max_anual_web")) else None
+        web_min = r.get("temp_min_anual_web") if es_temp_valida(r.get("temp_min_anual_web")) else None
+
+        candidatas_max = [v for v in [web_max, ext_reg.get("max"), r.get("temp_max")] if es_temp_valida(v)]
+        candidatas_min = [v for v in [web_min, ext_reg.get("min"), r.get("temp_min")] if es_temp_valida(v)]
+
+        max_anual_val = round(max(candidatas_max), 1) if candidatas_max else None
+        min_anual_val = round(min(candidatas_min), 1) if candidatas_min else None
+
+        extremos_anuales[eid] = {"max": max_anual_val, "min": min_anual_val}
+        r["temp_max_anual"] = max_anual_val
+        r["temp_min_anual"] = min_anual_val
+        r.pop("temp_max_dia_web", None)
+        r.pop("temp_min_dia_web", None)
+        r.pop("temp_max_anual_web", None)
+        r.pop("temp_min_anual_web", None)
+
+    salida = {
+        "actualizado_iso": ahora_utc.isoformat(),
+        "actualizado_texto": ahora_es.strftime("%H:%M"),
+        "anio_natural": anio_actual,
+        "foto_fecha": fecha_iso_dia,
+        "foto_fondo": foto_fondo,
+        "acumulado_anual": acumulado_anual,
+        "extremos_anuales": extremos_anuales,
+        "estaciones": resultados,
+        "historial": historial
+    }
+
+    with open(ARCHIVO_SALIDA, "w", encoding="utf-8") as f:
+        json.dump(salida, f, ensure_ascii=False, indent=2)
+
+
+if __name__ == "__main__":
+    main()
