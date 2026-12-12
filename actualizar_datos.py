@@ -9,7 +9,7 @@ URL_BASE = "https://redmeteo.ametse.org/estacion.php?eid="
 DOMINIO_FOTOS = "https://conociendosorbas.com"
 ARCHIVO_ESTACIONES = "estaciones.json"
 ARCHIVO_SALIDA = "datos.json"
-MAX_PUNTOS_HISTORIAL = 2016  # 7 días a intervalos de ~5 min
+MAX_PUNTOS_HISTORIAL = 2016
 
 FOTOS_RESPALDO = [
     "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sorbas_-_Casas_colgadas.jpg/1280px-Sorbas_-_Casas_colgadas.jpg",
@@ -22,22 +22,40 @@ PALABRAS_EXCLUIDAS = (
     "selfie", "primer-plano", "primer_plano", "gente", "vecino", "vecinos",
     "grupo", "equipo", "autoridad", "alcalde", "concejal", "premio", "entrega",
     "acto", "reunion", "charla", "conferencia", "publico", "asistentes",
-    "logo", "icono", "icon", "banner", "cartel", "folleto", "flyer",
-    "infografia", "mapa", "qr", "avatar", "perfil", "escudo", "sello"
+    "homenaje", "familia", "nino", "niño", "jugador", "participante",
+    "cartel", "carteles", "poster", "folleto", "flyer", "banner", "anuncio",
+    "programa", "horario", "bando", "aviso", "comunicado", "nota", "texto",
+    "letra", "titulo", "portada", "cover", "captura", "screenshot", "pantalla",
+    "infografia", "esquema", "diagrama", "tabla", "grafico", "mapa", "plano",
+    "ficha", "diploma", "certificado", "invitacion", "entrada", "ticket",
+    "tarifa", "precio", "menu", "normas", "bases", "convocatoria", "agenda",
+    "logo", "icono", "icon", "qr", "avatar", "perfil", "escudo", "sello", "firma"
 )
 
-def es_paisaje_valido(url, texto_alt=""):
+PALABRAS_PAISAJE = (
+    "paisaje", "sorbas", "yesos", "karst", "rio", "aguas", "molinos",
+    "casas", "colgadas", "mirador", "sierra", "barranco", "valle", "cueva",
+    "naturaleza", "panoramica", "vista", "atardecer", "amanecer", "campo",
+    "pedania", "pueblo", "entorno", "ruta", "sendero", "paraje", "almeria"
+)
+
+def es_paisaje_valido(url, texto_alt="", exigir_palabra_paisaje=False):
     if not url:
         return False
-    u_low = url.lower()
-    if not u_low.endswith((".jpg", ".jpeg", ".webp", ".png")):
+    u_low = url.lower().split("?")[0]
+
+    if not u_low.endswith((".jpg", ".jpeg", ".webp")):
         return False
-    if any(ext in u_low for ext in ("-150x150", "-300x", "-100x", "thumb", "favicon")):
+    if any(ext in u_low for ext in ("-150x150", "-300x", "-100x", "-200x", "thumb", "favicon")):
         return False
 
     combinado = f"{u_low} {texto_alt.lower()}"
     if any(palabra in combinado for palabra in PALABRAS_EXCLUIDAS):
         return False
+
+    if exigir_palabra_paisaje:
+        return any(p in combinado for p in PALABRAS_PAISAJE)
+
     return True
 
 def obtener_foto_diaria(fecha_str, datos_previos):
@@ -45,14 +63,15 @@ def obtener_foto_diaria(fecha_str, datos_previos):
         if DOMINIO_FOTOS in datos_previos["foto_fondo"]:
             return datos_previos["foto_fondo"]
 
-    candidatas = []
+    candidatas_prioritarias = []
+    candidatas_generales = []
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MeteoSorbasBot/1.0"
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
     }
 
-    # 1. Intentar obtener medios de paisaje desde la API REST de WordPress de conociendosorbas.com
+    # 1. API REST de WordPress de conociendosorbas.com
     try:
-        api_wp = f"{DOMINIO_FOTOS}/wp-json/wp/v2/media?per_page=50&media_type=image"
+        api_wp = f"{DOMINIO_FOTOS}/wp-json/wp/v2/media?per_page=100&media_type=image"
         req = urllib.request.Request(api_wp, headers=headers)
         with urllib.request.urlopen(req, timeout=12) as resp:
             medios = json.loads(resp.read().decode("utf-8", errors="ignore"))
@@ -61,22 +80,31 @@ def obtener_foto_diaria(fecha_str, datos_previos):
             src = m.get("source_url", "")
             titulo = (m.get("title") or {}).get("rendered", "")
             alt = m.get("alt_text", "")
+            pie = (m.get("caption") or {}).get("rendered", "")
             detalles = m.get("media_details") or {}
             ancho = detalles.get("width", 0)
             alto = detalles.get("height", 0)
 
-            # Solo imágenes horizontales (paisajes) de buena resolución y sin personas
-            if ancho >= 800 and ancho > alto and es_paisaje_valido(src, f"{titulo} {alt}"):
-                candidatas.append(src)
+            if ancho and alto and (ancho < 800 or (ancho / alto) < 1.2):
+                continue
+
+            texto_completo = f"{titulo} {alt} {pie}"
+            if es_paisaje_valido(src, texto_completo, exigir_palabra_paisaje=True):
+                if src not in candidatas_prioritarias:
+                    candidatas_prioritarias.append(src)
+            elif es_paisaje_valido(src, texto_completo, exigir_palabra_paisaje=False):
+                if src not in candidatas_generales:
+                    candidatas_generales.append(src)
     except Exception:
         pass
 
-    # 2. Si no hubo resultados por API, extraer imágenes directamente del HTML de conociendosorbas.com
-    if not candidatas:
+    # 2. Lectura directa de HTML de conociendosorbas.com (incluyendo srcset y galerías)
+    if not candidatas_prioritarias and not candidatas_generales:
         rutas_explorar = [
             f"{DOMINIO_FOTOS}/",
             f"{DOMINIO_FOTOS}/paisajes/",
-            f"{DOMINIO_FOTOS}/galeria/",
+            f"{DOMINIO_FOTOS}/naturaleza/",
+            f"{DOMINIO_FOTOS}/lugares/",
             f"{DOMINIO_FOTOS}/sorbas/"
         ]
         for ruta in rutas_explorar:
@@ -85,26 +113,26 @@ def obtener_foto_diaria(fecha_str, datos_previos):
                 with urllib.request.urlopen(req, timeout=12) as resp:
                     html = resp.read().decode("utf-8", errors="ignore")
 
-                for match in re.finditer(r'<img[^>]+>', html, re.IGNORECASE):
-                    tag = match.group(0)
-                    src_m = re.search(r'(?:data-src|src)=["\']([^"\']+)["\']', tag, re.IGNORECASE)
-                    alt_m = re.search(r'alt=["\']([^"\']*)["\']', tag, re.IGNORECASE)
-                    if not src_m:
+                for match in re.finditer(r'https?://[^"\'\s<>]+\.(?:jpg|jpeg|webp)', html, re.IGNORECASE):
+                    src = match.group(0)
+                    if "conociendosorbas.com" not in src.lower():
                         continue
-                    src = urllib.parse.urljoin(DOMINIO_FOTOS, src_m.group(1).strip())
-                    alt = alt_m.group(1) if alt_m else ""
-
-                    if DOMINIO_FOTOS in src and es_paisaje_valido(src, alt):
-                        if src not in candidatas:
-                            candidatas.append(src)
-                if len(candidatas) >= 10:
-                    break
+                    # Limpiar sufijo de miniatura de WordPress (-800x600.jpg -> .jpg) para obtener la original
+                    src_limpia = re.sub(r'-\d{2,4}x\d{2,4}(?=\.(?:jpg|jpeg|webp)$)', '', src, flags=re.IGNORECASE)
+                    if es_paisaje_valido(src_limpia, "", exigir_palabra_paisaje=True):
+                        if src_limpia not in candidatas_prioritarias:
+                            candidatas_prioritarias.append(src_limpia)
+                    elif es_paisaje_valido(src_limpia, "", exigir_palabra_paisaje=False):
+                        if src_limpia not in candidatas_generales:
+                            candidatas_generales.append(src_limpia)
             except Exception:
                 continue
 
+    pool_final = candidatas_prioritarias if candidatas_prioritarias else candidatas_generales
     dia_ano = datetime.now().timetuple().tm_yday
-    if candidatas:
-        return candidatas[dia_ano % len(candidatas)]
+
+    if pool_final:
+        return pool_final[dia_ano % len(pool_final)]
 
     return FOTOS_RESPALDO[dia_ano % len(FOTOS_RESPALDO)]
 
