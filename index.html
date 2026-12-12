@@ -341,6 +341,107 @@
       border: 1px solid rgba(15, 23, 42, 0.15);
     }
 
+    /* Bloque de Ranking móvil inmediato */
+    .ranking-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .ranking-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ranking-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .ranking-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .ranking-toggle-btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--brand);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rk-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1.15fr) minmax(70px, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--rk-color, #cbd5e1);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .rk-row:active, .rk-row.active-rk {
+      background: #eff6ff;
+    }
+    .rk-pos {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .rk-row:nth-child(1) .rk-pos {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 1px 0;
+    }
+    .rk-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rk-bar-wrap {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .rk-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--rk-color, #0f4c81);
+      transition: width 0.3s ease;
+    }
+    .rk-val {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: right;
+      min-width: 54px;
+    }
+
     .cards-list {
       display: grid;
       grid-template-columns: 1fr;
@@ -653,7 +754,6 @@
     .ametse-pill img { height: 18px; width: auto; display: block; }
     footer a.ext-link { color: var(--brand); font-weight: 600; text-decoration: none; }
 
-    /* Contador de visitas e interacciones */
     .traffic-bar {
       display: flex;
       align-items: center;
@@ -765,6 +865,20 @@
       </div>
     </section>
 
+    <!-- Ranking visual inmediato del parámetro elegido (arranca siempre con Temperatura actual) -->
+    <section class="ranking-card" id="rankingSection">
+      <div class="ranking-head">
+        <div>
+          <h2 class="ranking-title" id="rankingTitle">Ranking · Temperatura actual</h2>
+          <div class="ranking-sub" id="rankingSubtitle">De mayor a menor temperatura</div>
+        </div>
+        <button type="button" class="ranking-toggle-btn" id="btnToggleRanking" onclick="alternarRankingCompleto()">
+          Ver todas (17)
+        </button>
+      </div>
+      <div class="ranking-list" id="rankingList"></div>
+    </section>
+
     <section class="cards-list" id="stationsGrid"></section>
 
     <section class="table-box" id="tableWrap">
@@ -846,10 +960,10 @@
     let appData = null;
     let selectedId = "ISORBA2";
     let selectedMetric = "temp";
-    let sortMetric = "temp";
+    let sortMetric = "temp"; // Siempre arranca con Temperatura actual
+    let rankingExpandido = false;
     let chartInstance = null;
 
-    /* Sistema de contador de visitas e interacción */
     const COUNTER_NS = "meteosorbas-observatorio-v1";
     let localVisits = Number(localStorage.getItem("ms_visits") || "0");
     let localInteractions = Number(localStorage.getItem("ms_interactions") || "0");
@@ -893,7 +1007,6 @@
         }
         actualizarTextoTrafico(localVisits, localInteractions);
       } catch (e) {
-        // Mantiene el contador local si el navegador bloquea dominios externos
       }
     }
 
@@ -1146,6 +1259,12 @@
       document.getElementById("tableWrap").classList.toggle("visible", vista === "table");
     }
 
+    function alternarRankingCompleto() {
+      registrarInteraccion();
+      rankingExpandido = !rankingExpandido;
+      renderizarEstaciones();
+    }
+
     function actualizarChipActivo(metric) {
       document.querySelectorAll(".sort-chip").forEach(c => {
         c.classList.toggle("active", c.dataset.sort === metric);
@@ -1378,6 +1497,55 @@
       });
     }
 
+    function obtenerMetaParametro(metric, anioTxt) {
+      const esAsc = metric === "temp_min" || metric === "temp_min_anual";
+      const nombres = {
+        temp: "Temperatura actual",
+        temp_max: "Temperatura máxima hoy",
+        temp_min: "Temperatura mínima hoy",
+        temp_max_anual: `Máxima anual (${anioTxt})`,
+        temp_min_anual: `Mínima anual (${anioTxt})`,
+        lluvia: "Lluvia acumulada hoy",
+        lluvia_anual: `Lluvia anual (${anioTxt})`,
+        altitud: "Altitud sobre el nivel del mar",
+        hum: "Humedad relativa",
+        viento: "Velocidad del viento",
+        racha: "Racha máxima de viento",
+        presion: "Presión atmosférica"
+      };
+      return {
+        titulo: nombres[metric] || "Ranking",
+        subtitulo: esAsc ? "Ordenado de menor a mayor valor" : "Ordenado de mayor a menor valor",
+        esAscendente: esAsc
+      };
+    }
+
+    function formatearValorCorto(val, metric) {
+      if (val === null || val === undefined || isNaN(val)) return "--";
+      switch (metric) {
+        case "temp":
+        case "temp_max":
+        case "temp_min":
+        case "temp_max_anual":
+        case "temp_min_anual":
+          return `${val.toFixed(1)} °C`;
+        case "lluvia":
+        case "lluvia_anual":
+          return `${val.toFixed(1)} mm`;
+        case "altitud":
+          return `${val} m`;
+        case "hum":
+          return `${val}%`;
+        case "viento":
+        case "racha":
+          return `${val} km/h`;
+        case "presion":
+          return `${val} hPa`;
+        default:
+          return `${val}`;
+      }
+    }
+
     function formatearDatoPrincipal(e, anioTxt) {
       const val = e[sortMetric];
       const nulo = val === null || val === undefined;
@@ -1412,6 +1580,49 @@
       }
     }
 
+    function renderizarRanking(lista, anioTxt, minDinamico, maxDinamico) {
+      const meta = obtenerMetaParametro(sortMetric, anioTxt);
+      document.getElementById("rankingTitle").textContent = `Ranking · ${meta.titulo}`;
+      document.getElementById("rankingSubtitle").textContent = meta.subtitulo;
+
+      const validas = lista.filter(e => e[sortMetric] !== null && e[sortMetric] !== undefined && !isNaN(e[sortMetric]));
+      const btnToggle = document.getElementById("btnToggleRanking");
+
+      if (validas.length <= 5) {
+        btnToggle.style.display = "none";
+      } else {
+        btnToggle.style.display = "inline-block";
+        btnToggle.textContent = rankingExpandido ? "Mostrar Top 5" : `Ver todas (${validas.length})`;
+      }
+
+      const visibles = rankingExpandido ? validas : validas.slice(0, 5);
+      const rkList = document.getElementById("rankingList");
+
+      if (!visibles.length) {
+        rkList.innerHTML = `<div style="font-size:0.82rem; color:var(--text-muted); padding:6px 2px;">Sin lecturas disponibles para este parámetro.</div>`;
+        return;
+      }
+
+      const rango = maxDinamico > minDinamico ? (maxDinamico - minDinamico) : 1;
+
+      rkList.innerHTML = visibles.map((e, idx) => {
+        const val = e[sortMetric];
+        const color = obtenerColorMarco(val, sortMetric, minDinamico, maxDinamico);
+        const pct = Math.min(100, Math.max(12, Math.round(((val - minDinamico) / rango) * 88 + 12)));
+
+        return `
+          <div class="rk-row ${e.id === selectedId ? "active-rk" : ""}" style="--rk-color: ${color}" onclick="seleccionarEstacion('${e.id}')">
+            <span class="rk-pos">${idx + 1}</span>
+            <span class="rk-name">${e.nombre}</span>
+            <div class="rk-bar-wrap">
+              <div class="rk-bar-fill" style="width:${pct}%"></div>
+            </div>
+            <span class="rk-val">${formatearValorCorto(val, sortMetric)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderizarEstaciones() {
       const lista = obtenerListaOrdenada();
       const anioTxt = appData.anio_natural || new Date().getFullYear();
@@ -1425,6 +1636,7 @@
       const maxDinamico = valoresValidos.length ? Math.max(...valoresValidos) : 100;
 
       actualizarLeyenda(sortMetric, minDinamico, maxDinamico);
+      renderizarRanking(lista, anioTxt, minDinamico, maxDinamico);
 
       const grid = document.getElementById("stationsGrid");
       const tbody = document.getElementById("stationsTableBody");
