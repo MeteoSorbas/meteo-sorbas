@@ -373,12 +373,32 @@
       gap: 10px;
       flex-shrink: 0;
     }
+    .st-hero-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .st-hero-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--brand);
+      margin-bottom: 1px;
+    }
     .st-now {
       font-family: 'Fraunces', Georgia, serif;
-      font-size: 2.05rem;
+      font-size: 2rem;
       font-weight: 700;
       line-height: 1;
       letter-spacing: -0.03em;
+    }
+    .st-now small {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-left: 2px;
+      color: var(--text-secondary);
     }
     .st-extremes {
       display: flex;
@@ -817,12 +837,12 @@
 
       document.getElementById("summaryGrid").innerHTML = `
         <div class="kpi">
-          <div class="kpi-top"><span>Más cálida</span><span style="color:var(--warm)">▲</span></div>
+          <div class="kpi-top"><span>Temperatura máxima</span><span style="color:var(--warm)">▲</span></div>
           <div class="kpi-val" style="color:var(--warm)">${maxT.temp.toFixed(1)} °C</div>
           <div class="kpi-loc">${maxT.nombre}</div>
         </div>
         <div class="kpi">
-          <div class="kpi-top"><span>Más fresca</span><span style="color:var(--cold)">▼</span></div>
+          <div class="kpi-top"><span>Temperatura mínima</span><span style="color:var(--cold)">▼</span></div>
           <div class="kpi-val" style="color:var(--cold)">${minT.temp.toFixed(1)} °C</div>
           <div class="kpi-loc">${minT.nombre}</div>
         </div>
@@ -857,6 +877,36 @@
       });
     }
 
+    function formatearDatoPrincipal(e, anioTxt) {
+      const val = e[sortMetric];
+      const nulo = val === null || val === undefined;
+
+      switch (sortMetric) {
+        case "temp":
+          return { etiqueta: "", html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--text-main)" };
+        case "temp_max":
+          return { etiqueta: "Máxima hoy", html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--warm)" };
+        case "temp_min":
+          return { etiqueta: "Mínima hoy", html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--cold)" };
+        case "lluvia":
+          return { etiqueta: "Lluvia hoy", html: `${(nulo ? 0 : val).toFixed(1)}<small>mm</small>`, color: "var(--rain)" };
+        case "lluvia_anual":
+          return { etiqueta: `Lluvia ${anioTxt}`, html: `${(nulo ? 0 : val).toFixed(1)}<small>mm</small>`, color: "var(--rain)" };
+        case "altitud":
+          return { etiqueta: "Altitud", html: nulo ? "--" : `${val}<small>m</small>`, color: "var(--brand)" };
+        case "hum":
+          return { etiqueta: "Humedad", html: nulo ? "--" : `${val}<small>%</small>`, color: "var(--brand)" };
+        case "viento":
+          return { etiqueta: "Viento", html: nulo ? "--" : `${val}<small>km/h</small>`, color: "var(--text-main)" };
+        case "racha":
+          return { etiqueta: "Racha máx.", html: nulo ? "--" : `${val}<small>km/h</small>`, color: "var(--text-main)" };
+        case "presion":
+          return { etiqueta: "Presión", html: nulo ? "--" : `${val}<small>hPa</small>`, color: "var(--text-main)" };
+        default:
+          return { etiqueta: "", html: nulo ? "--" : `${val}`, color: "var(--text-main)" };
+      }
+    }
+
     function renderizarEstaciones() {
       const lista = obtenerListaOrdenada();
       const anioTxt = appData.anio_natural || new Date().getFullYear();
@@ -873,8 +923,28 @@
         const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
         const humTxt = e.hum !== null && e.hum !== undefined ? `${e.hum}%` : "--";
         const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento} km/h` : "--";
+        const rachaTxt = e.racha !== null && e.racha !== undefined ? `${e.racha} km/h` : "--";
         const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia} mm` : "0 mm";
         const lluviaAnioTxt = e.lluvia_anual !== null && e.lluvia_anual !== undefined ? `${e.lluvia_anual} mm` : "0 mm";
+
+        const principal = formatearDatoPrincipal(e, anioTxt);
+
+        // Si se ordena por otra variable distinta de temperatura, mostrar también la temp. actual en las cajas pequeñas
+        let subCajas = `
+          <div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>
+          <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${vientoTxt}</span></div>
+          <div class="sub-box"><span class="sub-lbl">Hoy</span><span class="sub-val">${lluviaHoyTxt}</span></div>
+          <div class="sub-box"><span class="sub-lbl">Año ${anioTxt}</span><span class="sub-val">${lluviaAnioTxt}</span></div>
+        `;
+
+        if (sortMetric !== "temp") {
+          subCajas = `
+            <div class="sub-box"><span class="sub-lbl">Actual</span><span class="sub-val">${tempTxt}</span></div>
+            <div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>
+            <div class="sub-box"><span class="sub-lbl">${sortMetric === "racha" ? "Racha" : "Viento"}</span><span class="sub-val">${sortMetric === "racha" ? rachaTxt : vientoTxt}</span></div>
+            <div class="sub-box"><span class="sub-lbl">${sortMetric === "lluvia_anual" ? "Lluvia hoy" : "Año " + anioTxt}</span><span class="sub-val">${sortMetric === "lluvia_anual" ? lluviaHoyTxt : lluviaAnioTxt}</span></div>
+          `;
+        }
 
         return `
           <article class="st-card ${e.id === selectedId ? "active" : ""}" onclick="seleccionarEstacion('${e.id}')">
@@ -884,7 +954,10 @@
                 <span class="st-alt">Altitud: ${altTxt}</span>
               </div>
               <div class="st-temps">
-                <div class="st-now">${tempTxt}</div>
+                <div class="st-hero-metric">
+                  ${principal.etiqueta ? `<span class="st-hero-label">${principal.etiqueta}</span>` : ""}
+                  <div class="st-now" style="color:${principal.color}">${principal.html}</div>
+                </div>
                 <div class="st-extremes">
                   <span class="tag-max">▲ ${maxTxt}</span>
                   <span class="tag-min">▼ ${minTxt}</span>
@@ -892,10 +965,7 @@
               </div>
             </div>
             <div class="st-sub-grid">
-              <div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>
-              <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${vientoTxt}</span></div>
-              <div class="sub-box"><span class="sub-lbl">Hoy</span><span class="sub-val">${lluviaHoyTxt}</span></div>
-              <div class="sub-box"><span class="sub-lbl">Año ${anioTxt}</span><span class="sub-val">${lluviaAnioTxt}</span></div>
+              ${subCajas}
             </div>
           </article>
         `;
