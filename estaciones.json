@@ -1,0 +1,19 @@
+[
+  { "id": "ISORBA2",     "nombre": "Sorbas",                   "zona": "Núcleo" },
+  { "id": "ISORBAS2",    "nombre": "El Puntal",                "zona": "Pedanías" },
+  { "id": "ISORBA9",     "nombre": "Los Andreses",             "zona": "Pedanías" },
+  { "id": "ISORBA24",    "nombre": "El Granadino",             "zona": "Pedanías" },
+  { "id": "ISORBA23",    "nombre": "Gacia Bajo",               "zona": "Pedanías" },
+  { "id": "ISORBA18",    "nombre": "Gafarillos",               "zona": "Pedanías" },
+  { "id": "ISORBA16",    "nombre": "La Herradura",             "zona": "Pedanías" },
+  { "id": "ISORBA17",    "nombre": "La Huelga",                "zona": "Pedanías" },
+  { "id": "ISORBA15",    "nombre": "La Mela",                  "zona": "Pedanías" },
+  { "id": "ISORBA20",    "nombre": "Los Castaños",             "zona": "Pedanías" },
+  { "id": "ISORBA13",    "nombre": "Los Feos",                 "zona": "Pedanías" },
+  { "id": "ISORBA4",     "nombre": "Los Guapos",               "zona": "Pedanías" },
+  { "id": "ISORBA7",     "nombre": "Los Llanos de Gacía Alto", "zona": "Pedanías" },
+  { "id": "IANDALUC124", "nombre": "Los Molinos de Río Aguas", "zona": "Pedanías" },
+  { "id": "ISORBA19",    "nombre": "Los Pérez",                "zona": "Pedanías" },
+  { "id": "ISORBA26",    "nombre": "Peñas Negras",             "zona": "Pedanías" },
+  { "id": "ISORBA22",    "nombre": "Rabía",                    "zona": "Pedanías" }
+]
