@@ -917,24 +917,30 @@
 
       const ini = minDinamico;
       const fin = maxDinamico > minDinamico ? maxDinamico : minDinamico + 1;
-      const p25 = ini + (fin - ini) * 0.25;
-      const p50 = ini + (fin - ini) * 0.50;
-      const p75 = ini + (fin - ini) * 0.75;
+      const p20 = ini + (fin - ini) * 0.20;
+      const p40 = ini + (fin - ini) * 0.40;
+      const p60 = ini + (fin - ini) * 0.60;
+      const p80 = ini + (fin - ini) * 0.80;
 
-      /* Degradado continuo puro de Azul (valor más bajo) a Rojo (valor más alto) */
+      /* Degradado continuo rico en colores intermedios desde la más fría (Azul) a la más cálida (Rojo) */
       if (esParametroTemperatura(metric)) {
         return interpolarEscala(valor, [
           { v: ini, c: [29, 78, 216] },     // Azul intenso (valor más bajo)
-          { v: p25, c: [59, 130, 246] },    // Azul medio
-          { v: p50, c: [139, 92, 246] },    // Violeta intermedio azul-rojo
-          { v: p75, c: [239, 68, 68] },     // Rojo claro
-          { v: fin, c: [185, 28, 28] }      // Rojo intenso (valor más alto)
+          { v: p20, c: [6, 182, 212] },     // Cian / Celeste
+          { v: p40, c: [16, 185, 129] },    // Verde esmeralda
+          { v: p60, c: [234, 179, 8] },     // Amarillo vivo
+          { v: p80, c: [249, 115, 22] },    // Naranja intenso
+          { v: fin, c: [220, 38, 38] }      // Rojo carmesí (valor más alto)
         ]);
       }
 
       if (metric === "lluvia") {
         return interpolarEscala(Math.max(0, valor), ESCALA_LLUVIA_DIARIA);
       }
+
+      const p25 = ini + (fin - ini) * 0.25;
+      const p50 = ini + (fin - ini) * 0.50;
+      const p75 = ini + (fin - ini) * 0.75;
 
       if (metric === "hum" || metric === "lluvia_anual") {
         return interpolarEscala(valor, [
@@ -979,7 +985,7 @@
       if (esParametroTemperatura(metric)) {
         lMin.textContent = `${Number(minDinamico.toFixed(1))} °C`;
         lMax.textContent = `${Number(maxDinamico.toFixed(1))} °C`;
-        lBar.style.background = "linear-gradient(90deg, #1d4ed8 0%, #3b82f6 25%, #8b5cf6 50%, #ef4444 75%, #b91c1c 100%)";
+        lBar.style.background = "linear-gradient(90deg, #1d4ed8 0%, #06b6d4 20%, #10b981 40%, #eab308 60%, #f97316 80%, #dc2626 100%)";
         return;
       }
 
