@@ -69,7 +69,6 @@ def obtener_foto_diaria(fecha_str, datos_previos):
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
     }
 
-    # 1. API REST de WordPress de conociendosorbas.com
     try:
         api_wp = f"{DOMINIO_FOTOS}/wp-json/wp/v2/media?per_page=100&media_type=image"
         req = urllib.request.Request(api_wp, headers=headers)
@@ -98,7 +97,6 @@ def obtener_foto_diaria(fecha_str, datos_previos):
     except Exception:
         pass
 
-    # 2. Lectura directa de HTML de conociendosorbas.com (incluyendo srcset y galerías)
     if not candidatas_prioritarias and not candidatas_generales:
         rutas_explorar = [
             f"{DOMINIO_FOTOS}/",
@@ -117,7 +115,6 @@ def obtener_foto_diaria(fecha_str, datos_previos):
                     src = match.group(0)
                     if "conociendosorbas.com" not in src.lower():
                         continue
-                    # Limpiar sufijo de miniatura de WordPress (-800x600.jpg -> .jpg) para obtener la original
                     src_limpia = re.sub(r'-\d{2,4}x\d{2,4}(?=\.(?:jpg|jpeg|webp)$)', '', src, flags=re.IGNORECASE)
                     if es_paisaje_valido(src_limpia, "", exigir_palabra_paisaje=True):
                         if src_limpia not in candidatas_prioritarias:
@@ -162,6 +159,14 @@ def consultar_estacion(est):
             r'Temperatura[^0-9\-]*([\-0-9.,]+)\s*°?C',
             r'id=["\']temp["\'][^>]*>([\-0-9.,]+)',
             r'([\-0-9]+\.[0-9])\s*°C'
+        ])
+        temp_max_anual_web = extraer_valor(html, [
+            r'M[aá]x(?:ima)?\s+anual[^0-9\-]*([\-0-9.,]+)\s*°?C',
+            r'Temperatura\s+m[aá]xima\s+anual[^0-9\-]*([\-0-9.,]+)\s*°?C'
+        ])
+        temp_min_anual_web = extraer_valor(html, [
+            r'M[ií]n(?:ima)?\s+anual[^0-9\-]*([\-0-9.,]+)\s*°?C',
+            r'Temperatura\s+m[ií]nima\s+anual[^0-9\-]*([\-0-9.,]+)\s*°?C'
         ])
         hum = extraer_valor(html, [
             r'Humedad[^0-9]*([0-9.,]+)\s*%',
@@ -212,6 +217,8 @@ def consultar_estacion(est):
             "altitud": altitud_final,
             "online": online,
             "temp": temp,
+            "temp_max_anual_web": temp_max_anual_web,
+            "temp_min_anual_web": temp_min_anual_web,
             "hum": hum,
             "viento": viento,
             "racha": racha,
@@ -239,10 +246,11 @@ def main():
         with open(ARCHIVO_SALIDA, "r", encoding="utf-8") as f:
             datos_previos = json.load(f)
     except Exception:
-        datos_previos = {"historial": {}, "acumulado_anual": {}}
+        datos_previos = {"historial": {}, "acumulado_anual": {}, "extremos_anuales": {}}
 
     historial = datos_previos.get("historial", {})
     acumulado_anual = datos_previos.get("acumulado_anual", {})
+    extremos_anuales = datos_previos.get("extremos_anuales", {})
     ahora_utc = datetime.now(timezone.utc)
     ahora_es = ahora_utc + timedelta(hours=1)
     anio_actual = str(ahora_es.year)
@@ -250,8 +258,10 @@ def main():
     fecha_iso_dia = ahora_es.strftime("%Y-%m-%d")
     marca_tiempo = ahora_es.strftime("%d/%m %H:%M")
 
+    # Reiniciar acumulados y extremos si cambia el año natural
     if datos_previos.get("anio_natural") != anio_actual:
         acumulado_anual = {}
+        extremos_anuales = {}
 
     foto_fondo = obtener_foto_diaria(fecha_iso_dia, datos_previos)
 
@@ -263,6 +273,7 @@ def main():
         if eid not in historial:
             historial[eid] = []
 
+        # Lluvia acumulada en el año natural
         reg_anual = acumulado_anual.get(eid, {"total": 0.0, "ultima_diaria": 0.0})
         lluvia_hoy = r.get("lluvia") or 0.0
         if lluvia_hoy >= reg_anual["ultima_diaria"]:
@@ -302,6 +313,24 @@ def main():
         r["temp_max"] = max(temps_hoy) if temps_hoy else None
         r["temp_min"] = min(temps_hoy) if temps_hoy else None
 
+        # Extremos térmicos del año natural (máxima anual y mínima anual)
+        ext_reg = extremos_anuales.get(eid, {"max": None, "min": None})
+        temps_historial_completo = [
+            p["temp"] for p in historial[eid] if p.get("temp") is not None
+        ]
+
+        candidatas_max = [v for v in [ext_reg.get("max"), r.get("temp_max_anual_web"), r.get("temp_max")] + temps_historial_completo if v is not None]
+        candidatas_min = [v for v in [ext_reg.get("min"), r.get("temp_min_anual_web"), r.get("temp_min")] + temps_historial_completo if v is not None]
+
+        max_anual_val = round(max(candidatas_max), 1) if candidatas_max else None
+        min_anual_val = round(min(candidatas_min), 1) if candidatas_min else None
+
+        extremos_anuales[eid] = {"max": max_anual_val, "min": min_anual_val}
+        r["temp_max_anual"] = max_anual_val
+        r["temp_min_anual"] = min_anual_val
+        r.pop("temp_max_anual_web", None)
+        r.pop("temp_min_anual_web", None)
+
     salida = {
         "actualizado_iso": ahora_utc.isoformat(),
         "actualizado_texto": ahora_es.strftime("%H:%M"),
@@ -309,6 +338,7 @@ def main():
         "foto_fecha": fecha_iso_dia,
         "foto_fondo": foto_fondo,
         "acumulado_anual": acumulado_anual,
+        "extremos_anuales": extremos_anuales,
         "estaciones": resultados,
         "historial": historial
     }
