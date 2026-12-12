@@ -2,118 +2,92 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MeteoSorbas · Observatorio Meteorológico Municipal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>MeteoSorbas · Red Meteorológica Municipal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg-page: #f4f6f9;
+      --bg-page: #f1f5f9;
       --bg-card: #ffffff;
-      --bg-subtle: #eef2f6;
-      --border: #dde3ec;
-      --border-strong: #0f4c81;
+      --bg-subtle: #e2e8f0;
+      --border: #dbe3ee;
+      --brand: #0f4c81;
+      --brand-soft: #e0f2fe;
       --text-main: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
-      --brand: #0f4c81;
-      --brand-light: #e0f2fe;
       --warm: #c2410c;
       --warm-bg: #fff7ed;
       --cold: #0369a1;
       --cold-bg: #f0f9ff;
       --rain: #0f766e;
       --rain-bg: #f0fdfa;
-      --radius-xl: 20px;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.08);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       font-variant-numeric: tabular-nums;
       background-color: var(--bg-page);
       color: var(--text-main);
-      line-height: 1.5;
+      line-height: 1.4;
       -webkit-font-smoothing: antialiased;
     }
 
-    body.embed-mode .hero-banner { min-height: 170px; border-radius: 0; }
     body.embed-mode footer { display: none; }
 
-    .hero-banner {
+    /* Cabecera móvil compacta con paisaje de Conociendo Sorbas */
+    .hero {
       position: relative;
-      min-height: 270px;
-      background-color: #1e293b;
+      background-color: #0f172a;
       background-image:
-        linear-gradient(180deg, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0.84) 100%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.88) 100%),
         var(--bg-photo, none);
       background-size: cover;
       background-position: center;
       color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 22px 24px 28px;
+      padding: 14px 14px 28px;
     }
 
     .hero-inner {
-      max-width: 1340px;
-      width: 100%;
+      max-width: 1180px;
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 24px;
-      flex: 1;
     }
 
-    .hero-topbar {
+    .status-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
-      gap: 10px;
     }
 
-    .inst-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .live-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .hero-pill {
+    .status-pill {
       background: rgba(15, 23, 42, 0.65);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 6px 13px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       color: #e2e8f0;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
-    .hero-pill strong { color: #ffffff; }
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
+    .status-pill strong { color: #ffffff; }
+    .dot-live {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #4ade80;
       box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
@@ -122,539 +96,557 @@
       display: none;
       background: #fef3c7;
       color: #92400e;
-      padding: 6px 13px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
     }
-    .sim-pill.visible { display: inline-flex; align-items: center; gap: 6px; }
+    .sim-pill.visible { display: inline-flex; align-items: center; gap: 4px; }
 
-    .hero-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .hero-brand {
+    .brand-row {
       display: flex;
       align-items: center;
-      gap: 16px;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .hero-logo-box {
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(12px);
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.3);
       display: grid;
       place-items: center;
       flex-shrink: 0;
       overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     }
-    .hero-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .hero-title h1 {
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    .brand-text h1 {
       font-family: 'Fraunces', Georgia, serif;
-      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-size: 1.65rem;
       font-weight: 700;
+      line-height: 1.1;
       letter-spacing: -0.02em;
-      line-height: 1.08;
     }
-    .hero-title p {
-      font-size: 1rem;
-      color: #e2e8f0;
-      margin-top: 6px;
-      max-width: 620px;
+    .brand-text p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 2px;
     }
-    .photo-credit-badge {
-      font-size: 0.75rem;
-      color: rgba(255, 255, 255, 0.85);
-      background: rgba(15, 23, 42, 0.5);
-      padding: 5px 12px;
+
+    .photo-btn {
+      font-size: 0.72rem;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 10px;
       border-radius: 8px;
       text-decoration: none;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .photo-credit-badge:hover { background: rgba(15, 23, 42, 0.75); color: #ffffff; }
 
-    .main-container {
-      max-width: 1340px;
-      margin: -22px auto 0;
-      padding: 0 20px 48px;
+    /* Contenedor principal */
+    .main {
+      max-width: 1180px;
+      margin: -16px auto 0;
+      padding: 0 12px 36px;
       position: relative;
       z-index: 2;
     }
 
-    .summary-strip {
+    /* Resumen 2x2 en móvil, 4 en escritorio */
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
     }
-    .kpi-card {
+    .kpi {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-md);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-top {
       display: flex;
       align-items: center;
-      gap: 15px;
-    }
-    .kpi-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 1.2rem;
-      flex-shrink: 0;
-    }
-    .kpi-label {
-      font-size: 0.74rem;
+      justify-content: space-between;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--text-muted);
     }
-    .kpi-value {
+    .kpi-val {
       font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.55rem;
+      font-size: 1.35rem;
       font-weight: 700;
+      margin: 2px 0 1px;
       line-height: 1.15;
-      margin: 2px 0;
     }
-    .kpi-station { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+    .kpi-loc {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-    .toolbar {
+    /* Buscador + Chips táctiles deslizables para ordenar */
+    .controls-box {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px 18px;
+      padding: 12px;
       box-shadow: var(--shadow-sm);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
-    .toolbar-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; }
-    .search-box { position: relative; min-width: 220px; max-width: 300px; flex: 1; }
-    .search-box svg {
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+    .search-wrap svg {
       position: absolute;
-      left: 12px;
+      left: 11px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
       pointer-events: none;
     }
-    .input-clean, .select-clean {
+    .search-input {
+      width: 100%;
       background: var(--bg-page);
       border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 14px;
-      border-radius: var(--radius-md);
+      border-radius: 10px;
+      padding: 9px 12px 9px 34px;
       font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--text-main);
     }
-    .input-clean { width: 100%; padding-left: 36px; }
-    .select-clean { cursor: pointer; min-width: 270px; }
-    .input-clean:focus, .select-clean:focus { outline: none; border-color: var(--brand); background: #ffffff; }
+    .search-input:focus { outline: none; border-color: var(--brand); background: #ffffff; }
 
-    .toolbar-right { display: flex; align-items: center; gap: 12px; }
-    .station-counter { font-size: 0.84rem; color: var(--text-muted); font-weight: 500; }
-    .view-toggle {
+    .view-switch {
       display: inline-flex;
       background: var(--bg-page);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: 10px;
       padding: 3px;
+      flex-shrink: 0;
     }
-    .view-btn {
+    .v-btn {
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 7px;
       font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .view-btn.active {
+    .v-btn.active {
       background: #ffffff;
       color: var(--brand);
       box-shadow: var(--shadow-sm);
     }
 
-    .stations-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-    .station-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .station-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
-      border-color: #cbd5e1;
-    }
-    .station-card.active {
-      border: 2px solid var(--brand);
-      background: #f8fbff;
-    }
-    .sc-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .sc-name {
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--text-main);
-      line-height: 1.25;
-    }
-    .sc-alt {
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--bg-subtle);
-      padding: 3px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .sc-temp-block {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--bg-subtle);
-    }
-    .sc-temp-now {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 2.35rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1;
-      color: var(--text-main);
-    }
-    .sc-minmax {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      align-items: flex-end;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .badge-max {
-      background: var(--warm-bg);
-      color: var(--warm);
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-    .badge-min {
-      background: var(--cold-bg);
-      color: var(--cold);
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .sc-data-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px 14px;
-    }
-    .sc-item-label {
+    .sort-label {
       font-size: 0.7rem;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
-    }
-    .sc-item-val {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .table-wrap {
-      display: none;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      overflow-x: auto;
-      margin-bottom: 28px;
-    }
-    .table-wrap.visible { display: block; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.9rem;
-    }
-    th {
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    td {
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--bg-subtle);
-      white-space: nowrap;
-    }
-    tr { cursor: pointer; transition: background 0.12s ease; }
-    tbody tr:hover { background: #f8fafc; }
-    tbody tr.active-row { background: #eff6ff; font-weight: 600; }
-
-    .chart-section {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 24px 26px;
-      box-shadow: var(--shadow-md);
-    }
-    .chart-top {
+      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 18px;
     }
-    .chart-heading h2 {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .chart-heading p { font-size: 0.84rem; color: var(--text-muted); }
 
-    .metric-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .m-pill {
-      background: var(--bg-page);
+    .chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+
+    .sort-chip {
       border: 1px solid var(--border);
+      background: var(--bg-page);
       color: var(--text-secondary);
-      padding: 7px 14px;
+      padding: 7px 12px;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
+      white-space: nowrap;
       cursor: pointer;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
-    .m-pill:hover { border-color: var(--brand); color: var(--brand); }
-    .m-pill.active {
+    .sort-chip.active {
       background: var(--brand);
       border-color: var(--brand);
       color: #ffffff;
     }
-    .chart-canvas-box { position: relative; height: 300px; width: 100%; }
 
-    footer {
-      margin-top: 28px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
+    /* Tarjetas optimizadas para lectura con una mano en móvil */
+    .cards-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .st-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .st-card.active {
+      border: 2px solid var(--brand);
+      background: #f8fbff;
+    }
+
+    .st-main-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.82rem;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .st-info { min-width: 0; }
+    .st-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    .st-alt {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.74rem;
+      font-weight: 600;
       color: var(--text-muted);
     }
-    .footer-ametse {
-      display: inline-flex;
+
+    .st-temps {
+      display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
-    .ametse-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+    .st-now {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 2.05rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .st-extremes {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .tag-max {
+      background: var(--warm-bg);
+      color: var(--warm);
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-align: center;
+    }
+    .tag-min {
+      background: var(--cold-bg);
+      color: var(--cold);
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-align: center;
+    }
+
+    .st-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      text-align: center;
+    }
+    .sub-box {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 5px 4px;
+    }
+    .sub-lbl {
+      display: block;
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    .sub-val {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Vista Tabla compacta para móvil */
+    .table-box {
+      display: none;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      padding: 5px 11px;
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .table-box.visible { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; }
+    th {
+      background: #f8fafc;
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+    tr.active-row { background: #eff6ff; }
+
+    /* Gráfica */
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 14px;
+      box-shadow: var(--shadow-md);
+    }
+    .chart-head { margin-bottom: 12px; }
+    .chart-head h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .chart-head p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .chart-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chart-tabs::-webkit-scrollbar { display: none; }
+    .c-tab {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .c-tab.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+    .chart-area { position: relative; height: 240px; width: 100%; }
+
+    /* Pie institucional con logo AMETSE */
+    footer {
+      margin-top: 20px;
+      padding: 14px 4px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .footer-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ametse-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
       border-radius: 8px;
       color: var(--text-main);
       font-weight: 700;
       text-decoration: none;
       box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s ease, transform 0.15s ease;
     }
-    .ametse-badge:hover {
-      border-color: var(--brand);
-      transform: translateY(-1px);
-      text-decoration: none;
-    }
-    .ametse-badge img {
-      height: 20px;
-      width: auto;
-      display: block;
-    }
-    footer a.photo-link { color: var(--brand); font-weight: 600; text-decoration: none; }
-    footer a.photo-link:hover { text-decoration: underline; }
+    .ametse-pill img { height: 18px; width: auto; display: block; }
+    footer a.ext-link { color: var(--brand); font-weight: 600; text-decoration: none; }
 
-    @media (max-width: 640px) {
-      .hero-banner { padding: 18px 16px 26px; min-height: 230px; }
-      .hero-logo-box { width: 52px; height: 52px; border-radius: 13px; }
-      .main-container { padding: 0 12px 32px; }
-      .stations-grid { grid-template-columns: 1fr; }
-      .select-clean { width: 100%; min-width: 0; }
-      .search-box { max-width: 100%; }
+    /* Adaptación automática para pantallas grandes (Tablet / PC) */
+    @media (min-width: 720px) {
+      .hero { padding: 20px 24px 34px; }
+      .main { padding: 0 24px 48px; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .cards-list { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      footer { flex-direction: row; justify-content: space-between; align-items: center; }
+    }
+    @media (min-width: 1060px) {
+      .cards-list { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
 <body>
-  <header class="hero-banner">
+  <header class="hero">
     <div class="hero-inner">
-      <div class="hero-topbar">
-        <div class="inst-tag">Red Meteorológica · Término Municipal de Sorbas</div>
-        <div class="live-pills">
-          <span id="simBadge" class="sim-pill">⚠ Modo Simulación</span>
-          <div class="hero-pill"><span class="pulse-dot"></span> Última lectura: <strong id="lastUpdate">--:--</strong></div>
-          <div class="hero-pill">Refresco en <strong id="countdown">03:00</strong></div>
+      <div class="status-strip">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span id="simBadge" class="sim-pill">⚠ Simulación</span>
+          <div class="status-pill"><span class="dot-live"></span> <strong id="lastUpdate">--:--</strong></div>
+          <div class="status-pill">↻ <strong id="countdown">03:00</strong></div>
         </div>
+        <a id="photoLink" class="photo-btn" href="https://conociendosorbas.com" target="_blank" rel="noopener">
+          Paisaje · Conociendo Sorbas ↗
+        </a>
       </div>
 
-      <div class="hero-title-row">
-        <div class="hero-brand">
-          <!-- Logo MeteoSorbas (usa logo-meteosorbas.png si lo subes al repo, o muestra el emblema oficial SVG) -->
-          <div class="hero-logo-box" aria-label="Logotipo MeteoSorbas">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="logo-box" aria-label="Logo MeteoSorbas">
             <img src="logo-meteosorbas.png" alt="Logo MeteoSorbas" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <svg style="display:none;" width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg style="display:none;" width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="44" cy="20" r="9" fill="#FBBF24" />
               <path d="M10 44L24 26L35 38L44 29L54 44H10Z" fill="#E2E8F0" />
               <path d="M24 26L31 34L26 37L20 33L24 26Z" fill="#FFFFFF" />
               <path d="M8 49C16 46 24 52 32 49C40 46 48 52 56 49" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
             </svg>
           </div>
-          <div class="hero-title">
+          <div class="brand-text">
             <h1>MeteoSorbas</h1>
-            <p>Seguimiento climático en tiempo real de los núcleos y pedanías de Sorbas (Almería)</p>
+            <p>Red Meteorológica · Sorbas (Almería)</p>
           </div>
         </div>
-        <a id="photoLink" class="photo-credit-badge" href="https://conociendosorbas.com" target="_blank" rel="noopener">
-          Paisaje del día · Conociendo Sorbas ↗
-        </a>
       </div>
     </div>
   </header>
 
-  <main class="main-container">
-    <section class="summary-strip" id="summaryGrid"></section>
+  <main class="main">
+    <section class="kpi-grid" id="summaryGrid"></section>
 
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <section class="controls-box">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
           </svg>
-          <input type="text" id="searchInput" class="input-clean" placeholder="Buscar núcleo o pedanía..." />
+          <input type="text" id="searchInput" class="search-input" placeholder="Buscar núcleo o pedanía..." />
         </div>
-        <select id="sortSelect" class="select-clean" aria-label="Ordenar estaciones">
-          <option value="temp">Ordenar: Temperatura actual (mayor a menor)</option>
-          <option value="temp_max">Ordenar: Máxima del día (mayor a menor)</option>
-          <option value="temp_min">Ordenar: Mínima del día (mayor a menor)</option>
-          <option value="lluvia">Ordenar: Precipitación hoy (mayor a menor)</option>
-          <option value="lluvia_anual">Ordenar: Lluvia año natural (mayor a menor)</option>
-          <option value="altitud">Ordenar: Altitud (mayor a menor)</option>
-          <option value="hum">Ordenar: Humedad (mayor a menor)</option>
-          <option value="viento">Ordenar: Viento (mayor a menor)</option>
-          <option value="racha">Ordenar: Racha máxima (mayor a menor)</option>
-          <option value="presion">Ordenar: Presión (mayor a menor)</option>
-        </select>
-      </div>
-
-      <div class="toolbar-right">
-        <span class="station-counter" id="countInfo">17 estaciones</span>
-        <div class="view-toggle" role="group" aria-label="Cambiar vista">
-          <button type="button" class="view-btn active" id="btnCards" onclick="cambiarVista('cards')">Tarjetas</button>
-          <button type="button" class="view-btn" id="btnTable" onclick="cambiarVista('table')">Tabla</button>
+        <div class="view-switch" role="group" aria-label="Cambiar vista">
+          <button type="button" class="v-btn active" id="btnCards" onclick="cambiarVista('cards')">Tarjetas</button>
+          <button type="button" class="v-btn" id="btnTable" onclick="cambiarVista('table')">Tabla</button>
         </div>
       </div>
-    </div>
 
-    <section class="stations-grid" id="stationsGrid"></section>
+      <div class="sort-label">
+        <span>Ordenar de mayor a menor por:</span>
+        <span id="countInfo">17 estaciones</span>
+      </div>
+      <div class="chips-scroll" id="sortChips">
+        <button type="button" class="sort-chip active" data-sort="temp">Temperatura</button>
+        <button type="button" class="sort-chip" data-sort="temp_max">Máxima hoy</button>
+        <button type="button" class="sort-chip" data-sort="temp_min">Mínima hoy</button>
+        <button type="button" class="sort-chip" data-sort="lluvia">Lluvia hoy</button>
+        <button type="button" class="sort-chip" data-sort="lluvia_anual">Lluvia año</button>
+        <button type="button" class="sort-chip" data-sort="altitud">Altitud</button>
+        <button type="button" class="sort-chip" data-sort="hum">Humedad</button>
+        <button type="button" class="sort-chip" data-sort="viento">Viento</button>
+        <button type="button" class="sort-chip" data-sort="racha">Racha máx.</button>
+        <button type="button" class="sort-chip" data-sort="presion">Presión</button>
+      </div>
+    </section>
 
-    <section class="table-wrap" id="tableWrap">
+    <section class="cards-list" id="stationsGrid"></section>
+
+    <section class="table-box" id="tableWrap">
       <table>
         <thead>
           <tr>
             <th>Estación</th>
-            <th>Altitud</th>
+            <th>Alt.</th>
             <th>Actual</th>
-            <th>Máx. día</th>
-            <th>Mín. día</th>
-            <th>Humedad</th>
+            <th>Máx</th>
+            <th>Mín</th>
+            <th>Hum.</th>
             <th>Viento</th>
-            <th>Lluvia hoy</th>
-            <th id="thAnual">Lluvia anual</th>
+            <th>Hoy</th>
+            <th id="thAnual">Año</th>
           </tr>
         </thead>
         <tbody id="stationsTableBody"></tbody>
       </table>
     </section>
 
-    <section class="chart-section">
-      <div class="chart-top">
-        <div class="chart-heading">
-          <h2 id="chartTitle">Evolución · Sorbas</h2>
-          <p>Pulsa en cualquier estación superior para analizar su registro gráfico</p>
-        </div>
-        <div class="metric-pills" id="metricTabs">
-          <button class="m-pill active" data-metric="temp">Temperatura (°C)</button>
-          <button class="m-pill" data-metric="hum">Humedad (%)</button>
-          <button class="m-pill" data-metric="viento">Viento (km/h)</button>
-          <button class="m-pill" data-metric="lluvia">Lluvia (mm)</button>
-          <button class="m-pill" data-metric="presion">Presión (hPa)</button>
-        </div>
+    <section class="chart-card">
+      <div class="chart-head">
+        <h2 id="chartTitle">Evolución · Sorbas</h2>
+        <p>Toca cualquier estación arriba para ver su gráfica</p>
       </div>
-      <div class="chart-canvas-box">
+      <div class="chart-tabs" id="metricTabs">
+        <button type="button" class="c-tab active" data-metric="temp">Temperatura</button>
+        <button type="button" class="c-tab" data-metric="hum">Humedad</button>
+        <button type="button" class="c-tab" data-metric="viento">Viento</button>
+        <button type="button" class="c-tab" data-metric="lluvia">Lluvia</button>
+        <button type="button" class="c-tab" data-metric="presion">Presión</button>
+      </div>
+      <div class="chart-area">
         <canvas id="meteoChart"></canvas>
       </div>
     </section>
 
     <footer>
-      <div class="footer-ametse">
-        <span>Datos meteorológicos de la red colaboradora</span>
-        <!-- Logo AMETSE (usa logo-ametse.png si lo subes al repo, o muestra el emblema SVG de AMETSE) -->
-        <a class="ametse-badge" href="https://redmeteo.ametse.org" target="_blank" rel="noopener" title="Asociación Meteorológica del Sureste">
+      <div class="footer-row">
+        <span>Datos de estaciones colaboradoras</span>
+        <a class="ametse-pill" href="https://redmeteo.ametse.org" target="_blank" rel="noopener">
           <img src="logo-ametse.png" alt="Logo AMETSE" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
-          <span style="display:none; align-items:center; gap:6px;">
-            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <span style="display:none; align-items:center; gap:5px;">
+            <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
               <circle cx="16" cy="16" r="14" fill="#0F4C81" />
               <circle cx="21" cy="11" r="4" fill="#F59E0B" />
               <path d="M7 21C10 18 14 18 17 21C20 24 23 23 25 20" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
@@ -662,9 +654,9 @@
             <span>AMETSE</span>
           </span>
         </a>
-        <span>en el municipio de Sorbas.</span>
+        <span>en Sorbas.</span>
       </div>
-      <div>Fotografía diaria de paisajes: <a class="photo-link" href="https://conociendosorbas.com" target="_blank" rel="noopener">conociendosorbas.com</a></div>
+      <div>Paisajes diarios: <a class="ext-link" href="https://conociendosorbas.com" target="_blank" rel="noopener">conociendosorbas.com</a></div>
     </footer>
   </main>
 
@@ -679,7 +671,6 @@
     let selectedId = "ISORBA2";
     let selectedMetric = "temp";
     let sortMetric = "temp";
-    let currentView = "cards";
     let chartInstance = null;
 
     const DEFAULT_BG = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sorbas_-_Casas_colgadas.jpg/1280px-Sorbas_-_Casas_colgadas.jpg";
@@ -712,11 +703,16 @@
     }
 
     function cambiarVista(vista) {
-      currentView = vista;
       document.getElementById("btnCards").classList.toggle("active", vista === "cards");
       document.getElementById("btnTable").classList.toggle("active", vista === "table");
       document.getElementById("stationsGrid").style.display = vista === "cards" ? "grid" : "none";
       document.getElementById("tableWrap").classList.toggle("visible", vista === "table");
+    }
+
+    function actualizarChipActivo(metric) {
+      document.querySelectorAll(".sort-chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.sort === metric);
+      });
     }
 
     function generarSimulacion() {
@@ -799,37 +795,25 @@
       const maxAnual = validas.reduce((a, b) => ((b.lluvia_anual || 0) > (a.lluvia_anual || 0) ? b : a));
 
       document.getElementById("summaryGrid").innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-icon" style="background:var(--warm-bg); color:var(--warm)">▲</div>
-          <div>
-            <div class="kpi-label">Más cálida ahora</div>
-            <div class="kpi-value" style="color:var(--warm)">${maxT.temp.toFixed(1)} °C</div>
-            <div class="kpi-station">${maxT.nombre}</div>
-          </div>
+        <div class="kpi">
+          <div class="kpi-top"><span>Más cálida</span><span style="color:var(--warm)">▲</span></div>
+          <div class="kpi-val" style="color:var(--warm)">${maxT.temp.toFixed(1)} °C</div>
+          <div class="kpi-loc">${maxT.nombre}</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-icon" style="background:var(--cold-bg); color:var(--cold)">▼</div>
-          <div>
-            <div class="kpi-label">Más fresca ahora</div>
-            <div class="kpi-value" style="color:var(--cold)">${minT.temp.toFixed(1)} °C</div>
-            <div class="kpi-station">${minT.nombre}</div>
-          </div>
+        <div class="kpi">
+          <div class="kpi-top"><span>Más fresca</span><span style="color:var(--cold)">▼</span></div>
+          <div class="kpi-val" style="color:var(--cold)">${minT.temp.toFixed(1)} °C</div>
+          <div class="kpi-loc">${minT.nombre}</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-icon" style="background:var(--brand-light); color:var(--brand)">≋</div>
-          <div>
-            <div class="kpi-label">Racha máxima</div>
-            <div class="kpi-value">${(maxV.racha ?? maxV.viento ?? 0).toFixed(1)} km/h</div>
-            <div class="kpi-station">${maxV.nombre}</div>
-          </div>
+        <div class="kpi">
+          <div class="kpi-top"><span>Racha máx.</span><span>≋</span></div>
+          <div class="kpi-val">${(maxV.racha ?? maxV.viento ?? 0).toFixed(1)} <small style="font-size:0.75rem;font-family:DM Sans">km/h</small></div>
+          <div class="kpi-loc">${maxV.nombre}</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-icon" style="background:var(--rain-bg); color:var(--rain)">☂</div>
-          <div>
-            <div class="kpi-label">Máx. lluvia anual</div>
-            <div class="kpi-value" style="color:var(--rain)">${(maxAnual.lluvia_anual ?? 0).toFixed(1)} mm</div>
-            <div class="kpi-station">${maxAnual.nombre}</div>
-          </div>
+        <div class="kpi">
+          <div class="kpi-top"><span>Lluvia año</span><span style="color:var(--rain)">☂</span></div>
+          <div class="kpi-val" style="color:var(--rain)">${(maxAnual.lluvia_anual ?? 0).toFixed(1)} <small style="font-size:0.75rem;font-family:DM Sans">mm</small></div>
+          <div class="kpi-loc">${maxAnual.nombre}</div>
         </div>
       `;
     }
@@ -852,14 +836,14 @@
     function renderizarEstaciones() {
       const lista = obtenerListaOrdenada();
       const anioTxt = appData.anio_natural || new Date().getFullYear();
-      document.getElementById("countInfo").textContent = `${lista.length} de ${appData.estaciones.length} estaciones`;
-      document.getElementById("thAnual").textContent = `Lluvia ${anioTxt}`;
+      document.getElementById("countInfo").textContent = `${lista.length} de ${appData.estaciones.length}`;
+      document.getElementById("thAnual").textContent = `Año ${anioTxt}`;
 
       const grid = document.getElementById("stationsGrid");
       const tbody = document.getElementById("stationsTableBody");
 
       grid.innerHTML = lista.map(e => {
-        const altTxt = e.altitud !== null && e.altitud !== undefined ? `${e.altitud} m` : "-- m";
+        const altTxt = e.altitud !== null && e.altitud !== undefined ? `${e.altitud} m s.n.m.` : "-- m";
         const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)}°` : "--";
         const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)}°` : "--";
         const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
@@ -869,23 +853,25 @@
         const lluviaAnioTxt = e.lluvia_anual !== null && e.lluvia_anual !== undefined ? `${e.lluvia_anual} mm` : "0 mm";
 
         return `
-          <article class="station-card ${e.id === selectedId ? "active" : ""}" onclick="seleccionarEstacion('${e.id}')">
-            <div class="sc-top">
-              <div class="sc-name">${e.nombre}</div>
-              <span class="sc-alt">${altTxt}</span>
-            </div>
-            <div class="sc-temp-block">
-              <div class="sc-temp-now">${tempTxt}</div>
-              <div class="sc-minmax">
-                <span class="badge-max">Máx ${maxTxt}</span>
-                <span class="badge-min">Mín ${minTxt}</span>
+          <article class="st-card ${e.id === selectedId ? "active" : ""}" onclick="seleccionarEstacion('${e.id}')">
+            <div class="st-main-row">
+              <div class="st-info">
+                <div class="st-name">${e.nombre}</div>
+                <span class="st-alt">Altitud: ${altTxt}</span>
+              </div>
+              <div class="st-temps">
+                <div class="st-now">${tempTxt}</div>
+                <div class="st-extremes">
+                  <span class="tag-max">▲ ${maxTxt}</span>
+                  <span class="tag-min">▼ ${minTxt}</span>
+                </div>
               </div>
             </div>
-            <div class="sc-data-grid">
-              <div><div class="sc-item-label">Humedad</div><div class="sc-item-val">${humTxt}</div></div>
-              <div><div class="sc-item-label">Viento</div><div class="sc-item-val">${vientoTxt}</div></div>
-              <div><div class="sc-item-label">Lluvia hoy</div><div class="sc-item-val">${lluviaHoyTxt}</div></div>
-              <div><div class="sc-item-label">Lluvia ${anioTxt}</div><div class="sc-item-val">${lluviaAnioTxt}</div></div>
+            <div class="st-sub-grid">
+              <div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>
+              <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${vientoTxt}</span></div>
+              <div class="sub-box"><span class="sub-lbl">Hoy</span><span class="sub-val">${lluviaHoyTxt}</span></div>
+              <div class="sub-box"><span class="sub-lbl">Año ${anioTxt}</span><span class="sub-val">${lluviaAnioTxt}</span></div>
             </div>
           </article>
         `;
@@ -893,13 +879,13 @@
 
       tbody.innerHTML = lista.map(e => {
         const altTxt = e.altitud !== null && e.altitud !== undefined ? `${e.altitud} m` : "--";
-        const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)} °C` : "--";
-        const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)} °C` : "--";
-        const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)} °C` : "--";
+        const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)}°` : "--";
+        const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)}°` : "--";
+        const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
         const humTxt = e.hum !== null && e.hum !== undefined ? `${e.hum}%` : "--";
-        const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento} km/h` : "--";
-        const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia} mm` : "0 mm";
-        const lluviaAnioTxt = e.lluvia_anual !== null && e.lluvia_anual !== undefined ? `${e.lluvia_anual} mm` : "0 mm";
+        const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento}` : "--";
+        const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia}` : "0";
+        const lluviaAnioTxt = e.lluvia_anual !== null && e.lluvia_anual !== undefined ? `${e.lluvia_anual}` : "0";
 
         return `
           <tr class="${e.id === selectedId ? "active-row" : ""}" onclick="seleccionarEstacion('${e.id}')">
@@ -922,7 +908,7 @@
       if (!est) return;
       selectedId = est.id;
 
-      const altLabel = est.altitud ? ` · ${est.altitud} m s.n.m.` : "";
+      const altLabel = est.altitud ? ` · ${est.altitud} m` : "";
       document.getElementById("chartTitle").textContent = `Evolución · ${est.nombre}${altLabel}`;
       const serie = (appData.historial && appData.historial[est.id]) || [];
       const labels = serie.map(p => p.t);
@@ -951,7 +937,7 @@
             borderWidth: 2.5,
             tension: 0.35,
             fill: true,
-            pointRadius: 2.5,
+            pointRadius: 2,
             pointHoverRadius: 5
           }]
         },
@@ -961,11 +947,11 @@
           plugins: { legend: { display: false } },
           scales: {
             x: {
-              ticks: { color: "#475569", maxTicksLimit: 12, font: { family: "DM Sans", size: 11 } },
+              ticks: { color: "#475569", maxTicksLimit: 8, font: { family: "DM Sans", size: 10 } },
               grid: { color: "#e2e8f0" }
             },
             y: {
-              ticks: { color: "#475569", font: { family: "DM Sans", size: 11 } },
+              ticks: { color: "#475569", font: { family: "DM Sans", size: 10 } },
               grid: { color: "#e2e8f0" }
             }
           }
@@ -977,6 +963,7 @@
       selectedId = id;
       renderizarEstaciones();
       renderizarGrafica();
+      document.querySelector(".chart-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function renderizarTodo() {
@@ -987,18 +974,20 @@
 
     document.getElementById("searchInput").addEventListener("input", renderizarEstaciones);
 
-    document.getElementById("sortSelect").addEventListener("change", (ev) => {
-      sortMetric = ev.target.value;
+    document.getElementById("sortChips").addEventListener("click", (ev) => {
+      if (!ev.target.classList.contains("sort-chip")) return;
+      sortMetric = ev.target.dataset.sort;
+      actualizarChipActivo(sortMetric);
       renderizarEstaciones();
     });
 
     document.getElementById("metricTabs").addEventListener("click", (ev) => {
-      if (!ev.target.classList.contains("m-pill")) return;
-      document.querySelectorAll(".m-pill").forEach(t => t.classList.remove("active"));
+      if (!ev.target.classList.contains("c-tab")) return;
+      document.querySelectorAll(".c-tab").forEach(t => t.classList.remove("active"));
       ev.target.classList.add("active");
       selectedMetric = ev.target.dataset.metric;
       sortMetric = selectedMetric;
-      document.getElementById("sortSelect").value = selectedMetric;
+      actualizarChipActivo(selectedMetric);
       renderizarEstaciones();
       renderizarGrafica();
     });
