@@ -7,6 +7,8 @@ from datetime import datetime, timezone, timedelta
 
 URL_BASE = "https://redmeteo.ametse.org/estacion.php?eid="
 DOMINIO_FOTOS = "https://conociendosorbas.com"
+LAT_SORBAS = 37.0976
+LON_SORBAS = -2.1235
 ARCHIVO_ESTACIONES = "estaciones.json"
 ARCHIVO_SALIDA = "datos.json"
 MAX_PUNTOS_HISTORIAL = 2016
@@ -133,6 +135,82 @@ def obtener_foto_diaria(fecha_str, datos_previos):
 
     return FOTOS_RESPALDO[dia_ano % len(FOTOS_RESPALDO)]
 
+def describir_codigo_wmo(code):
+    if code == 0:
+        return "Despejado"
+    if code in (1, 2):
+        return "Poco nuboso"
+    if code == 3:
+        return "Nuboso"
+    if code in (45, 48):
+        return "Niebla"
+    if code in (51, 53, 55, 56, 57):
+        return "Llovizna"
+    if code in (61, 63, 65, 66, 67, 80, 81, 82):
+        return "Lluvia"
+    if code in (71, 73, 75, 77, 85, 86):
+        return "Nieve"
+    if code in (95, 96, 99):
+        return "Tormenta"
+    return "Variable"
+
+def obtener_prediccion_24h(altitud):
+    elev_param = f"&elevation={int(altitud)}" if altitud is not None else ""
+    url = (
+        f"https://api.open-meteo.com/v1/forecast?latitude={LAT_SORBAS}&longitude={LON_SORBAS}"
+        f"&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Europe%2FMadrid"
+        f"&forecast_days=2{elev_param}"
+    )
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "MeteoSorbasBot/1.0"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+
+        hourly = data.get("hourly", {})
+        times = hourly.get("time", [])
+        temps = hourly.get("temperature_2m", [])
+        probs = hourly.get("precipitation_probability", [])
+        codes = hourly.get("weather_code", [])
+
+        ahora_madrid = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%dT%H:00")
+        start_idx = 0
+        for i, t in enumerate(times):
+            if t >= ahora_madrid:
+                start_idx = i
+                break
+
+        slice_t = times[start_idx:start_idx + 24]
+        slice_temp = [x for x in temps[start_idx:start_idx + 24] if x is not None]
+        slice_prob = [x for x in probs[start_idx:start_idx + 24] if x is not None]
+        slice_code = [x for x in codes[start_idx:start_idx + 24] if x is not None]
+
+        if not slice_temp:
+            return None
+
+        # Priorizar fenómeno meteorológico más significativo en las próximas 24 h (tormenta > nieve > lluvia > niebla > nubes > sol)
+        prioridad = {95: 90, 96: 95, 99: 99, 71: 80, 73: 82, 75: 85, 85: 81, 86: 84, 65: 75, 82: 74, 63: 70, 81: 69, 61: 65, 80: 64, 51: 55, 53: 56, 55: 57, 45: 45, 48: 46, 3: 30, 2: 20, 1: 10, 0: 5}
+        codigo_dominante = max(slice_code, key=lambda c: prioridad.get(c, 15)) if slice_code else 0
+
+        tramos = []
+        for idx in range(0, min(24, len(slice_t)), 3):
+            tramos.append({
+                "hora": slice_t[idx][-5:],
+                "temp": round(temps[start_idx + idx], 1) if temps[start_idx + idx] is not None else None,
+                "prob": probs[start_idx + idx] if probs[start_idx + idx] is not None else 0,
+                "code": codes[start_idx + idx] if codes[start_idx + idx] is not None else 0
+            })
+
+        return {
+            "code": codigo_dominante,
+            "texto": describir_codigo_wmo(codigo_dominante),
+            "temp_min": round(min(slice_temp), 1),
+            "temp_max": round(max(slice_temp), 1),
+            "prob_lluvia": max(slice_prob) if slice_prob else 0,
+            "tramos": tramos
+        }
+    except Exception:
+        return None
+
 def extraer_valor(html, patrones, por_defecto=None):
     for patron in patrones:
         m = re.search(patron, html, re.IGNORECASE | re.DOTALL)
@@ -258,7 +336,6 @@ def main():
     fecha_iso_dia = ahora_es.strftime("%Y-%m-%d")
     marca_tiempo = ahora_es.strftime("%d/%m %H:%M")
 
-    # Reiniciar acumulados y extremos si cambia el año natural
     if datos_previos.get("anio_natural") != anio_actual:
         acumulado_anual = {}
         extremos_anuales = {}
@@ -268,12 +345,21 @@ def main():
     with ThreadPoolExecutor(max_workers=12) as pool:
         resultados = list(pool.map(consultar_estacion, estaciones))
 
+    # Consultar predicción a 24h agrupada por altitud única para rapidez
+    altitudes_unicas = {r.get("altitud") for r in resultados}
+    mapa_predicciones = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futuros = {alt: pool.submit(obtener_prediccion_24h, alt) for alt in altitudes_unicas}
+        for alt, fut in futuros.items():
+            mapa_predicciones[alt] = fut.result()
+
     for r in resultados:
         eid = r["id"]
         if eid not in historial:
             historial[eid] = []
 
-        # Lluvia acumulada en el año natural
+        r["prediccion_24h"] = mapa_predicciones.get(r.get("altitud"))
+
         reg_anual = acumulado_anual.get(eid, {"total": 0.0, "ultima_diaria": 0.0})
         lluvia_hoy = r.get("lluvia") or 0.0
         if lluvia_hoy >= reg_anual["ultima_diaria"]:
@@ -313,7 +399,6 @@ def main():
         r["temp_max"] = max(temps_hoy) if temps_hoy else None
         r["temp_min"] = min(temps_hoy) if temps_hoy else None
 
-        # Extremos térmicos del año natural (máxima anual y mínima anual)
         ext_reg = extremos_anuales.get(eid, {"max": None, "min": None})
         temps_historial_completo = [
             p["temp"] for p in historial[eid] if p.get("temp") is not None
