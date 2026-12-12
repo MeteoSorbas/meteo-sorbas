@@ -91,6 +91,13 @@ def consultar_estacion(est):
             r'Lluvia[^0-9]*([0-9.,]+)\s*(?:mm|l/m)',
             r'id=["\']lluvia["\'][^>]*>([0-9.,]+)'
         ], 0.0)
+        lluvia_anual_web = extraer_valor(html, [
+            r'(?:Anual|A[nñ]o)[^0-9]*([0-9.,]+)\s*(?:mm|l/m)',
+            r'Precipitaci[oó]n\s+anual[^0-9]*([0-9.,]+)\s*(?:mm|l/m)'
+        ])
+        altitud_web = extraer_valor(html, [
+            r'(?:Altitud|Elevaci[oó]n)[^0-9]*([0-9.,]+)\s*m\b'
+        ])
         presion = extraer_valor(html, [
             r'Presi[oó]n[^0-9]*([0-9.,]+)\s*hPa',
             r'id=["\']presion["\'][^>]*>([0-9.,]+)'
@@ -104,17 +111,23 @@ def consultar_estacion(est):
             r'id=["\']uv["\'][^>]*>([0-9.,]+)'
         ])
 
+        altitud_final = est.get("altitud")
+        if altitud_final is None and altitud_web is not None:
+            altitud_final = int(round(altitud_web))
+
         online = temp is not None
         return {
             "id": eid,
             "nombre": est["nombre"],
             "zona": est.get("zona", "Sorbas"),
+            "altitud": altitud_final,
             "online": online,
             "temp": temp,
             "hum": hum,
             "viento": viento,
             "racha": racha,
             "lluvia": lluvia,
+            "lluvia_anual_web": lluvia_anual_web,
             "presion": presion,
             "radiacion": radiacion,
             "uv": uv
@@ -124,6 +137,7 @@ def consultar_estacion(est):
             "id": eid,
             "nombre": est["nombre"],
             "zona": est.get("zona", "Sorbas"),
+            "altitud": est.get("altitud"),
             "online": False,
             "error": str(e)
         }
@@ -136,14 +150,20 @@ def main():
         with open(ARCHIVO_SALIDA, "r", encoding="utf-8") as f:
             datos_previos = json.load(f)
     except Exception:
-        datos_previos = {"historial": {}}
+        datos_previos = {"historial": {}, "acumulado_anual": {}}
 
     historial = datos_previos.get("historial", {})
+    acumulado_anual = datos_previos.get("acumulado_anual", {})
     ahora_utc = datetime.now(timezone.utc)
     ahora_es = ahora_utc + timedelta(hours=1)
+    anio_actual = str(ahora_es.year)
     hoy_prefix = ahora_es.strftime("%d/%m")
     fecha_iso_dia = ahora_es.strftime("%Y-%m-%d")
     marca_tiempo = ahora_es.strftime("%d/%m %H:%M")
+
+    # Reiniciar el acumulador si cambia el año natural
+    if datos_previos.get("anio_natural") != anio_actual:
+        acumulado_anual = {}
 
     foto_fondo = obtener_foto_diaria(fecha_iso_dia, datos_previos)
 
@@ -154,6 +174,24 @@ def main():
         eid = r["id"]
         if eid not in historial:
             historial[eid] = []
+
+        # Calcular lluvia acumulada en el año natural
+        reg_anual = acumulado_anual.get(eid, {"total": 0.0, "ultima_diaria": 0.0})
+        lluvia_hoy = r.get("lluvia") or 0.0
+        if lluvia_hoy >= reg_anual["ultima_diaria"]:
+            reg_anual["total"] += (lluvia_hoy - reg_anual["ultima_diaria"])
+        else:
+            # Cambio de día en el pluviómetro
+            reg_anual["total"] += lluvia_hoy
+        reg_anual["ultima_diaria"] = lluvia_hoy
+        acumulado_anual[eid] = reg_anual
+
+        if r.get("lluvia_anual_web") is not None:
+            r["lluvia_anual"] = round(r["lluvia_anual_web"], 1)
+        else:
+            r["lluvia_anual"] = round(reg_anual["total"], 1)
+        r.pop("lluvia_anual_web", None)
+
         if r.get("online") and r.get("temp") is not None:
             historial[eid].append({
                 "t": marca_tiempo,
@@ -181,8 +219,10 @@ def main():
     salida = {
         "actualizado_iso": ahora_utc.isoformat(),
         "actualizado_texto": ahora_es.strftime("%H:%M"),
+        "anio_natural": anio_actual,
         "foto_fecha": fecha_iso_dia,
         "foto_fondo": foto_fondo,
+        "acumulado_anual": acumulado_anual,
         "estaciones": resultados,
         "historial": historial
     }
