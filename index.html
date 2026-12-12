@@ -441,7 +441,7 @@
 
     .st-sub-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       padding-top: 10px;
       border-top: 1px solid #f1f5f9;
@@ -454,7 +454,7 @@
     }
     .sub-lbl {
       display: block;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--text-muted);
@@ -643,6 +643,8 @@
         <button type="button" class="sort-chip active" data-sort="temp">Temperatura</button>
         <button type="button" class="sort-chip" data-sort="temp_max">Máxima hoy</button>
         <button type="button" class="sort-chip" data-sort="temp_min">Mínima hoy</button>
+        <button type="button" class="sort-chip" data-sort="temp_max_anual">Máx. año</button>
+        <button type="button" class="sort-chip" data-sort="temp_min_anual">Mín. año</button>
         <button type="button" class="sort-chip" data-sort="lluvia">Lluvia hoy</button>
         <button type="button" class="sort-chip" data-sort="lluvia_anual">Lluvia año</button>
         <button type="button" class="sort-chip" data-sort="altitud">Altitud</button>
@@ -668,8 +670,10 @@
             <th>Estación</th>
             <th>Alt.</th>
             <th>Actual</th>
-            <th>Máx</th>
-            <th>Mín</th>
+            <th>Máx hoy</th>
+            <th>Mín hoy</th>
+            <th>Máx año</th>
+            <th>Mín año</th>
             <th>Hum.</th>
             <th>Viento</th>
             <th>Hoy</th>
@@ -752,7 +756,6 @@
       { id: "ISORBA22",    nombre: "Rabía",                    zona: "Pedanías", altitud: 445 }
     ];
 
-    /* Interpolación continua de alta precisión decimal: valores distintos producen tonos RGB distintos */
     function interpolarEscala(valor, paradas) {
       const p0 = paradas[0];
       if (valor <= p0.v) return `rgb(${p0.c[0]}, ${p0.c[1]}, ${p0.c[2]})`;
@@ -773,34 +776,36 @@
       return "#cbd5e1";
     }
 
-    /* Temperatura: Azul (-5 °C) hasta Rojo (50 °C) continuo en cada décima */
     const ESCALA_TEMPERATURA = [
       { v: -15, c: [15, 23, 82] },
-      { v: -5,  c: [29, 78, 216] },     // -5 °C -> Azul
-      { v: 6,   c: [6, 182, 212] },     //  6 °C -> Cian
-      { v: 17,  c: [16, 185, 129] },    // 17 °C -> Verde
-      { v: 28,  c: [250, 204, 21] },    // 28 °C -> Amarillo
-      { v: 39,  c: [249, 115, 22] },    // 39 °C -> Naranja
-      { v: 50,  c: [220, 38, 38] },     // 50 °C -> Rojo
+      { v: -5,  c: [29, 78, 216] },
+      { v: 6,   c: [6, 182, 212] },
+      { v: 17,  c: [16, 185, 129] },
+      { v: 28,  c: [250, 204, 21] },
+      { v: 39,  c: [249, 115, 22] },
+      { v: 50,  c: [220, 38, 38] },
       { v: 60,  c: [127, 29, 29] }
     ];
 
-    /* Lluvia diaria: 0 blanco -> 10 verde -> 20 amarillo -> 30 naranja -> 40 rojo -> 50 azul -> 70 negro */
     const ESCALA_LLUVIA_DIARIA = [
-      { v: 0,   c: [255, 255, 255] },   // 0 mm -> Blanco
-      { v: 10,  c: [22, 163, 74] },     // 10 mm -> Verde
-      { v: 20,  c: [234, 179, 8] },     // 20 mm -> Amarillo
-      { v: 30,  c: [249, 115, 22] },    // 30 mm -> Naranja
-      { v: 40,  c: [220, 38, 38] },     // 40 mm -> Rojo
-      { v: 50,  c: [37, 99, 235] },     // 50 mm -> Azul
-      { v: 70,  c: [15, 23, 42] },      // 70 mm -> Negro
+      { v: 0,   c: [255, 255, 255] },
+      { v: 10,  c: [22, 163, 74] },
+      { v: 20,  c: [234, 179, 8] },
+      { v: 30,  c: [249, 115, 22] },
+      { v: 40,  c: [220, 38, 38] },
+      { v: 50,  c: [37, 99, 235] },
+      { v: 70,  c: [15, 23, 42] },
       { v: 150, c: [0, 0, 0] }
     ];
+
+    function esParametroTemperatura(metric) {
+      return ["temp", "temp_max", "temp_min", "temp_max_anual", "temp_min_anual"].includes(metric);
+    }
 
     function obtenerColorMarco(valor, metric, minDinamico, maxDinamico) {
       if (valor === null || valor === undefined || isNaN(valor)) return "#cbd5e1";
 
-      if (metric === "temp" || metric === "temp_max" || metric === "temp_min") {
+      if (esParametroTemperatura(metric)) {
         return interpolarEscala(valor, ESCALA_TEMPERATURA);
       }
 
@@ -854,7 +859,7 @@
       const lMax = document.getElementById("legendMax");
       const lBar = document.getElementById("legendBar");
 
-      if (metric === "temp" || metric === "temp_max" || metric === "temp_min") {
+      if (esParametroTemperatura(metric)) {
         lMin.textContent = "-5 °C";
         lMax.textContent = "50 °C";
         lBar.style.background = "linear-gradient(90deg, #1d4ed8 0%, #06b6d4 20%, #10b981 40%, #facc15 60%, #f97316 80%, #dc2626 100%)";
@@ -928,6 +933,8 @@
           temp: Number(baseTemp.toFixed(1)),
           temp_max: Number((baseTemp + 4.3).toFixed(1)),
           temp_min: Number((baseTemp - 3.6).toFixed(1)),
+          temp_max_anual: Number((39.5 + (i % 6) * 0.9 - i * 0.1).toFixed(1)),
+          temp_min_anual: Number((-2.8 + (i % 4) * 0.7 + i * 0.08).toFixed(1)),
           hum: 56 + (i * 4) % 28,
           viento: Number((5 + (i * 2.3) % 15).toFixed(1)),
           racha: Number((12 + (i * 3.1) % 24).toFixed(1)),
@@ -1027,7 +1034,8 @@
         e.nombre.toLowerCase().includes(filtro)
       );
 
-      const esAscendente = sortMetric === "temp_min";
+      // Todo de mayor a menor, excepto temp_min (mínima hoy) y temp_min_anual (mínima anual) que van de menor a mayor
+      const esAscendente = sortMetric === "temp_min" || sortMetric === "temp_min_anual";
 
       return [...filtradas].sort((a, b) => {
         const valA = a[sortMetric];
@@ -1049,6 +1057,10 @@
           return { etiqueta: "Máxima hoy", html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--warm)" };
         case "temp_min":
           return { etiqueta: "Mínima hoy", html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--cold)" };
+        case "temp_max_anual":
+          return { etiqueta: `Máx. ${anioTxt}`, html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--warm)" };
+        case "temp_min_anual":
+          return { etiqueta: `Mín. ${anioTxt}`, html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--cold)" };
         case "lluvia":
           return { etiqueta: "Lluvia hoy", html: `${(nulo ? 0 : val).toFixed(1)}<small>mm</small>`, color: "var(--rain)" };
         case "lluvia_anual":
@@ -1090,6 +1102,8 @@
         const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)}°` : "--";
         const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)}°` : "--";
         const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
+        const maxAnualTxt = e.temp_max_anual !== null && e.temp_max_anual !== undefined ? `${e.temp_max_anual.toFixed(1)}°` : "--";
+        const minAnualTxt = e.temp_min_anual !== null && e.temp_min_anual !== undefined ? `${e.temp_min_anual.toFixed(1)}°` : "--";
         const humTxt = e.hum !== null && e.hum !== undefined ? `${e.hum}%` : "--";
         const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento} km/h` : "--";
         const rachaTxt = e.racha !== null && e.racha !== undefined ? `${e.racha} km/h` : "--";
@@ -1099,21 +1113,13 @@
         const principal = formatearDatoPrincipal(e, anioTxt);
         const colorMarco = obtenerColorMarco(e[sortMetric], sortMetric, minDinamico, maxDinamico);
 
-        let subCajas = `
-          <div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>
-          <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${vientoTxt}</span></div>
-          <div class="sub-box"><span class="sub-lbl">Hoy</span><span class="sub-val">${lluviaHoyTxt}</span></div>
-          <div class="sub-box"><span class="sub-lbl">Año ${anioTxt}</span><span class="sub-val">${lluviaAnioTxt}</span></div>
-        `;
+        const primerDato = sortMetric === "temp"
+          ? `<div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>`
+          : `<div class="sub-box"><span class="sub-lbl">Actual</span><span class="sub-val">${tempTxt}</span></div>`;
 
-        if (sortMetric !== "temp") {
-          subCajas = `
-            <div class="sub-box"><span class="sub-lbl">Actual</span><span class="sub-val">${tempTxt}</span></div>
-            <div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>
-            <div class="sub-box"><span class="sub-lbl">${sortMetric === "racha" ? "Racha" : "Viento"}</span><span class="sub-val">${sortMetric === "racha" ? rachaTxt : vientoTxt}</span></div>
-            <div class="sub-box"><span class="sub-lbl">${sortMetric === "lluvia_anual" ? "Lluvia hoy" : "Año " + anioTxt}</span><span class="sub-val">${sortMetric === "lluvia_anual" ? lluviaHoyTxt : lluviaAnioTxt}</span></div>
-          `;
-        }
+        const datoViento = sortMetric === "racha"
+          ? `<div class="sub-box"><span class="sub-lbl">Racha</span><span class="sub-val">${rachaTxt}</span></div>`
+          : `<div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${vientoTxt}</span></div>`;
 
         return `
           <article class="st-card ${e.id === selectedId ? "active" : ""}" style="--card-frame: ${colorMarco}" onclick="seleccionarEstacion('${e.id}')">
@@ -1134,7 +1140,12 @@
               </div>
             </div>
             <div class="st-sub-grid">
-              ${subCajas}
+              ${primerDato}
+              ${datoViento}
+              <div class="sub-box"><span class="sub-lbl">Lluvia hoy</span><span class="sub-val">${lluviaHoyTxt}</span></div>
+              <div class="sub-box"><span class="sub-lbl" style="color:var(--warm)">Máx. ${anioTxt}</span><span class="sub-val">${maxAnualTxt}</span></div>
+              <div class="sub-box"><span class="sub-lbl" style="color:var(--cold)">Mín. ${anioTxt}</span><span class="sub-val">${minAnualTxt}</span></div>
+              <div class="sub-box"><span class="sub-lbl">Lluvia ${anioTxt}</span><span class="sub-val">${lluviaAnioTxt}</span></div>
             </div>
           </article>
         `;
@@ -1145,6 +1156,8 @@
         const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)}°` : "--";
         const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)}°` : "--";
         const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
+        const maxAnualTxt = e.temp_max_anual !== null && e.temp_max_anual !== undefined ? `${e.temp_max_anual.toFixed(1)}°` : "--";
+        const minAnualTxt = e.temp_min_anual !== null && e.temp_min_anual !== undefined ? `${e.temp_min_anual.toFixed(1)}°` : "--";
         const humTxt = e.hum !== null && e.hum !== undefined ? `${e.hum}%` : "--";
         const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento}` : "--";
         const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia}` : "0";
@@ -1158,6 +1171,8 @@
             <td><strong>${tempTxt}</strong></td>
             <td style="color:var(--warm)">${maxTxt}</td>
             <td style="color:var(--cold)">${minTxt}</td>
+            <td style="color:var(--warm)">${maxAnualTxt}</td>
+            <td style="color:var(--cold)">${minAnualTxt}</td>
             <td>${humTxt}</td>
             <td>${vientoTxt}</td>
             <td>${lluviaHoyTxt}</td>
