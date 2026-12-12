@@ -249,13 +249,11 @@ def extraer_extremos_ametse(html, eid, headers):
     max_anual = None
     min_anual = None
 
-    # Extraer todos los scripts, llamadas AJAX/fetch y enlaces PHP que tenga la página
     scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.IGNORECASE | re.DOTALL)
     scripts_txt = " ".join(scripts)
     urls_internas = re.findall(r'["\']([^"\']*(?:\.php|\.json|ajax|api|datos|extremos|anual)[^"\']*)["\']', html, re.IGNORECASE)
     urls_unicas = list(dict.fromkeys(urls_internas))
 
-    # Consultar cualquier endpoint interno detectado en la ficha de AMETSE
     docs_extra = []
     for u_rel in urls_unicas:
         if any(ext in u_rel.lower() for ext in (".css", ".png", ".jpg", ".svg", "google", "facebook", "twitter")):
@@ -505,21 +503,24 @@ def main():
             p["temp"] for p in historial[eid]
             if p.get("t", "").startswith(hoy_prefix) and es_temp_valida(p.get("temp"))
         ]
-        if es_temp_valida(r.get("temp")):
-            temps_hoy.append(r["temp"])
-        if es_temp_valida(r.get("temp_max_dia_web")):
-            temps_hoy.append(r.get("temp_max_dia_web"])
-        if es_temp_valida(r.get("temp_min_dia_web")):
-            temps_hoy.append(r.get("temp_min_dia_web"])
+        t_act = r.get("temp")
+        if es_temp_valida(t_act):
+            temps_hoy.append(t_act)
+        t_max_w = r.get("temp_max_dia_web")
+        if es_temp_valida(t_max_w):
+            temps_hoy.append(t_max_w)
+        t_min_w = r.get("temp_min_dia_web")
+        if es_temp_valida(t_min_w):
+            temps_hoy.append(t_min_w)
 
         r["temp_max"] = max(temps_hoy) if temps_hoy else None
         r["temp_min"] = min(temps_hoy) if temps_hoy else None
 
         ext_reg = extremos_anuales.get(eid, {"max": None, "min": None})
-        web_max = r.get("temp_max_anual_web") if es_temp_valida(r.get("temp_max_anual_web")) else None
-        web_min = r.get("temp_min_anual_web") if es_temp_valida(r.get("temp_min_anual_web")) else None
-        prev_max = ext_reg.get("max") if es_temp_valida(ext_reg.get("max")) else None
-        prev_min = ext_reg.get("min") if es_temp_valida(ext_reg.get("min")) else None
+        web_max = r.get("temp_max_anual_web")
+        web_min = r.get("temp_min_anual_web")
+        prev_max = ext_reg.get("max")
+        prev_min = ext_reg.get("min")
 
         temps_hist = [p["temp"] for p in historial[eid] if es_temp_valida(p.get("temp"))]
 
