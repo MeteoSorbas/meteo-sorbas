@@ -122,7 +122,7 @@
 
     .stations-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
       gap: 12px;
       margin-bottom: 24px;
     }
@@ -137,8 +137,23 @@
     }
     .card:hover { background: var(--panel-hover); transform: translateY(-2px); }
     .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .card-header { margin-bottom: 6px; }
-    .card-title { font-weight: 600; font-size: 1rem; color: var(--text); }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card-title { font-weight: 600; font-size: 0.98rem; color: var(--text); }
+    .card-alt {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-weight: 500;
+    }
 
     .card-temp-row {
       display: flex;
@@ -160,8 +175,8 @@
 
     .card-metrics {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 10px;
       border-top: 1px solid var(--border);
       padding-top: 8px;
       font-size: 0.78rem;
@@ -222,10 +237,12 @@
           <option value="temp">Ordenar: Temperatura actual (mayor a menor)</option>
           <option value="temp_max">Ordenar: Máxima del día (mayor a menor)</option>
           <option value="temp_min">Ordenar: Mínima del día (mayor a menor)</option>
+          <option value="lluvia">Ordenar: Lluvia hoy (mayor a menor)</option>
+          <option value="lluvia_anual">Ordenar: Lluvia año natural (mayor a menor)</option>
+          <option value="altitud">Ordenar: Altitud (mayor a menor)</option>
           <option value="hum">Ordenar: Humedad (mayor a menor)</option>
           <option value="viento">Ordenar: Viento (mayor a menor)</option>
           <option value="racha">Ordenar: Racha máxima (mayor a menor)</option>
-          <option value="lluvia">Ordenar: Lluvia hoy (mayor a menor)</option>
           <option value="presion">Ordenar: Presión (mayor a menor)</option>
         </select>
       </div>
@@ -263,23 +280,23 @@
     const DEFAULT_BG = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sorbas_-_Casas_colgadas.jpg/1280px-Sorbas_-_Casas_colgadas.jpg";
 
     const FALLBACK_STATIONS = [
-      { id: "ISORBA2",     nombre: "Sorbas",                   zona: "Núcleo" },
-      { id: "ISORBAS2",    nombre: "El Puntal",                zona: "Pedanías" },
-      { id: "ISORBA9",     nombre: "Los Andreses",             zona: "Pedanías" },
-      { id: "ISORBA24",    nombre: "El Granadino",             zona: "Pedanías" },
-      { id: "ISORBA23",    nombre: "Gacia Bajo",               zona: "Pedanías" },
-      { id: "ISORBA18",    nombre: "Gafarillos",               zona: "Pedanías" },
-      { id: "ISORBA16",    nombre: "La Herradura",             zona: "Pedanías" },
-      { id: "ISORBA17",    nombre: "La Huelga",                zona: "Pedanías" },
-      { id: "ISORBA15",    nombre: "La Mela",                  zona: "Pedanías" },
-      { id: "ISORBA20",    nombre: "Los Castaños",             zona: "Pedanías" },
-      { id: "ISORBA13",    nombre: "Los Feos",                 zona: "Pedanías" },
-      { id: "ISORBA4",     nombre: "Los Guapos",               zona: "Pedanías" },
-      { id: "ISORBA7",     nombre: "Los Llanos de Gacía Alto", zona: "Pedanías" },
-      { id: "IANDALUC124", nombre: "Los Molinos de Río Aguas", zona: "Pedanías" },
-      { id: "ISORBA19",    nombre: "Los Pérez",                zona: "Pedanías" },
-      { id: "ISORBA26",    nombre: "Peñas Negras",             zona: "Pedanías" },
-      { id: "ISORBA22",    nombre: "Rabía",                    zona: "Pedanías" }
+      { id: "ISORBA2",     nombre: "Sorbas",                   zona: "Núcleo",   altitud: 409 },
+      { id: "ISORBAS2",    nombre: "El Puntal",                zona: "Pedanías", altitud: 395 },
+      { id: "ISORBA9",     nombre: "Los Andreses",             zona: "Pedanías", altitud: 430 },
+      { id: "ISORBA24",    nombre: "El Granadino",             zona: "Pedanías", altitud: 460 },
+      { id: "ISORBA23",    nombre: "Gacia Bajo",               zona: "Pedanías", altitud: 510 },
+      { id: "ISORBA18",    nombre: "Gafarillos",               zona: "Pedanías", altitud: 295 },
+      { id: "ISORBA16",    nombre: "La Herradura",             zona: "Pedanías", altitud: 360 },
+      { id: "ISORBA17",    nombre: "La Huelga",                zona: "Pedanías", altitud: 330 },
+      { id: "ISORBA15",    nombre: "La Mela",                  zona: "Pedanías", altitud: 485 },
+      { id: "ISORBA20",    nombre: "Los Castaños",             zona: "Pedanías", altitud: 540 },
+      { id: "ISORBA13",    nombre: "Los Feos",                 zona: "Pedanías", altitud: 415 },
+      { id: "ISORBA4",     nombre: "Los Guapos",               zona: "Pedanías", altitud: 420 },
+      { id: "ISORBA7",     nombre: "Los Llanos de Gacía Alto", zona: "Pedanías", altitud: 620 },
+      { id: "IANDALUC124", nombre: "Los Molinos de Río Aguas", zona: "Pedanías", altitud: 265 },
+      { id: "ISORBA19",    nombre: "Los Pérez",                zona: "Pedanías", altitud: 380 },
+      { id: "ISORBA26",    nombre: "Peñas Negras",             zona: "Pedanías", altitud: 490 },
+      { id: "ISORBA22",    nombre: "Rabía",                    zona: "Pedanías", altitud: 445 }
     ];
 
     function aplicarFondo(urlFoto) {
@@ -301,6 +318,7 @@
           viento: Number((5 + (i * 2.3) % 15).toFixed(1)),
           racha: Number((12 + (i * 3.1) % 24).toFixed(1)),
           lluvia: 0.0,
+          lluvia_anual: Number((185.0 + i * 11.4).toFixed(1)),
           presion: Number((1018.8 - i * 0.6).toFixed(1))
         };
       });
@@ -325,6 +343,7 @@
 
       return {
         simulado: true,
+        anio_natural: String(ahora.getFullYear()),
         foto_fondo: DEFAULT_BG,
         actualizado_texto: ahora.toTimeString().slice(0, 5),
         estaciones,
@@ -362,7 +381,7 @@
       const maxT = validas.reduce((a, b) => (b.temp > a.temp ? b : a));
       const minT = validas.reduce((a, b) => (b.temp < a.temp ? b : a));
       const maxV = validas.reduce((a, b) => ((b.racha || b.viento || 0) > (a.racha || a.viento || 0) ? b : a));
-      const maxL = validas.reduce((a, b) => ((b.lluvia || 0) > (a.lluvia || 0) ? b : a));
+      const maxAnual = validas.reduce((a, b) => ((b.lluvia_anual || 0) > (a.lluvia_anual || 0) ? b : a));
 
       document.getElementById("summaryGrid").innerHTML = `
         <div class="stat-box">
@@ -381,9 +400,9 @@
           <div class="stat-sub">${maxV.nombre}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Precipitación máx. hoy</div>
-          <div class="stat-val" style="color:var(--rain)">${(maxL.lluvia ?? 0).toFixed(1)} mm</div>
-          <div class="stat-sub">${maxL.nombre}</div>
+          <div class="stat-label">Máx. lluvia año natural</div>
+          <div class="stat-val" style="color:var(--rain)">${(maxAnual.lluvia_anual ?? 0).toFixed(1)} mm</div>
+          <div class="stat-sub">${maxAnual.nombre}</div>
         </div>
       `;
     }
@@ -394,7 +413,6 @@
         e.nombre.toLowerCase().includes(filtro)
       );
 
-      // Ordenar de mayor a menor según la variable seleccionada (los nulos van al final)
       const lista = [...filtradas].sort((a, b) => {
         const valA = a[sortMetric];
         const valB = b[sortMetric];
@@ -403,21 +421,25 @@
         return valB - valA;
       });
 
+      const anioTxt = appData.anio_natural || new Date().getFullYear();
       document.getElementById("countInfo").textContent = `Mostrando ${lista.length} de ${appData.estaciones.length} estaciones`;
 
       const grid = document.getElementById("stationsGrid");
       grid.innerHTML = lista.map(e => {
+        const altTxt = e.altitud !== null && e.altitud !== undefined ? `${e.altitud} m` : "-- m";
         const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)}°` : "--";
         const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)}°` : "--";
         const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
         const humTxt = e.hum !== null && e.hum !== undefined ? `${e.hum}%` : "--";
         const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento} km/h` : "--";
-        const lluviaTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia} mm` : "0 mm";
+        const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia} mm` : "0 mm";
+        const lluviaAnioTxt = e.lluvia_anual !== null && e.lluvia_anual !== undefined ? `${e.lluvia_anual} mm` : "0 mm";
 
         return `
           <article class="card ${e.id === selectedId ? "active" : ""}" onclick="seleccionarEstacion('${e.id}')">
             <div class="card-header">
               <div class="card-title">${e.nombre}</div>
+              <span class="card-alt">${altTxt}</span>
             </div>
             <div class="card-temp-row">
               <div class="card-temp">${tempTxt}</div>
@@ -429,7 +451,8 @@
             <div class="card-metrics">
               <div class="metric"><span>Humedad</span><strong>${humTxt}</strong></div>
               <div class="metric"><span>Viento</span><strong>${vientoTxt}</strong></div>
-              <div class="metric"><span>Lluvia</span><strong>${lluviaTxt}</strong></div>
+              <div class="metric"><span>Lluvia hoy</span><strong>${lluviaHoyTxt}</strong></div>
+              <div class="metric"><span>Lluvia ${anioTxt}</span><strong>${lluviaAnioTxt}</strong></div>
             </div>
           </article>
         `;
@@ -441,7 +464,8 @@
       if (!est) return;
       selectedId = est.id;
 
-      document.getElementById("chartTitle").textContent = `Evolución · ${est.nombre}`;
+      const altLabel = est.altitud ? ` · ${est.altitud} m` : "";
+      document.getElementById("chartTitle").textContent = `Evolución · ${est.nombre}${altLabel}`;
       const serie = (appData.historial && appData.historial[est.id]) || [];
       const labels = serie.map(p => p.t);
       const valores = serie.map(p => p[selectedMetric]);
