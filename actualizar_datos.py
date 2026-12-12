@@ -243,17 +243,27 @@ def extraer_valor(html, patrones, por_defecto=None, min_val=None, max_val=None):
     return por_defecto
 
 
-def extraer_extremos_anuales_ametse(html, eid, headers):
-    paginas_html = [html]
+def extraer_extremos_ametse(html, eid, headers):
+    """
+    Extrae tanto extremos diarios (max_dia, min_dia) como anuales (max_anual, min_anual)
+    analizando tablas de resumen (Hoy / Mes / Año) y bloques de texto de AMETSE.
+    """
+    max_dia = None
+    min_dia = None
+    max_anual = None
+    min_anual = None
+    muestra_debug = ""
 
+    paginas_html = [html]
     urls_extra = [
         f"{URL_BASE}{eid}&periodo=anual",
+        f"{URL_BASE}{eid}&tab=anual",
         f"https://redmeteo.ametse.org/extremos.php?eid={eid}"
     ]
     for u_ext in urls_extra:
         try:
             req = urllib.request.Request(u_ext, headers=headers)
-            with urllib.request.urlopen(req, timeout=8) as resp:
+            with urllib.request.urlopen(req, timeout=7) as resp:
                 txt = resp.read().decode("utf-8", errors="ignore")
                 if len(txt) > 500:
                     paginas_html.append(txt)
@@ -261,62 +271,101 @@ def extraer_extremos_anuales_ametse(html, eid, headers):
             pass
 
     for doc in paginas_html:
+        # 1. Analizar todas las tablas HTML
         for tabla in re.findall(r'<table[^>]*>(.*?)</table>', doc, re.IGNORECASE | re.DOTALL):
-            if not re.search(r'\b(?:A[nñ]o|Anual)\b', tabla, re.IGNORECASE):
-                continue
-            for fila in re.findall(r'<tr[^>]*>(.*?)</tr>', tabla, re.IGNORECASE | re.DOTALL):
-                if not re.search(r'Temp', fila, re.IGNORECASE):
-                    continue
-                celdas = re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', fila, re.IGNORECASE | re.DOTALL)
-                valores_fila = []
-                for c in celdas:
-                    c_limpia = re.sub(r'<[^>]+>', ' ', c)
-                    for m in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])', c_limpia):
-                        try:
-                            v = float(m.group(1).replace(",", "."))
-                            if es_temp_valida(v):
-                                valores_fila.append(v)
-                        except ValueError:
-                            pass
-                if len(valores_fila) >= 2:
-                    return max(valores_fila), min(valores_fila)
+            tiene_anual = bool(re.search(r'\b(?:A[nñ]o|Anual|202\d)\b', tabla, re.IGNORECASE))
+            filas = re.findall(r'<tr[^>]*>(.*?)</tr>', tabla, re.IGNORECASE | re.DOTALL)
 
-        bloque_anual = re.search(
-            r'(?:Resumen\s+anual|Extremos\s+anuales|Datos\s+anuales|A[nñ]o\s+20\d{2}|Anual)(.*?)(?:</table>|</section>|</div>)',
-            doc,
-            re.IGNORECASE | re.DOTALL
-        )
-        if bloque_anual:
-            fragmento = re.sub(r'<[^>]+>', ' ', bloque_anual.group(1))
-            temps_en_bloque = []
-            for m in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])\s*°?C?', fragmento):
-                try:
-                    v = float(m.group(1).replace(",", "."))
-                    if es_temp_valida(v):
-                        temps_en_bloque.append(v)
-                except ValueError:
-                    pass
-            if len(temps_en_bloque) >= 2:
-                return max(temps_en_bloque), min(temps_en_bloque)
+            # Detectar índice de columna 'Año' / 'Anual' en la fila de cabecera si existe
+            col_anual_idx = None
+            if filas:
+                cabeceras = re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', filas[0], re.IGNORECASE | re.DOTALL)
+                for idx_c, cab in enumerate(cabeceras):
+                    cab_txt = re.sub(r'<[^>]+>', ' ', cab).strip()
+                    if re.search(r'\b(?:A[nñ]o|Anual)\b', cab_txt, re.IGNORECASE):
+                        col_anual_idx = idx_c
+                        break
 
-        max_anual = extraer_valor(doc, [
-            r'M[aá]x(?:ima)?\s+(?:del\s+)?a[nñ]o[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
-            r'M[aá]x(?:ima)?\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
-            r'Temperatura\s+m[aá]xima\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
-            r'T\.?\s*M[aá]x\.?\s*Anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C'
-        ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
+            for fila in filas:
+                fila_limpia = re.sub(r'<[^>]+>', ' ', fila)
+                fila_limpia = re.sub(r'\s+', ' ', fila_limpia).strip()
 
-        min_anual = extraer_valor(doc, [
-            r'M[ií]n(?:ima)?\s+(?:del\s+)?a[nñ]o[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
-            r'M[ií]n(?:ima)?\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
-            r'Temperatura\s+m[ií]nima\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
-            r'T\.?\s*M[ií]n\.?\s*Anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C'
-        ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
+                # Si la fila es de Temperatura (ej: "Temperatura | 15.2 | 18.4 | 39.8" o "Temp. Máx | Hoy | Mes | Año")
+                if re.search(r'Temp', fila_limpia, re.IGNORECASE):
+                    if not muestra_debug:
+                        muestra_debug = fila_limpia[:160]
 
-        if max_anual is not None or min_anual is not None:
-            return max_anual, min_anual
+                    celdas = re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', fila, re.IGNORECASE | re.DOTALL)
+                    # Si conocemos la columna exacta del Año:
+                    if col_anual_idx is not None and col_anual_idx < len(celdas):
+                        celda_anio = re.sub(r'<[^>]+>', ' ', celdas[col_anual_idx])
+                        nums_celda = [
+                            float(m.group(1).replace(",", "."))
+                            for m in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])', celda_anio)
+                            if es_temp_valida(float(m.group(1).replace(",", ".")))
+                        ]
+                        if re.search(r'M[aá]x', fila_limpia, re.IGNORECASE) and nums_celda:
+                            max_anual = max(nums_celda)
+                        elif re.search(r'M[ií]n', fila_limpia, re.IGNORECASE) and nums_celda:
+                            min_anual = min(nums_celda)
+                        elif len(nums_celda) >= 2:
+                            max_anual = max(nums_celda)
+                            min_anual = min(nums_celda)
 
-    return None, None
+                    # Extracción general de números en la fila si la tabla menciona Año/Anual
+                    valores_fila = [
+                        float(m.group(1).replace(",", "."))
+                        for m in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])', fila_limpia)
+                        if es_temp_valida(float(m.group(1).replace(",", ".")))
+                    ]
+                    if tiene_anual and valores_fila:
+                        if re.search(r'M[aá]x', fila_limpia, re.IGNORECASE):
+                            if max_anual is None:
+                                max_anual = max(valores_fila)
+                            if min_dia is None:
+                                max_dia = valores_fila[0]
+                        elif re.search(r'M[ií]n', fila_limpia, re.IGNORECASE):
+                            if min_anual is None:
+                                min_anual = min(valores_fila)
+                            if min_dia is None:
+                                min_dia = valores_fila[0]
+                        elif len(valores_fila) >= 2:
+                            if max_anual is None:
+                                max_anual = max(valores_fila)
+                            if min_anual is None:
+                                min_anual = min(valores_fila)
+
+                # Caso inverso: filas etiquetadas por periodo ("Hoy", "Mes", "Año") con columnas Máx / Mín
+                if re.search(r'\b(?:A[nñ]o|Anual)\b', fila_limpia, re.IGNORECASE):
+                    valores_fila = [
+                        float(m.group(1).replace(",", "."))
+                        for m in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])\s*°?C', fila_limpia)
+                        if es_temp_valida(float(m.group(1).replace(",", ".")))
+                    ]
+                    if len(valores_fila) >= 2:
+                        if max_anual is None:
+                            max_anual = max(valores_fila)
+                        if min_anual is None:
+                            min_anual = min(valores_fila)
+
+        # 2. Patrones textuales explícitos en todo el documento
+        if max_anual is None:
+            max_anual = extraer_valor(doc, [
+                r'M[aá]x(?:ima)?\s+(?:del\s+)?a[nñ]o[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+                r'M[aá]x(?:ima)?\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+                r'Temperatura\s+m[aá]xima\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+                r'T\.?\s*M[aá]x\.?\s*Anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C'
+            ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
+
+        if min_anual is None:
+            min_anual = extraer_valor(doc, [
+                r'M[ií]n(?:ima)?\s+(?:del\s+)?a[nñ]o[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+                r'M[ií]n(?:ima)?\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+                r'Temperatura\s+m[ií]nima\s+anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C',
+                r'T\.?\s*M[ií]n\.?\s*Anual[^0-9\-]{0,50}([\-0-9.,]+)\s*°?C'
+            ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
+
+    return max_dia, min_dia, max_anual, min_anual, muestra_debug
 
 
 def consultar_estacion(est):
@@ -334,17 +383,17 @@ def consultar_estacion(est):
             r'([\-0-9]+\.[0-9])\s*°C'
         ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
 
-        temp_max_dia_web = extraer_valor(html, [
+        max_dia_tab, min_dia_tab, temp_max_anual_web, temp_min_anual_web, muestra_debug = extraer_extremos_ametse(html, eid, headers)
+
+        temp_max_dia_web = max_dia_tab if max_dia_tab is not None else extraer_valor(html, [
             r'M[aá]x(?:ima)?\s+(?:hoy|diaria|d[ií]a)[^0-9\-]{0,40}([\-0-9.,]+)\s*°?C',
             r'id=["\']tmax["\'][^>]*>\s*([\-0-9.,]+)'
         ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
 
-        temp_min_dia_web = extraer_valor(html, [
+        temp_min_dia_web = min_dia_tab if min_dia_tab is not None else extraer_valor(html, [
             r'M[ií]n(?:ima)?\s+(?:hoy|diaria|d[ií]a)[^0-9\-]{0,40}([\-0-9.,]+)\s*°?C',
             r'id=["\']tmin["\'][^>]*>\s*([\-0-9.,]+)'
         ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
-
-        temp_max_anual_web, temp_min_anual_web = extraer_extremos_anuales_ametse(html, eid, headers)
 
         hum = extraer_valor(html, [
             r'id=["\']hum["\'][^>]*>\s*([0-9.,]+)',
@@ -407,6 +456,7 @@ def consultar_estacion(est):
             "temp_min_dia_web": temp_min_dia_web,
             "temp_max_anual_web": temp_max_anual_web,
             "temp_min_anual_web": temp_min_anual_web,
+            "muestra_debug": muestra_debug,
             "hum": hum,
             "viento": viento,
             "racha": racha,
@@ -463,10 +513,16 @@ def main():
         for alt, fut in futuros.items():
             mapa_predicciones[alt] = fut.result()
 
+    debug_muestra = ""
+
     for r in resultados:
         eid = r["id"]
         if eid not in historial:
             historial[eid] = []
+
+        if not debug_muestra and r.get("muestra_debug"):
+            debug_muestra = f"{eid}: {r['muestra_debug']}"
+        r.pop("muestra_debug", None)
 
         historial[eid] = [
             p for p in historial[eid]
@@ -521,9 +577,13 @@ def main():
         ext_reg = extremos_anuales.get(eid, {"max": None, "min": None})
         web_max = r.get("temp_max_anual_web") if es_temp_valida(r.get("temp_max_anual_web")) else None
         web_min = r.get("temp_min_anual_web") if es_temp_valida(r.get("temp_min_anual_web")) else None
+        prev_max = ext_reg.get("max") if es_temp_valida(ext_reg.get("max")) else None
+        prev_min = ext_reg.get("min") if es_temp_valida(ext_reg.get("min")) else None
 
-        candidatas_max = [v for v in [web_max, ext_reg.get("max"), r.get("temp_max")] if es_temp_valida(v)]
-        candidatas_min = [v for v in [web_min, ext_reg.get("min"), r.get("temp_min")] if es_temp_valida(v)]
+        temps_hist = [p["temp"] for p in historial[eid] if es_temp_valida(p.get("temp"))]
+
+        candidatas_max = [v for v in [web_max, prev_max, r.get("temp_max")] + temps_hist if es_temp_valida(v)]
+        candidatas_min = [v for v in [web_min, prev_min, r.get("temp_min")] + temps_hist if es_temp_valida(v)]
 
         max_anual_val = round(max(candidatas_max), 1) if candidatas_max else None
         min_anual_val = round(min(candidatas_min), 1) if candidatas_min else None
@@ -542,6 +602,7 @@ def main():
         "anio_natural": anio_actual,
         "foto_fecha": fecha_iso_dia,
         "foto_fondo": foto_fondo,
+        "debug_ametse": debug_muestra,
         "acumulado_anual": acumulado_anual,
         "extremos_anuales": extremos_anuales,
         "estaciones": resultados,
