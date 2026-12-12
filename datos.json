@@ -1,6 +1,6 @@
 {
-  "actualizado_iso": "2026-12-12T20:19:30.666549+00:00",
-  "actualizado_texto": "21:19",
+  "actualizado_iso": "2026-12-12T20:20:09.060965+00:00",
+  "actualizado_texto": "21:20",
   "anio_natural": "2026",
   "foto_fecha": "2026-12-12",
   "foto_fondo": "https://conociendosorbas.com/wp-content/uploads/2024/04/1000099006.jpg",
@@ -482,6 +482,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "12/12 21:20",
+        "temp": 7.1,
+        "hum": 1.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBAS2": [
@@ -575,6 +586,17 @@
       },
       {
         "t": "12/12 21:19",
+        "temp": 7.2,
+        "hum": 76.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "12/12 21:20",
         "temp": 7.2,
         "hum": 76.0,
         "viento": null,
@@ -684,6 +706,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "12/12 21:20",
+        "temp": 10.1,
+        "hum": 68.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA24": [
@@ -777,6 +810,17 @@
       },
       {
         "t": "12/12 21:19",
+        "temp": 9.6,
+        "hum": 82.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "12/12 21:20",
         "temp": 9.6,
         "hum": 82.0,
         "viento": null,
@@ -886,6 +930,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "12/12 21:20",
+        "temp": 10.7,
+        "hum": 86.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA18": [
@@ -979,6 +1034,17 @@
       },
       {
         "t": "12/12 21:19",
+        "temp": 8.5,
+        "hum": 91.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "12/12 21:20",
         "temp": 8.5,
         "hum": 91.0,
         "viento": null,
@@ -1088,6 +1154,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "12/12 21:20",
+        "temp": 10.0,
+        "hum": 83.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA17": [
@@ -1181,6 +1258,17 @@
       },
       {
         "t": "12/12 21:19",
+        "temp": 10.2,
+        "hum": 83.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "12/12 21:20",
         "temp": 10.2,
         "hum": 83.0,
         "viento": null,
@@ -1290,6 +1378,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "12/12 21:20",
+        "temp": 8.6,
+        "hum": 74.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA20": [
@@ -1383,6 +1482,17 @@
       },
       {
         "t": "12/12 21:19",
+        "temp": 7.1,
+        "hum": 82.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "12/12 21:20",
         "temp": 7.1,
         "hum": 82.0,
         "viento": null,
@@ -1492,6 +1602,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "12/12 21:20",
+        "temp": 9.7,
+        "hum": 92.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA4": [
@@ -1585,6 +1706,17 @@
       },
       {
         "t": "12/12 21:19",
+        "temp": 7.1,
+        "hum": 90.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "12/12 21:20",
         "temp": 7.1,
         "hum": 90.0,
         "viento": null,
@@ -1694,6 +1826,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "12/12 21:20",
+        "temp": 10.5,
+        "hum": 86.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "IANDALUC124": [
@@ -1787,6 +1930,17 @@
       },
       {
         "t": "12/12 21:19",
+        "temp": 8.7,
+        "hum": 83.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "12/12 21:20",
         "temp": 8.7,
         "hum": 83.0,
         "viento": 0.0,
@@ -1896,6 +2050,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "12/12 21:20",
+        "temp": 10.4,
+        "hum": 74.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA26": [
@@ -1997,6 +2162,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "12/12 21:20",
+        "temp": 6.5,
+        "hum": 94.0,
+        "viento": 0.4,
+        "racha": null,
+        "lluvia": 0.2,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA22": [
@@ -2090,6 +2266,17 @@
       },
       {
         "t": "12/12 21:19",
+        "temp": 7.1,
+        "hum": 79.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "12/12 21:20",
         "temp": 7.1,
         "hum": 79.0,
         "viento": null,
