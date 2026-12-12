@@ -28,8 +28,8 @@
       --rain-bg: #f0fdfa;
       --radius-lg: 16px;
       --radius-md: 12px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.09);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -45,7 +45,6 @@
 
     body.embed-mode footer { display: none; }
 
-    /* Cabecera con imagen de fondo dedicada y capa de contraste */
     .hero {
       position: relative;
       background-color: #0f172a;
@@ -324,25 +323,45 @@
       color: #ffffff;
     }
 
+    /* Leyenda de escala cromática activa */
+    .color-legend {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .legend-bar {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
     .cards-list {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 11px;
       margin-bottom: 20px;
     }
 
+    /* Marco grueso dinámico según el parámetro seleccionado */
     .st-card {
       background: var(--bg-card);
-      border: 1px solid var(--border);
+      border: 3.5px solid var(--card-frame, #cbd5e1);
       border-radius: var(--radius-lg);
-      padding: 14px 15px;
+      padding: 13px 14px;
       box-shadow: var(--shadow-sm);
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.25s ease;
     }
     .st-card.active {
-      border: 2px solid var(--brand);
       background: #f8fbff;
+      box-shadow: 0 0 0 2px #0f172a, var(--shadow-md);
     }
 
     .st-main-row {
@@ -634,6 +653,12 @@
         <button type="button" class="sort-chip" data-sort="racha">Racha máx.</button>
         <button type="button" class="sort-chip" data-sort="presion">Presión</button>
       </div>
+
+      <div class="color-legend" id="colorLegend">
+        <span id="legendMin">-5 °C</span>
+        <div class="legend-bar" id="legendBar"></div>
+        <span id="legendMax">50 °C</span>
+      </div>
     </section>
 
     <section class="cards-list" id="stationsGrid"></section>
@@ -728,6 +753,135 @@
       { id: "ISORBA26",    nombre: "Peñas Negras",             zona: "Pedanías", altitud: 490 },
       { id: "ISORBA22",    nombre: "Rabía",                    zona: "Pedanías", altitud: 445 }
     ];
+
+    /* Motor de degradados continuos para el marco de cada tarjeta */
+    function interpolarEscala(valor, paradas) {
+      if (valor <= paradas[0].v) return `rgb(${paradas[0].c.join(",")})`;
+      const ult = paradas[paradas.length - 1];
+      if (valor >= ult.v) return `rgb(${ult.c.join(",")})`;
+
+      for (let i = 0; i < paradas.length - 1; i++) {
+        const p1 = paradas[i];
+        const p2 = paradas[i + 1];
+        if (valor >= p1.v && valor <= p2.v) {
+          const t = (valor - p1.v) / (p2.v - p1.v);
+          const r = Math.round(p1.c[0] + (p2.c[0] - p1.c[0]) * t);
+          const g = Math.round(p1.c[1] + (p2.c[1] - p1.c[1]) * t);
+          const b = Math.round(p1.c[2] + (p2.c[2] - p1.c[2]) * t);
+          return `rgb(${r}, ${g}, ${b})`;
+        }
+      }
+      return "#cbd5e1";
+    }
+
+    const ESCALA_TEMPERATURA = [
+      { v: -5, c: [29, 78, 216] },     // Azul intenso (-5 °C)
+      { v: 6,  c: [14, 165, 233] },    // Azul celeste (6 °C)
+      { v: 16, c: [16, 185, 129] },    // Verde templado (16 °C)
+      { v: 26, c: [250, 204, 21] },    // Amarillo cálido (26 °C)
+      { v: 36, c: [249, 115, 22] },    // Naranja fuerte (36 °C)
+      { v: 50, c: [220, 38, 38] }      // Rojo extremo (50 °C)
+    ];
+
+    const ESCALA_LLUVIA_DIARIA = [
+      { v: 0,  c: [255, 255, 255] },   // 0 mm -> Blanco
+      { v: 10, c: [22, 163, 74] },     // 10 mm -> Verde
+      { v: 20, c: [234, 179, 8] },     // 20 mm -> Amarillo
+      { v: 30, c: [249, 115, 22] },    // 30 mm -> Naranja
+      { v: 40, c: [220, 38, 38] },     // 40 mm -> Rojo
+      { v: 50, c: [37, 99, 235] },     // 50 mm -> Azul
+      { v: 70, c: [15, 23, 42] }       // 70 mm -> Negro
+    ];
+
+    function obtenerColorMarco(valor, metric, minDinamico, maxDinamico) {
+      if (valor === null || valor === undefined || isNaN(valor)) return "#cbd5e1";
+
+      if (metric === "temp" || metric === "temp_max" || metric === "temp_min") {
+        return interpolarEscala(valor, ESCALA_TEMPERATURA);
+      }
+
+      if (metric === "lluvia") {
+        if (valor <= 0) return "#ffffff";
+        return interpolarEscala(valor, ESCALA_LLUVIA_DIARIA);
+      }
+
+      // Para el resto de parámetros: degradado bien repartido entre el mínimo y el máximo del grupo
+      const ini = minDinamico;
+      const fin = maxDinamico > minDinamico ? maxDinamico : minDinamico + 1;
+      const medio = ini + (fin - ini) * 0.5;
+
+      if (metric === "hum" || metric === "lluvia_anual") {
+        return interpolarEscala(valor, [
+          { v: ini,   c: [226, 232, 240] },
+          { v: medio, c: [14, 165, 233] },
+          { v: fin,   c: [15, 76, 129] }
+        ]);
+      }
+
+      if (metric === "viento" || metric === "racha") {
+        return interpolarEscala(valor, [
+          { v: ini,   c: [34, 197, 94] },
+          { v: medio, c: [245, 158, 11] },
+          { v: fin,   c: [185, 28, 28] }
+        ]);
+      }
+
+      if (metric === "altitud") {
+        return interpolarEscala(valor, [
+          { v: ini,   c: [22, 163, 74] },
+          { v: medio, c: [217, 119, 6] },
+          { v: fin,   c: [120, 53, 15] }
+        ]);
+      }
+
+      return interpolarEscala(valor, [
+        { v: ini,   c: [56, 189, 248] },
+        { v: medio, c: [168, 85, 247] },
+        { v: fin,   c: [225, 29, 72] }
+      ]);
+    }
+
+    function actualizarLeyenda(metric, minDinamico, maxDinamico) {
+      const lMin = document.getElementById("legendMin");
+      const lMax = document.getElementById("legendMax");
+      const lBar = document.getElementById("legendBar");
+
+      if (metric === "temp" || metric === "temp_max" || metric === "temp_min") {
+        lMin.textContent = "-5 °C";
+        lMax.textContent = "50 °C";
+        lBar.style.background = "linear-gradient(90deg, #1d4ed8 0%, #0ea5e9 20%, #10b981 38%, #facc15 56%, #f97316 74%, #dc2626 100%)";
+        return;
+      }
+
+      if (metric === "lluvia") {
+        lMin.textContent = "0 mm";
+        lMax.textContent = "70+ mm";
+        lBar.style.background = "linear-gradient(90deg, #ffffff 0%, #16a34a 14.3%, #eab308 28.6%, #f97316 42.8%, #dc2626 57.1%, #2563eb 71.4%, #0f172a 100%)";
+        return;
+      }
+
+      const unidades = {
+        lluvia_anual: "mm",
+        altitud: "m",
+        hum: "%",
+        viento: "km/h",
+        racha: "km/h",
+        presion: "hPa"
+      };
+      const u = unidades[metric] || "";
+      lMin.textContent = `${Number(minDinamico.toFixed(1))} ${u}`;
+      lMax.textContent = `${Number(maxDinamico.toFixed(1))} ${u}`;
+
+      if (metric === "hum" || metric === "lluvia_anual") {
+        lBar.style.background = "linear-gradient(90deg, #e2e8f0 0%, #0ea5e9 50%, #0f4c81 100%)";
+      } else if (metric === "viento" || metric === "racha") {
+        lBar.style.background = "linear-gradient(90deg, #22c55e 0%, #f59e0b 50%, #b91c1c 100%)";
+      } else if (metric === "altitud") {
+        lBar.style.background = "linear-gradient(90deg, #16a34a 0%, #d97706 50%, #78350f 100%)";
+      } else {
+        lBar.style.background = "linear-gradient(90deg, #38bdf8 0%, #a855f7 50%, #e11d48 100%)";
+      }
+    }
 
     function aplicarFondo(urlFoto) {
       const imgEl = document.getElementById("heroBgImg");
@@ -865,7 +1019,6 @@
         e.nombre.toLowerCase().includes(filtro)
       );
 
-      // Todo de mayor a menor, excepto temp_min que va de menor a mayor
       const esAscendente = sortMetric === "temp_min";
 
       return [...filtradas].sort((a, b) => {
@@ -913,6 +1066,14 @@
       document.getElementById("countInfo").textContent = `${lista.length} de ${appData.estaciones.length}`;
       document.getElementById("thAnual").textContent = `Año ${anioTxt}`;
 
+      const valoresValidos = lista
+        .map(e => e[sortMetric])
+        .filter(v => v !== null && v !== undefined && !isNaN(v));
+      const minDinamico = valoresValidos.length ? Math.min(...valoresValidos) : 0;
+      const maxDinamico = valoresValidos.length ? Math.max(...valoresValidos) : 100;
+
+      actualizarLeyenda(sortMetric, minDinamico, maxDinamico);
+
       const grid = document.getElementById("stationsGrid");
       const tbody = document.getElementById("stationsTableBody");
 
@@ -928,8 +1089,8 @@
         const lluviaAnioTxt = e.lluvia_anual !== null && e.lluvia_anual !== undefined ? `${e.lluvia_anual} mm` : "0 mm";
 
         const principal = formatearDatoPrincipal(e, anioTxt);
+        const colorMarco = obtenerColorMarco(e[sortMetric], sortMetric, minDinamico, maxDinamico);
 
-        // Si se ordena por otra variable distinta de temperatura, mostrar también la temp. actual en las cajas pequeñas
         let subCajas = `
           <div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>
           <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${vientoTxt}</span></div>
@@ -947,7 +1108,7 @@
         }
 
         return `
-          <article class="st-card ${e.id === selectedId ? "active" : ""}" onclick="seleccionarEstacion('${e.id}')">
+          <article class="st-card ${e.id === selectedId ? "active" : ""}" style="--card-frame: ${colorMarco}" onclick="seleccionarEstacion('${e.id}')">
             <div class="st-main-row">
               <div class="st-info">
                 <div class="st-name">${e.nombre}</div>
@@ -980,9 +1141,10 @@
         const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento}` : "--";
         const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia}` : "0";
         const lluviaAnioTxt = e.lluvia_anual !== null && e.lluvia_anual !== undefined ? `${e.lluvia_anual}` : "0";
+        const colorMarco = obtenerColorMarco(e[sortMetric], sortMetric, minDinamico, maxDinamico);
 
         return `
-          <tr class="${e.id === selectedId ? "active-row" : ""}" onclick="seleccionarEstacion('${e.id}')">
+          <tr class="${e.id === selectedId ? "active-row" : ""}" style="border-left: 5px solid ${colorMarco}" onclick="seleccionarEstacion('${e.id}')">
             <td><strong>${e.nombre}</strong></td>
             <td>${altTxt}</td>
             <td><strong>${tempTxt}</strong></td>
