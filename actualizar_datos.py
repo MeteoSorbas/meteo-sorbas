@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 URL_BASE = "https://redmeteo.ametse.org/estacion.php?eid="
+DOMINIO_FOTOS = "https://conociendosorbas.es"
 ARCHIVO_ESTACIONES = "estaciones.json"
 ARCHIVO_SALIDA = "datos.json"
 MAX_PUNTOS_HISTORIAL = 2016  # 7 días a intervalos de ~5 min
@@ -16,35 +17,95 @@ FOTOS_RESPALDO = [
     "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Karst_en_Yesos_de_Sorbas.jpg/1280px-Karst_en_Yesos_de_Sorbas.jpg"
 ]
 
+PALABRAS_EXCLUIDAS = (
+    "persona", "personas", "cara", "caras", "rostro", "retrato", "portrait",
+    "selfie", "primer-plano", "primer_plano", "gente", "vecino", "vecinos",
+    "grupo", "equipo", "autoridad", "alcalde", "concejal", "premio", "entrega",
+    "acto", "reunion", "charla", "conferencia", "publico", "asistentes",
+    "logo", "icono", "icon", "banner", "cartel", "folleto", "flyer",
+    "infografia", "mapa", "qr", "avatar", "perfil", "escudo", "sello"
+)
+
+def es_paisaje_valido(url, texto_alt=""):
+    if not url:
+        return False
+    u_low = url.lower()
+    if not u_low.endswith((".jpg", ".jpeg", ".webp", ".png")):
+        return False
+    if any(ext in u_low for ext in ("-150x150", "-300x", "-100x", "thumb", "favicon")):
+        return False
+
+    combinado = f"{u_low} {texto_alt.lower()}"
+    if any(palabra in combinado for palabra in PALABRAS_EXCLUIDAS):
+        return False
+    return True
+
 def obtener_foto_diaria(fecha_str, datos_previos):
     if datos_previos.get("foto_fecha") == fecha_str and datos_previos.get("foto_fondo"):
-        return datos_previos["foto_fondo"]
+        if DOMINIO_FOTOS in datos_previos["foto_fondo"]:
+            return datos_previos["foto_fondo"]
 
+    candidatas = []
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MeteoSorbasBot/1.0"
+    }
+
+    # 1. Intentar obtener medios de paisaje desde la API REST de WordPress de conociendosorbas.es
     try:
-        query = urllib.parse.quote("Sorbas Almeria")
-        api_url = (
-            f"https://commons.wikimedia.org/w/api.php?action=query&generator=search"
-            f"&gsrsearch=filetype:bitmap+{query}&gsrnamespace=6&gsrlimit=30"
-            f"&prop=imageinfo&iiprop=url&iiurlwidth=1600&format=json"
-        )
-        req = urllib.request.Request(api_url, headers={"User-Agent": "MeteoSorbasBot/1.0"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        api_wp = f"{DOMINIO_FOTOS}/wp-json/wp/v2/media?per_page=50&media_type=image"
+        req = urllib.request.Request(api_wp, headers=headers)
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            medios = json.loads(resp.read().decode("utf-8", errors="ignore"))
 
-        pages = list(data.get("query", {}).get("pages", {}).values())
-        urls = [
-            p["imageinfo"][0].get("thumburl") or p["imageinfo"][0].get("url")
-            for p in pages
-            if p.get("imageinfo")
-        ]
-        urls = [u for u in urls if u and not u.lower().endswith((".svg", ".pdf", ".tif"))]
-        if urls:
-            dia_ano = datetime.now().timetuple().tm_yday
-            return urls[dia_ano % len(urls)]
+        for m in medios:
+            src = m.get("source_url", "")
+            titulo = (m.get("title") or {}).get("rendered", "")
+            alt = m.get("alt_text", "")
+            detalles = m.get("media_details") or {}
+            ancho = detalles.get("width", 0)
+            alto = detalles.get("height", 0)
+
+            # Solo imágenes horizontales (paisajes) de buena resolución y sin personas
+            if ancho >= 800 and ancho > alto and es_paisaje_valido(src, f"{titulo} {alt}"):
+                candidatas.append(src)
     except Exception:
         pass
 
+    # 2. Si no hubo resultados por API, extraer imágenes directamente del HTML de conociendosorbas.es
+    if not candidatas:
+        rutas_explorar = [
+            f"{DOMINIO_FOTOS}/",
+            f"{DOMINIO_FOTOS}/paisajes/",
+            f"{DOMINIO_FOTOS}/galeria/",
+            f"{DOMINIO_FOTOS}/sorbas/"
+        ]
+        for ruta in rutas_explorar:
+            try:
+                req = urllib.request.Request(ruta, headers=headers)
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    html = resp.read().decode("utf-8", errors="ignore")
+
+                for match in re.finditer(r'<img[^>]+>', html, re.IGNORECASE):
+                    tag = match.group(0)
+                    src_m = re.search(r'(?:data-src|src)=["\']([^"\']+)["\']', tag, re.IGNORECASE)
+                    alt_m = re.search(r'alt=["\']([^"\']*)["\']', tag, re.IGNORECASE)
+                    if not src_m:
+                        continue
+                    src = urllib.parse.urljoin(DOMINIO_FOTOS, src_m.group(1).strip())
+                    alt = alt_m.group(1) if alt_m else ""
+
+                    if DOMINIO_FOTOS in src and es_paisaje_valido(src, alt):
+                        if src not in candidatas:
+                            candidatas.append(src)
+                if len(candidatas) >= 10:
+                    break
+            except Exception:
+                continue
+
     dia_ano = datetime.now().timetuple().tm_yday
+    if candidatas:
+        return candidatas[dia_ano % len(candidatas)]
+
     return FOTOS_RESPALDO[dia_ano % len(FOTOS_RESPALDO)]
 
 def extraer_valor(html, patrones, por_defecto=None):
@@ -161,7 +222,6 @@ def main():
     fecha_iso_dia = ahora_es.strftime("%Y-%m-%d")
     marca_tiempo = ahora_es.strftime("%d/%m %H:%M")
 
-    # Reiniciar el acumulador si cambia el año natural
     if datos_previos.get("anio_natural") != anio_actual:
         acumulado_anual = {}
 
@@ -175,13 +235,11 @@ def main():
         if eid not in historial:
             historial[eid] = []
 
-        # Calcular lluvia acumulada en el año natural
         reg_anual = acumulado_anual.get(eid, {"total": 0.0, "ultima_diaria": 0.0})
         lluvia_hoy = r.get("lluvia") or 0.0
         if lluvia_hoy >= reg_anual["ultima_diaria"]:
             reg_anual["total"] += (lluvia_hoy - reg_anual["ultima_diaria"])
         else:
-            # Cambio de día en el pluviómetro
             reg_anual["total"] += lluvia_hoy
         reg_anual["ultima_diaria"] = lluvia_hoy
         acumulado_anual[eid] = reg_anual
