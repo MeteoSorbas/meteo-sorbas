@@ -74,7 +74,7 @@ def leer_estacion(est):
     except Exception as e:
         return {"id": eid, "nombre": est["nombre"], "zona": est.get("zona", "Sorbas"),
                 "altitud": est.get("altitud"), "lat": est.get("lat"), "lon": est.get("lon"),
-                "online": False, "error": str(e)}
+                "online": False, "intensidad_lluvia": 0.0, "error": str(e)}
 
 def main():
     estaciones = json.load(open("estaciones.json", encoding="utf-8"))
@@ -98,12 +98,14 @@ def main():
         r["prediccion_24h"] = preds.get(r.get("altitud"))
 
         ll = r.get("lluvia") or 0.0
-        if r["intensidad_lluvia"] == 0.0 and hist and hist[-1].get("lluvia") is not None and ll > hist[-1]["lluvia"]:
-            r["intensidad_lluvia"] = round((ll - hist[-1]["lluvia"]) * 4.0, 1)
+        intens = r.get("intensidad_lluvia", 0.0)
+        if intens == 0.0 and hist and hist[-1].get("lluvia") is not None and ll > hist[-1]["lluvia"]:
+            intens = round((ll - hist[-1]["lluvia"]) * 4.0, 1)
+        r["intensidad_lluvia"] = intens
 
         if r.get("online"):
             hist.append({"t": marca, "temp": r["temp"], "hum": r["hum"], "viento": r["viento"],
-                         "racha": r["racha"], "lluvia": r["lluvia"], "intensidad_lluvia": r["intensidad_lluvia"], "presion": r["presion"]})
+                         "racha": r["racha"], "lluvia": r["lluvia"], "intensidad_lluvia": intens, "presion": r["presion"]})
             hist = hist[-2016:]
         historial[eid] = hist
 
@@ -123,7 +125,7 @@ def main():
         if rac_act is not None: c_rac.append((rac_act, hora))
         r["racha_max_dia"], r["hora_racha_max"] = max(c_rac, key=lambda x: x[0]) if c_rac else (None, None)
 
-        c_int = [(p.get("intensidad_lluvia", 0.0), p["t"][-5:]) for p in p_hoy] + [(r["intensidad_lluvia"], hora)]
+        c_int = [(p.get("intensidad_lluvia", 0.0), p["t"][-5:]) for p in p_hoy] + [(intens, hora)]
         best_i = max(c_int, key=lambda x: x[0])
         r["intensidad_max_dia"], r["hora_intensidad_max"] = best_i[0], (best_i[1] if best_i[0] > 0 else "--:--")
 
