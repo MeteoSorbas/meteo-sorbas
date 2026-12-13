@@ -104,7 +104,7 @@
     .cmp-chip { display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--bd); background:var(--bg); color:var(--sec); padding:5px 10px; border-radius:999px; font:600 .75rem 'DM Sans',sans-serif; cursor:pointer; }
     .cmp-chip.sel { background:#fff; color:var(--txt); border-color:var(--c,var(--brand)); }
     .cmp-dot { width:8px; height:8px; border-radius:50%; background:var(--c,#94a3b8); }
-    .chart-area { position:relative; height:275px; width:100%; touch-action:pan-y; }
+    .chart-area { position:relative; height:285px; width:100%; touch-action:pan-y; }
 
     #stationDetailView { display:none; max-width:900px; margin:0 auto; padding:14px 12px 32px; }
     .hourly-strip { display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid #f1f5f9; scrollbar-width:none; }
@@ -595,6 +595,63 @@
         : `<span style="color:var(--brand)">${fmt(p[detMetric], detMetric)}</span>`;
     }
 
+    // Plugin que dibuja etiquetas permanentes con el máximo y mínimo sobre la línea individual de temperatura
+    const etiquetasExtremosPlugin = {
+      id: "etiquetasExtremos",
+      afterDatasetsDraw(ch) {
+        if (detMetric !== "temp") return;
+        const meta = ch.getDatasetMeta(0);
+        const datos = ch.data.datasets[0]?.data || [];
+        if (!meta || !meta.data.length) return;
+
+        let idxMax = -1, idxMin = -1;
+        datos.forEach((v, i) => {
+          if (v == null || isNaN(v)) return;
+          if (idxMax === -1 || v > datos[idxMax]) idxMax = i;
+          if (idxMin === -1 || v < datos[idxMin]) idxMin = i;
+        });
+
+        const ctx = ch.ctx;
+        const { left, right, top, bottom } = ch.chartArea;
+        const pintarTag = (idx, texto, bg, arriba) => {
+          const pt = meta.data[idx];
+          if (!pt) return;
+          ctx.save();
+          ctx.font = "700 11px 'DM Sans', sans-serif";
+          const w = ctx.measureText(texto).width + 12;
+          const h = 20;
+          const x = Math.max(left + w / 2, Math.min(right - w / 2, pt.x));
+          const y = arriba
+            ? Math.max(top + h + 2, pt.y - 8)
+            : Math.min(bottom - 4, pt.y + h + 8);
+
+          // Punto destacado
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = bg;
+          ctx.fill();
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Píldora de etiqueta
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.roundRect(x - w / 2, y - h, w, h, 6);
+          ctx.fill();
+
+          ctx.fillStyle = "#fff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(texto, x, y - h / 2);
+          ctx.restore();
+        };
+
+        if (idxMax !== -1) pintarTag(idxMax, `▲ ${datos[idxMax].toFixed(1)}°`, "#c2410c", true);
+        if (idxMin !== -1 && idxMin !== idxMax) pintarTag(idxMin, `▼ ${datos[idxMin].toFixed(1)}°`, "#0369a1", false);
+      }
+    };
+
     function renderDetailChart() {
       const est = appData.estaciones.find(e => e.id === selectedId) || appData.estaciones[0];
       if (!est) return;
@@ -617,21 +674,24 @@
       ] : [{ label: PARAMS[detMetric].label, data: serie.map(p => p[detMetric]), borderColor: "#0f4c81", backgroundColor: "rgba(15,76,129,.25)", borderWidth: 2.5, tension: .35, fill: !isBar, pointRadius: 2 }];
 
       const scales = isTemp
-        ? { y: { position: "left", ticks: { color: "#c2410c" } }, y1: { position: "right", min: 0, max: 100, ticks: { color: "#0284c7" }, grid: { drawOnChartArea: false } } }
+        ? { y: { position: "left", grace: "15%", ticks: { color: "#c2410c" } }, y1: { position: "right", min: 0, max: 100, ticks: { color: "#0284c7" }, grid: { drawOnChartArea: false } } }
         : {};
 
       detChart = new Chart(canvas, {
         type: isBar ? "bar" : "line",
         data: { labels: serie.map(p => p.t), datasets },
-        plugins: [{
-          id: "guide",
-          afterDatasetsDraw(ch) {
-            if (touchIdx == null || !ch.getDatasetMeta(0).data[touchIdx]) return;
-            const x = ch.getDatasetMeta(0).data[touchIdx].x, { top, bottom } = ch.chartArea, ctx = ch.ctx;
-            ctx.save(); ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom);
-            ctx.strokeStyle = "rgba(15,23,42,.45)"; ctx.setLineDash([4,4]); ctx.stroke(); ctx.restore();
+        plugins: [
+          etiquetasExtremosPlugin,
+          {
+            id: "guide",
+            afterDatasetsDraw(ch) {
+              if (touchIdx == null || !ch.getDatasetMeta(0).data[touchIdx]) return;
+              const x = ch.getDatasetMeta(0).data[touchIdx].x, { top, bottom } = ch.chartArea, ctx = ch.ctx;
+              ctx.save(); ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom);
+              ctx.strokeStyle = "rgba(15,23,42,.45)"; ctx.setLineDash([4,4]); ctx.stroke(); ctx.restore();
+            }
           }
-        }],
+        ],
         options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: isTemp }, tooltip: { enabled: false } }, scales }
       });
 
