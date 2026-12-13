@@ -116,14 +116,17 @@
     .st-right { display:flex; align-items:center; gap:10px; }
     .st-now { font-size:2.05rem; line-height:1; letter-spacing:-.02em; }
     .ext { display:flex; flex-direction:column; gap:3px; font-size:.74rem; font-weight:700; }
-    .tmax { background:var(--warm-bg); color:var(--warm); padding:2px 7px; border-radius:6px; }
-    .tmin { background:var(--cold-bg); color:var(--cold); padding:2px 7px; border-radius:6px; }
+    .tmax { background:var(--warm-bg); color:var(--warm); padding:2px 7px; border-radius:6px; white-space:nowrap; }
+    .tmin { background:var(--cold-bg); color:var(--cold); padding:2px 7px; border-radius:6px; white-space:nowrap; }
 
     .fc-strip { display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg,#f0f9ff,#f8fafc); border:1px solid #bae6fd; border-radius:11px; padding:7px 11px; margin-bottom:10px; font-size:.77rem; font-weight:700; color:var(--brand); }
     .sub-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; padding-top:9px; border-top:1px solid #f1f5f9; text-align:center; }
     .sub-box { background:#f8fafc; border:1px solid #edf2f7; border-radius:10px; padding:6px 4px; }
     .sub-lbl { display:block; font-size:.62rem; font-weight:700; text-transform:uppercase; color:var(--mut); letter-spacing:.03em; }
     .sub-val { font-size:.84rem; font-weight:700; color:var(--txt); }
+    .sub-hr { display:block; font-size:.66rem; font-weight:600; color:var(--mut); margin-top:1px; }
+
+    .det-ext-title { grid-column:1 / -1; text-align:left; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--brand); margin-top:4px; padding-top:8px; border-top:1px dashed var(--bd); }
 
     .table-box { display:none; overflow-x:auto; }
     .table-box.visible { display:block; }
@@ -280,7 +283,7 @@
     </main>
   </div>
 
-  <!-- Vista dedicada de estación: Tarjeta completa + Gráfica detallada -->
+  <!-- Vista dedicada de estación: Tarjeta completa + Extremos diarios + Gráfica -->
   <section id="stationDetailView">
     <div class="head">
       <button type="button" class="btn-pill" onclick="cerrarDetalle()">← Volver al listado</button>
@@ -398,13 +401,11 @@
     function horaRegistro(e, m) {
       if (m === "lluvia" || m === "lluvia_anual") return "—";
       if (m === "altitud") return null;
-      if (m === "temp_max") return e.hora_temp_max || appData.actualizado_texto || "--:--";
-      if (m === "temp_min") return e.hora_temp_min || appData.actualizado_texto || "--:--";
-      if (m === "racha") return e.hora_racha_max || appData.actualizado_texto || "--:--";
-      if (m === "intensidad_lluvia") return (e.intensidad_lluvia ?? 0) > 0 ? (e.hora_intensidad_max || appData.actualizado_texto || "--:--") : "--:--";
-      const hist = appData.historial?.[e.id];
-      if (hist && hist.length) return hist[hist.length - 1].t.slice(-5);
-      return appData.actualizado_texto || "--:--";
+      if (m === "temp_max") return e.hora_temp_max || e.hora_estacion || "--:--";
+      if (m === "temp_min") return e.hora_temp_min || e.hora_estacion || "--:--";
+      if (m === "racha") return e.hora_racha_max || e.hora_estacion || "--:--";
+      if (m === "intensidad_lluvia") return (e.intensidad_lluvia ?? 0) > 0 ? (e.hora_intensidad_max || e.hora_estacion || "--:--") : "--:--";
+      return e.hora_estacion || appData.actualizado_texto || "--:--";
     }
 
     function rangoDe(estaciones, m) {
@@ -418,26 +419,43 @@
       return false;
     }
 
-    function htmlTarjetaEstacion(e, metric, lo, hi, clickable = true) {
+    function htmlTarjetaEstacion(e, metric, lo, hi, detallada = false) {
       const c = getColor(e[metric], metric, lo, hi);
       const fc = e.prediccion_24h;
-      return `<article class="st-card" style="--c:${c};${clickable?"":"cursor:default;transform:none;"}" ${clickable ? `onclick="abrirDetalle('${e.id}')"` : ""}>
+      const hMax = e.hora_temp_max ? ` (${e.hora_temp_max})` : "";
+      const hMin = e.hora_temp_min ? ` (${e.hora_temp_min})` : "";
+
+      const bloqueExtremos = detallada ? `
+        <div class="det-ext-title">📊 Extremos diarios registrados y hora</div>
+        <div class="sub-box"><span class="sub-lbl">💧 Hum. Máx</span><span class="sub-val">${fmt(e.hum_max,"hum")}</span><span class="sub-hr">${e.hora_hum_max || "--:--"}</span></div>
+        <div class="sub-box"><span class="sub-lbl">💧 Hum. Mín</span><span class="sub-val">${fmt(e.hum_min,"hum")}</span><span class="sub-hr">${e.hora_hum_min || "--:--"}</span></div>
+        <div class="sub-box"><span class="sub-lbl">🌬️ Viento Máx</span><span class="sub-val">${fmt(e.viento_max,"viento")}</span><span class="sub-hr">${e.hora_viento_max || "--:--"}</span></div>
+        <div class="sub-box"><span class="sub-lbl">💨 Racha Máx</span><span class="sub-val">${fmt(e.racha_max_dia ?? e.racha,"racha")}</span><span class="sub-hr">${e.hora_racha_max || "--:--"}</span></div>
+        <div class="sub-box"><span class="sub-lbl">🧭 Pres. Máx</span><span class="sub-val">${fmt(e.presion_max,"presion")}</span><span class="sub-hr">${e.hora_presion_max || "--:--"}</span></div>
+        <div class="sub-box"><span class="sub-lbl">🧭 Pres. Mín</span><span class="sub-val">${fmt(e.presion_min,"presion")}</span><span class="sub-hr">${e.hora_presion_min || "--:--"}</span></div>
+        <div class="sub-box" style="grid-column:span 3;"><span class="sub-lbl">🧭 Presión atmosférica actual</span><span class="sub-val">${fmt(e.presion,"presion")}</span></div>
+      ` : "";
+
+      return `<article class="st-card" style="--c:${c};${detallada?"cursor:default;transform:none;":""}" ${!detallada ? `onclick="abrirDetalle('${e.id}')"` : ""}>
         <div class="st-top">
-          <div><div class="st-name">${e.nombre}</div><div class="st-alt">⛰️ ${e.altitud ?? "--"} m s.n.m.</div></div>
+          <div><div class="st-name">${e.nombre}</div><div class="st-alt">⛰️ ${e.altitud ?? "--"} m s.n.m. ${e.hora_estacion ? `· 🕒 ${e.hora_estacion}` : ""}</div></div>
           <div class="st-right">
             <div class="st-now">${fmt(e[metric], metric)}</div>
-            <div class="ext"><span class="tmax">▲ ${fmt(e.temp_max,"temp")}</span><span class="tmin">▼ ${fmt(e.temp_min,"temp")}</span></div>
+            <div class="ext">
+              <span class="tmax">▲ ${fmt(e.temp_max,"temp")}${detallada ? hMax : ""}</span>
+              <span class="tmin">▼ ${fmt(e.temp_min,"temp")}${detallada ? hMin : ""}</span>
+            </div>
           </div>
         </div>
         ${fc ? `<div class="fc-strip"><span>${ICONOS_WMO[fc.code]||"⛅"} Próx. 24h: ${fc.texto}</span><span>${fc.prob_lluvia>=15?`☂ ${fc.prob_lluvia}% · `:""}${fc.temp_min}° / ${fc.temp_max}°</span></div>` : ""}
         <div class="sub-grid">
           <div class="sub-box"><span class="sub-lbl">${metric==="temp"?"💧 Humedad":"🌡️ Actual"}</span><span class="sub-val">${metric==="temp"?fmt(e.hum,"hum"):fmt(e.temp,"temp")}</span></div>
           <div class="sub-box"><span class="sub-lbl">🌬️ Viento</span><span class="sub-val">${fmt(e.viento,"viento")}</span></div>
-          <div class="sub-box"><span class="sub-lbl">💨 Racha</span><span class="sub-val">${fmt(e.racha,"racha")}</span></div>
+          <div class="sub-box"><span class="sub-lbl">💨 Racha</span><span class="sub-val">${fmt(e.racha,"racha")}</span>${detallada?`<span class="sub-hr">${e.hora_racha_max||"--:--"}</span>`:""}</div>
           <div class="sub-box"><span class="sub-lbl">☔ Lluvia hoy</span><span class="sub-val">${fmt(e.lluvia??0,"lluvia")}</span></div>
-          <div class="sub-box"><span class="sub-lbl">⚡ Intensidad</span><span class="sub-val">${fmt(e.intensidad_lluvia??0,"intensidad_lluvia")}</span></div>
+          <div class="sub-box"><span class="sub-lbl">⚡ Intensidad</span><span class="sub-val">${fmt(e.intensidad_lluvia??0,"intensidad_lluvia")}</span>${detallada && (e.intensidad_max_dia??0)>0?`<span class="sub-hr">${e.hora_intensidad_max||"--:--"}</span>`:""}</div>
           <div class="sub-box"><span class="sub-lbl">🌧️ Lluvia anual</span><span class="sub-val">${fmt(e.lluvia_anual??0,"lluvia_anual")}</span></div>
-          ${!clickable ? `<div class="sub-box" style="grid-column:span 3;"><span class="sub-lbl">🧭 Presión atmosférica</span><span class="sub-val">${fmt(e.presion,"presion")}</span></div>` : ""}
+          ${bloqueExtremos}
         </div>
       </article>`;
     }
@@ -598,7 +616,7 @@
           <td><strong style="color:var(--brand)">${(e.lluvia_anual??0).toFixed(1)}</strong></td>
         </tr>`).join("");
 
-      document.getElementById("cardsGrid").innerHTML = cardsList.map(e => htmlTarjetaEstacion(e, cardMetric, lo, hi, true)).join("");
+      document.getElementById("cardsGrid").innerHTML = cardsList.map(e => htmlTarjetaEstacion(e, cardMetric, lo, hi, false)).join("");
     }
 
     function renderCompare() {
@@ -710,7 +728,7 @@
       const est = appData.estaciones.find(e => e.id === selectedId) || appData.estaciones[0];
       if (!est) return;
       const { lo, hi } = rangoDe(appData.estaciones, "temp");
-      document.getElementById("detCardBox").innerHTML = htmlTarjetaEstacion(est, "temp", lo, hi, false);
+      document.getElementById("detCardBox").innerHTML = htmlTarjetaEstacion(est, "temp", lo, hi, true);
 
       const tr = est.prediccion_24h?.tramos || [];
       document.getElementById("detForecast").innerHTML = tr.map(x => `<div class="h-slot"><div>${x.hora}</div><div style="font-size:1.1rem">${ICONOS_WMO[x.code]||"⛅"}</div><div>${x.temp??"--"}°</div></div>`).join("");
