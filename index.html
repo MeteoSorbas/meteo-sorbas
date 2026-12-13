@@ -46,13 +46,17 @@
     .btn-pill { background:var(--bg); border:1px solid var(--bd); color:var(--brand); padding:5px 10px; border-radius:999px; font:700 .73rem 'DM Sans',sans-serif; cursor:pointer; white-space:nowrap; }
     .btn-pill.active { background:var(--brand); border-color:var(--brand); color:#fff; }
 
+    .date-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .date-inputs { display:none; align-items:center; gap:6px; flex-wrap:wrap; margin-top:8px; padding-top:8px; border-top:1px solid #f1f5f9; font-size:.76rem; font-weight:700; color:var(--sec); }
+    .date-inputs.visible { display:flex; }
+    .date-inputs input[type="date"] { background:var(--bg); border:1px solid var(--bd); border-radius:8px; padding:5px 8px; font:600 .78rem 'DM Sans',sans-serif; color:var(--txt); }
+
     .map-title-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .map-select { background:var(--bg); border:1.5px solid var(--bd); color:var(--brand); border-radius:999px; padding:5px 12px; font:700 .8rem 'DM Sans',sans-serif; cursor:pointer; outline:none; }
     .map-select:focus { border-color:var(--brand); background:#fff; }
 
     .map-wrap { position:relative; width:100%; height:350px; border-radius:12px; overflow:hidden; border:1px solid var(--bd); background:#e2e8f0; }
     #sorbasMap { width:100%; height:100%; z-index:1; }
-    .map-badge { position:absolute; top:10px; left:52px; z-index:500; background:rgba(255,255,255,.94); border:1px solid var(--bd); border-radius:999px; padding:5px 11px; font-size:.76rem; font-weight:700; color:var(--txt); box-shadow:0 2px 8px rgba(15,23,42,.18); display:inline-flex; align-items:center; gap:6px; pointer-events:none; }
     .meteo-map-pin { display:inline-flex; flex-direction:column; align-items:center; transform:translate(-50%,-50%); cursor:pointer; }
     .pin-pill { padding:3px 7px; border-radius:999px; font:700 .74rem 'DM Sans',sans-serif; color:var(--txt); background:#fff; border:3px solid var(--c,#0f4c81); box-shadow:0 2px 6px rgba(15,23,42,.35); white-space:nowrap; }
     .pin-name { margin-top:2px; background:rgba(15,23,42,.85); color:#fff; font:600 .62rem 'DM Sans',sans-serif; padding:1px 5px; border-radius:4px; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -131,6 +135,7 @@
         <div class="status-strip">
           <div class="pill"><span class="dot-live"></span> <strong id="lastUpdate">--:--</strong></div>
           <div class="pill">↻ <strong id="countdown">03:00</strong></div>
+          <div class="pill" id="periodBadge">📅 Hoy</div>
         </div>
         <div class="brand-row">
           <div class="logo-box">
@@ -146,7 +151,28 @@
     </header>
 
     <main class="main">
-      <!-- 1. Mapa multicapa con desplegable de parámetro en el título -->
+      <!-- Selector global de fecha / intervalo de días -->
+      <section class="box">
+        <div class="date-bar">
+          <div>
+            <strong style="font-size:.86rem;">Periodo de consulta</strong>
+            <div style="font-size:.72rem;color:var(--mut);" id="periodDesc">Datos en tiempo real de hoy</div>
+          </div>
+          <div class="chips" id="periodChips">
+            <button type="button" class="btn-pill active" data-p="hoy">Hoy</button>
+            <button type="button" class="btn-pill" data-p="ayer">Ayer</button>
+            <button type="button" class="btn-pill" data-p="7d">7 días</button>
+            <button type="button" class="btn-pill" data-p="30d">30 días</button>
+            <button type="button" class="btn-pill" data-p="rango">Fechas...</button>
+          </div>
+        </div>
+        <div class="date-inputs" id="customDates">
+          <span>Desde:</span><input type="date" id="dateFrom" onchange="aplicarRangoPersonalizado()" />
+          <span>Hasta:</span><input type="date" id="dateTo" onchange="aplicarRangoPersonalizado()" />
+        </div>
+      </section>
+
+      <!-- 1. Mapa multicapa (sin etiqueta flotante interior; desplegable en el título) -->
       <section class="box">
         <div class="head">
           <div>
@@ -165,21 +191,20 @@
           </div>
         </div>
         <div class="map-wrap">
-          <div class="map-badge" id="mapBadge">🌡️ Temperatura</div>
           <div id="sorbasMap"></div>
         </div>
       </section>
 
-      <!-- 2. Datos Top del Día -->
+      <!-- 2. Datos Top del Periodo -->
       <section class="box" style="overflow-x:auto;">
-        <div class="head"><h2>Datos Top del Día</h2><p>Toca una fila para ordenar</p></div>
+        <div class="head"><h2 id="topTitle">Datos Top del Día</h2><p>Toca una fila para ordenar</p></div>
         <table>
-          <thead><tr><th>Parámetro</th><th>Estación</th><th class="num">Dato</th><th class="num">Hora</th></tr></thead>
+          <thead><tr><th>Parámetro</th><th>Estación</th><th class="num">Dato</th><th class="num" id="topColTime">Hora</th></tr></thead>
           <tbody id="topDayBody"></tbody>
         </table>
       </section>
 
-      <!-- 3. Top 5 Ranking Diario -->
+      <!-- 3. Top 5 Ranking -->
       <section class="box" id="rankingSection">
         <div class="head">
           <div><h2 id="rkTitle">Ranking</h2><p id="rkSub">Ordenado por valor</p></div>
@@ -205,7 +230,7 @@
       <section class="cards" id="cardsGrid"></section>
       <section class="box table-box" id="tableWrap">
         <table>
-          <thead><tr><th>Estación</th><th>24h</th><th>Alt.</th><th>Actual</th><th>Máx</th><th>Mín</th><th>Hum</th><th>Viento</th><th>Racha</th><th>Lluvia</th><th>Int.</th></tr></thead>
+          <thead><tr><th>Estación</th><th>24h</th><th>Alt.</th><th id="thMain">Actual</th><th>Máx</th><th>Mín</th><th>Hum</th><th>Viento</th><th>Racha</th><th>Lluvia</th><th>Int.</th></tr></thead>
           <tbody id="tableBody"></tbody>
         </table>
       </section>
@@ -257,9 +282,9 @@
 
     const PARAMS = {
       temp:              { icon:"🌡️", label:"Temperatura",       unit:"°",     asc:false },
-      temp_max:          { icon:"🔥", label:"Máxima hoy",        unit:"°",     asc:false },
-      temp_min:          { icon:"❄️", label:"Mínima hoy",        unit:"°",     asc:true  },
-      lluvia:            { icon:"☔", label:"Lluvia hoy",        unit:" mm",   asc:false },
+      temp_max:          { icon:"🔥", label:"Máxima",            unit:"°",     asc:false },
+      temp_min:          { icon:"❄️", label:"Mínima",            unit:"°",     asc:true  },
+      lluvia:            { icon:"☔", label:"Lluvia",            unit:" mm",   asc:false },
       intensidad_lluvia: { icon:"⚡", label:"Intensidad lluvia", unit:" mm/h", asc:false },
       hum:               { icon:"💧", label:"Humedad",           unit:"%",     asc:false },
       viento:            { icon:"🌬️", label:"Viento",            unit:" km/h", asc:false },
@@ -276,12 +301,12 @@
     const ICONOS_WMO = { 0:"☀️", 1:"🌤️", 2:"⛅", 3:"☁️", 45:"🌫️", 48:"🌫️", 51:"🌦️", 53:"🌦️", 55:"🌦️", 61:"🌧️", 63:"🌧️", 65:"🌧️", 71:"🌨️", 73:"🌨️", 75:"🌨️", 80:"🌦️", 81:"🌧️", 82:"⛈️", 95:"⛈️", 96:"⛈️", 99:"⛈️" };
 
     const mesActual = new Date().getMonth() + 1;
-    let mapMetric = "temp";
-    let cardMetric = "temp";
+    let mapMetric = "temp", cardMetric = "temp";
     let rkMetric = [1,2,11,12].includes(mesActual) ? "temp_min" : ([5,6,7,8,9].includes(mesActual) ? "temp_max" : "temp");
     let inicioAplicado = false;
 
-    let appData = { estaciones: [], historial: {} };
+    let appData = { estaciones: [], historial: {}, resumen_diario: {} };
+    let periodMode = "hoy", dateFrom = "", dateTo = "";
     let rankingAll = false, selectedId = "ISORBA2", detMetric = "temp", touchIdx = null, detChart = null;
     let map = null, markers = null, layers = {}, activeLayer = "relieve", mapFitted = false;
     let cmpIds = ["ISORBA2", "ILUBRN5"], cmpMetric = "temp", cmpChart = null, sec = 180;
@@ -310,10 +335,108 @@
       } catch(e){}
     })();
 
+    // Gestión de fechas e intervalos
+    function isoOffset(dias) {
+      const d = new Date();
+      d.setDate(d.getDate() + dias);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function obtenerRangoFechas() {
+      const hoy = appData.fecha_hoy || isoOffset(0);
+      if (periodMode === "hoy") return { from: hoy, to: hoy, esHoy: true, etiqueta: "Hoy" };
+      if (periodMode === "ayer") { const a = isoOffset(-1); return { from: a, to: a, esHoy: false, etiqueta: `Ayer (${a.slice(5)})` }; }
+      if (periodMode === "7d") { const f = isoOffset(-6); return { from: f, to: hoy, esHoy: false, etiqueta: "Últimos 7 días" }; }
+      if (periodMode === "30d") { const f = isoOffset(-29); return { from: f, to: hoy, esHoy: false, etiqueta: "Últimos 30 días" }; }
+      const f = dateFrom || hoy, t = dateTo || f;
+      const [ini, fin] = f <= t ? [f, t] : [t, f];
+      return { from: ini, to: fin, esHoy: ini === hoy && fin === hoy, etiqueta: ini === fin ? ini : `${ini.slice(5)} a ${fin.slice(5)}` };
+    }
+
+    // Agrega datos de una estación para el rango de fechas elegido
+    function obtenerEstacionesPeriodo() {
+      const rango = obtenerRangoFechas();
+      document.getElementById("periodBadge").textContent = `📅 ${rango.etiqueta}`;
+      document.getElementById("periodDesc").textContent = rango.esHoy
+        ? "Datos en tiempo real de hoy"
+        : (rango.from === rango.to ? `Registro del día ${rango.from}` : `Intervalo del ${rango.from} al ${rango.to}`);
+      document.getElementById("topTitle").textContent = rango.esHoy ? "Datos Top del Día" : `Datos Top (${rango.etiqueta})`;
+      document.getElementById("topColTime").textContent = rango.from === rango.to ? "Hora" : "Fecha";
+      document.getElementById("thMain").textContent = rango.esHoy ? "Actual" : "Media";
+
+      if (rango.esHoy) return appData.estaciones || [];
+
+      const diario = appData.resumen_diario || {};
+      const hist = appData.historial || {};
+
+      return (appData.estaciones || []).map(est => {
+        const regDias = diario[est.id] || {};
+        const diasEnRango = Object.entries(regDias)
+          .filter(([f]) => f >= rango.from && f <= rango.to)
+          .sort((a, b) => a[0].localeCompare(b[0]));
+
+        // Si aún no hay resumen_diario para hoy/ayer, intentar extraer desde historial minutal
+        if (!diasEnRango.length) {
+          const pts = (hist[est.id] || []).filter(p => {
+            const f = p.f || (p.t && p.t.length >= 5 ? `${new Date().getFullYear()}-${p.t.slice(3,5)}-${p.t.slice(0,2)}` : "");
+            return f >= rango.from && f <= rango.to;
+          });
+          if (!pts.length) {
+            return { ...est, temp: null, temp_max: null, temp_min: null, hum: null, viento: null, racha: null, racha_max_dia: null, lluvia: 0, intensidad_lluvia: 0, intensidad_max_dia: 0, presion: null };
+          }
+          const tm = pts.map(p => p.temp).filter(v => v != null);
+          const hm = pts.map(p => p.hum).filter(v => v != null);
+          const vn = pts.map(p => p.viento).filter(v => v != null);
+          const rc = pts.map(p => p.racha ?? p.viento).filter(v => v != null);
+          const pr = pts.map(p => p.presion).filter(v => v != null);
+          const ll = Math.max(...pts.map(p => p.lluvia ?? 0));
+          const it = Math.max(...pts.map(p => p.intensidad_lluvia ?? 0));
+          return {
+            ...est,
+            temp: tm.length ? Number((tm.reduce((a,b)=>a+b,0)/tm.length).toFixed(1)) : null,
+            temp_max: tm.length ? Math.max(...tm) : null, hora_temp_max: rango.from.slice(5),
+            temp_min: tm.length ? Math.min(...tm) : null, hora_temp_min: rango.from.slice(5),
+            hum: hm.length ? Math.round(hm.reduce((a,b)=>a+b,0)/hm.length) : null,
+            viento: vn.length ? Number((vn.reduce((a,b)=>a+b,0)/vn.length).toFixed(1)) : null,
+            racha: rc.length ? Math.max(...rc) : null, racha_max_dia: rc.length ? Math.max(...rc) : null, hora_racha_max: rango.from.slice(5),
+            lluvia: ll, intensidad_lluvia: it, intensidad_max_dia: it, hora_intensidad_max: it > 0 ? rango.from.slice(5) : "--:--",
+            presion: pr.length ? Number((pr.reduce((a,b)=>a+b,0)/pr.length).toFixed(1)) : null
+          };
+        }
+
+        const esUnDia = rango.from === rango.to;
+        const mediasT = diasEnRango.map(([,d]) => d.temp).filter(v => v != null);
+        const mediasH = diasEnRango.map(([,d]) => d.hum).filter(v => v != null);
+        const mediasV = diasEnRango.map(([,d]) => d.viento).filter(v => v != null);
+        const mediasP = diasEnRango.map(([,d]) => d.presion).filter(v => v != null);
+
+        let bestMax = null, bestMin = null, bestRacha = null, bestInt = null, sumaLluvia = 0;
+        diasEnRango.forEach(([f, d]) => {
+          const refTiempo = esUnDia ? (d.hora_temp_max || "--:--") : f.slice(5);
+          if (d.temp_max != null && (!bestMax || d.temp_max > bestMax.v)) bestMax = { v: d.temp_max, t: refTiempo };
+          if (d.temp_min != null && (!bestMin || d.temp_min < bestMin.v)) bestMin = { v: d.temp_min, t: esUnDia ? (d.hora_temp_min || "--:--") : f.slice(5) };
+          if (d.racha != null && (!bestRacha || d.racha > bestRacha.v)) bestRacha = { v: d.racha, t: esUnDia ? (d.hora_racha_max || "--:--") : f.slice(5) };
+          if (d.intensidad_lluvia != null && (!bestInt || d.intensidad_lluvia > bestInt.v)) bestInt = { v: d.intensidad_lluvia, t: esUnDia ? (d.hora_intensidad_max || "--:--") : f.slice(5) };
+          sumaLluvia += (d.lluvia || 0);
+        });
+
+        return {
+          ...est,
+          temp: mediasT.length ? Number((mediasT.reduce((a,b)=>a+b,0)/mediasT.length).toFixed(1)) : null,
+          temp_max: bestMax ? bestMax.v : null, hora_temp_max: bestMax ? bestMax.t : "--:--",
+          temp_min: bestMin ? bestMin.v : null, hora_temp_min: bestMin ? bestMin.t : "--:--",
+          hum: mediasH.length ? Math.round(mediasH.reduce((a,b)=>a+b,0)/mediasH.length) : null,
+          viento: mediasV.length ? Number((mediasV.reduce((a,b)=>a+b,0)/mediasV.length).toFixed(1)) : null,
+          racha: bestRacha ? bestRacha.v : null, racha_max_dia: bestRacha ? bestRacha.v : null, hora_racha_max: bestRacha ? bestRacha.t : "--:--",
+          lluvia: Number(sumaLluvia.toFixed(1)),
+          intensidad_lluvia: bestInt ? bestInt.v : 0, intensidad_max_dia: bestInt ? bestInt.v : 0, hora_intensidad_max: (bestInt && bestInt.v > 0) ? bestInt.t : "--:--",
+          presion: mediasP.length ? Number((mediasP.reduce((a,b)=>a+b,0)/mediasP.length).toFixed(1)) : null
+        };
+      });
+    }
+
     function seleccionarParametro(m) {
-      mapMetric = m;
-      cardMetric = m;
-      rkMetric = m;
+      mapMetric = m; cardMetric = m; rkMetric = m;
       render();
     }
 
@@ -354,10 +477,31 @@
       return { lo: vals.length ? Math.min(...vals) : 0, hi: vals.length ? Math.max(...vals) : 100 };
     }
 
-    // Inicializar desplegable del mapa y botones
+    // Inicializar controles
+    document.getElementById("periodChips").onclick = e => {
+      const p = e.target.dataset.p;
+      if (!p) return;
+      hit(); periodMode = p;
+      document.querySelectorAll("#periodChips .btn-pill").forEach(b => b.classList.toggle("active", b.dataset.p === p));
+      const box = document.getElementById("customDates");
+      box.classList.toggle("visible", p === "rango");
+      if (p === "rango" && !dateFrom) {
+        dateFrom = isoOffset(-3); dateTo = isoOffset(0);
+        document.getElementById("dateFrom").value = dateFrom;
+        document.getElementById("dateTo").value = dateTo;
+      }
+      render(); renderCompare();
+    };
+
+    function aplicarRangoPersonalizado() {
+      hit();
+      dateFrom = document.getElementById("dateFrom").value;
+      dateTo = document.getElementById("dateTo").value || dateFrom;
+      render(); renderCompare();
+    }
+
     const mapSel = document.getElementById("mapParamSelect");
-    mapSel.innerHTML = Object.entries(PARAMS).map(([k,v]) =>
-      `<option value="${k}">${v.icon} ${v.label}</option>`).join("");
+    mapSel.innerHTML = Object.entries(PARAMS).map(([k,v]) => `<option value="${k}">${v.icon} ${v.label}</option>`).join("");
     mapSel.value = mapMetric;
     mapSel.onchange = e => { hit(); seleccionarParametro(e.target.value); };
 
@@ -402,9 +546,7 @@
     }
 
     function renderMap(lista) {
-      const meta = PARAMS[mapMetric];
       mapSel.value = mapMetric;
-      document.getElementById("mapBadge").textContent = `${meta.icon} ${meta.label}`;
       if (!window.L) return;
 
       const { lo, hi } = rangoDe(lista, mapMetric);
@@ -438,18 +580,25 @@
     }
 
     function renderTopDay(est) {
-      const val = est.filter(e => e.temp != null);
-      if (!val.length) return;
-      const top = (fn, asc=false) => val.reduce((a,b) => asc ? (fn(b)<fn(a)?b:a) : (fn(b)>fn(a)?b:a));
+      const val = est.filter(e => e.temp != null || e.temp_max != null || e.temp_min != null || (e.lluvia ?? 0) > 0);
+      if (!val.length) {
+        document.getElementById("topDayBody").innerHTML = `<tr><td colspan="4" style="color:var(--mut);text-align:center;">Sin datos registrados en este periodo</td></tr>`;
+        return;
+      }
+      const top = (fn, asc=false) => val.reduce((a,b) => {
+        const va = fn(a), vb = fn(b);
+        if (va == null) return b; if (vb == null) return a;
+        return asc ? (vb < va ? b : a) : (vb > va ? b : a);
+      });
       const mT = top(e => e.temp_max ?? e.temp), nT = top(e => e.temp_min ?? e.temp, true);
       const mR = top(e => e.racha_max_dia ?? e.racha ?? e.viento ?? 0);
       const mL = top(e => e.lluvia ?? 0), mI = top(e => e.intensidad_max_dia ?? e.intensidad_lluvia ?? 0);
       const rows = [
-        ["temp_max", "🌡️ Máxima", "var(--warm)", mT.nombre, `${(mT.temp_max??mT.temp).toFixed(1)} °C`, mT.hora_temp_max || "--:--"],
-        ["temp_min", "❄️ Mínima", "var(--cold)", nT.nombre, `${(nT.temp_min??nT.temp).toFixed(1)} °C`, nT.hora_temp_min || "--:--"],
-        ["racha",    "💨 Racha",  "#6d28d9",     mR.nombre, `${(mR.racha_max_dia??mR.racha??mR.viento??0).toFixed(1)} km/h`, mR.hora_racha_max || "--:--"],
-        ["lluvia",   "☔ Lluvia", "var(--rain)", (mL.lluvia??0)>0 ? mL.nombre : "Sin lluvia", `${(mL.lluvia??0).toFixed(1)} mm`, "—"],
-        ["intensidad_lluvia", "⚡ Intensidad", "#0284c7", (mI.intensidad_max_dia??0)>0 ? mI.nombre : "Sin lluvia", `${(mI.intensidad_max_dia??0).toFixed(1)} mm/h`, (mI.intensidad_max_dia??0)>0 ? (mI.hora_intensidad_max||"--:--") : "--:--"]
+        ["temp_max", "🌡️ Máxima", "var(--warm)", mT.nombre, fmt(mT.temp_max??mT.temp, "temp"), mT.hora_temp_max || "--:--"],
+        ["temp_min", "❄️ Mínima", "var(--cold)", nT.nombre, fmt(nT.temp_min??nT.temp, "temp"), nT.hora_temp_min || "--:--"],
+        ["racha",    "💨 Racha",  "#6d28d9",     mR.nombre, fmt(mR.racha_max_dia??mR.racha??mR.viento??0, "racha"), mR.hora_racha_max || "--:--"],
+        ["lluvia",   "☔ Lluvia", "var(--rain)", (mL.lluvia??0)>0 ? mL.nombre : "Sin lluvia", fmt(mL.lluvia??0, "lluvia"), "—"],
+        ["intensidad_lluvia", "⚡ Intensidad", "#0284c7", (mI.intensidad_max_dia??0)>0 ? mI.nombre : "Sin lluvia", fmt(mI.intensidad_max_dia??0, "intensidad_lluvia"), (mI.intensidad_max_dia??0)>0 ? (mI.hora_intensidad_max||"--:--") : "--:--"]
       ];
       document.getElementById("topDayBody").innerHTML = rows.map(r =>
         `<tr style="cursor:pointer" onclick="hit();seleccionarParametro('${r[0]}');document.getElementById('rankingSection').scrollIntoView({behavior:'smooth'})">
@@ -460,8 +609,12 @@
     }
 
     function render() {
+      const estPeriodo = obtenerEstacionesPeriodo();
+      renderTopDay(estPeriodo);
+
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
-      const filtradas = appData.estaciones.filter(e => e.nombre.toLowerCase().includes(q));
+      const filtradas = estPeriodo.filter(e => e.nombre.toLowerCase().includes(q));
+      const esHoy = obtenerRangoFechas().esHoy;
 
       // 1. Mapa
       renderMap(filtradas);
@@ -503,7 +656,7 @@
 
       document.getElementById("cardsGrid").innerHTML = cardsList.map(e => {
         const c = getColor(e[cardMetric], cardMetric, lo, hi);
-        const fc = e.prediccion_24h;
+        const fc = esHoy ? e.prediccion_24h : null;
         return `<article class="st-card" style="--c:${c}" onclick="abrirDetalle('${e.id}')">
           <div class="st-top">
             <div><div class="st-name">${e.nombre}</div><div class="st-alt">${e.altitud ?? "--"} m s.n.m.</div></div>
@@ -514,10 +667,10 @@
           </div>
           ${fc ? `<div class="fc-strip"><span>${ICONOS_WMO[fc.code]||"⛅"} Próx. 24h: ${fc.texto}</span><span>${fc.prob_lluvia>=15?`☂ ${fc.prob_lluvia}% · `:""}${fc.temp_min}°/${fc.temp_max}°</span></div>` : ""}
           <div class="sub-grid">
-            <div class="sub-box"><span class="sub-lbl">${cardMetric==="temp"?"Humedad":"Actual"}</span><span class="sub-val">${cardMetric==="temp"?fmt(e.hum,"hum"):fmt(e.temp,"temp")}</span></div>
+            <div class="sub-box"><span class="sub-lbl">${cardMetric==="temp"?"Humedad":(esHoy?"Actual":"Media")}</span><span class="sub-val">${cardMetric==="temp"?fmt(e.hum,"hum"):fmt(e.temp,"temp")}</span></div>
             <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${fmt(e.viento,"viento")}</span></div>
             <div class="sub-box"><span class="sub-lbl">Racha</span><span class="sub-val">${fmt(e.racha,"racha")}</span></div>
-            <div class="sub-box"><span class="sub-lbl">Lluvia hoy</span><span class="sub-val">${fmt(e.lluvia??0,"lluvia")}</span></div>
+            <div class="sub-box"><span class="sub-lbl">Lluvia</span><span class="sub-val">${fmt(e.lluvia??0,"lluvia")}</span></div>
             <div class="sub-box"><span class="sub-lbl">Intensidad</span><span class="sub-val">${fmt(e.intensidad_lluvia??0,"intensidad_lluvia")}</span></div>
             <div class="sub-box"><span class="sub-lbl">Presión</span><span class="sub-val">${fmt(e.presion,"presion")}</span></div>
           </div>
@@ -526,12 +679,29 @@
 
       document.getElementById("tableBody").innerHTML = cardsList.map(e =>
         `<tr style="border-left:5px solid ${getColor(e[cardMetric],cardMetric,lo,hi)};cursor:pointer" onclick="abrirDetalle('${e.id}')">
-          <td><strong>${e.nombre}</strong></td><td>${e.prediccion_24h ? (ICONOS_WMO[e.prediccion_24h.code]||"⛅") : "--"}</td>
+          <td><strong>${e.nombre}</strong></td><td>${esHoy && e.prediccion_24h ? (ICONOS_WMO[e.prediccion_24h.code]||"⛅") : "—"}</td>
           <td>${e.altitud??"--"}m</td><td><strong>${fmt(e.temp,"temp")}</strong></td>
           <td style="color:var(--warm)">${fmt(e.temp_max,"temp")}</td><td style="color:var(--cold)">${fmt(e.temp_min,"temp")}</td>
           <td>${fmt(e.hum,"hum")}</td><td>${e.viento??"--"}</td><td>${e.racha??"--"}</td>
           <td>${e.lluvia??0}</td><td>${(e.intensidad_lluvia??0).toFixed(1)}</td>
         </tr>`).join("");
+    }
+
+    // Serie filtrada por el periodo activo (minutal si es un día reciente o diaria si es intervalo)
+    function serieParaPeriodo(eid) {
+      const rango = obtenerRangoFechas();
+      if (rango.from === rango.to) {
+        const pts = (appData.historial?.[eid] || []).filter(p => {
+          const f = p.f || (p.t && p.t.length >= 5 ? `${new Date().getFullYear()}-${p.t.slice(3,5)}-${p.t.slice(0,2)}` : "");
+          return f === rango.from;
+        });
+        if (pts.length) return pts;
+      }
+      const regDias = appData.resumen_diario?.[eid] || {};
+      return Object.entries(regDias)
+        .filter(([f]) => f >= rango.from && f <= rango.to)
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([f, d]) => ({ ...d, t: f.slice(5) }));
     }
 
     // Comparador multi-estación
@@ -545,9 +715,10 @@
       if (cmpChart) cmpChart.destroy();
       const selEst = cmpIds.map(id => appData.estaciones.find(e => e.id === id)).filter(Boolean);
       if (!selEst.length) return;
-      const labels = [...new Set(selEst.flatMap(e => (appData.historial[e.id] || []).map(p => p.t)))];
+      const seriesMap = Object.fromEntries(selEst.map(e => [e.id, serieParaPeriodo(e.id)]));
+      const labels = [...new Set(selEst.flatMap(e => seriesMap[e.id].map(p => p.t)))];
       const datasets = selEst.map((e, idx) => {
-        const byT = Object.fromEntries((appData.historial[e.id] || []).map(p => [p.t, p[cmpMetric]]));
+        const byT = Object.fromEntries(seriesMap[e.id].map(p => [p.t, p[cmpMetric]]));
         const c = PALETTE[idx % PALETTE.length];
         return { label: e.nombre, data: labels.map(t => byT[t] ?? null), borderColor: c, backgroundColor: c+"22", borderWidth: 2.3, tension: .35, spanGaps: true, pointRadius: 2 };
       });
@@ -588,15 +759,17 @@
     }
 
     function renderDetailChart() {
-      const est = appData.estaciones.find(e => e.id === selectedId) || appData.estaciones[0];
+      const est = obtenerEstacionesPeriodo().find(e => e.id === selectedId) || appData.estaciones[0];
       if (!est) return;
-      document.getElementById("detName").textContent = est.nombre;
+      const rango = obtenerRangoFechas();
+      document.getElementById("detName").textContent = `${est.nombre} (${rango.etiqueta})`;
       document.getElementById("detMeta").textContent = `${est.altitud ?? "--"} m · Máx ${fmt(est.temp_max,"temp")} · Mín ${fmt(est.temp_min,"temp")}`;
       document.getElementById("detTemp").textContent = fmt(est.temp, "temp");
-      const tr = est.prediccion_24h?.tramos || [];
+      const tr = rango.esHoy ? (est.prediccion_24h?.tramos || []) : [];
+      document.getElementById("detForecast").style.display = tr.length ? "flex" : "none";
       document.getElementById("detForecast").innerHTML = tr.map(x => `<div class="h-slot"><div>${x.hora}</div><div style="font-size:1.1rem">${ICONOS_WMO[x.code]||"⛅"}</div><div>${x.temp??"--"}°</div></div>`).join("");
 
-      const serie = appData.historial[est.id] || [];
+      const serie = serieParaPeriodo(est.id);
       updTouch(serie, touchIdx);
       const canvas = document.getElementById("detChart");
       if (detChart) detChart.destroy();
@@ -646,15 +819,12 @@
           inicioAplicado = true;
           const conLluvia = (appData.estaciones || []).filter(e => (e.lluvia ?? 0) > 0).length;
           if (conLluvia >= 2) {
-            mapMetric = "lluvia";
-            cardMetric = "lluvia";
-            rkMetric = "lluvia";
+            mapMetric = "lluvia"; cardMetric = "lluvia"; rkMetric = "lluvia";
           }
         }
 
         document.getElementById("lastUpdate").textContent = appData.actualizado_texto || "--:--";
         document.getElementById("detTime").textContent = `Actualizado ${appData.actualizado_texto || "--:--"}`;
-        renderTopDay(appData.estaciones || []);
         render();
         renderCompare();
         if (document.body.classList.contains("station-view-mode")) renderDetailChart();
