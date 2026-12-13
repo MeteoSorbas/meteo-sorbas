@@ -27,7 +27,6 @@ def hora_a_min(h):
     return hh * 60 + mm
 
 def por_clase(html, clase):
-    """Extrae el texto interior de la etiqueta con class=clase (con o sin comillas)."""
     m = re.search(rf'class\s*=\s*["\']?{clase}["\']?[^>]*>(.*?)</(?:span|td|div)>', html, re.I | re.S)
     if not m:
         return ""
@@ -43,9 +42,8 @@ def num_clase(html, clase, lo=None, hi=None):
         return v
     return None
 
-def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_web=None, val_prev=None, hora_prev=None, solo_positivo=False):
+def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_web=None, solo_positivo=False):
     h_act_ok = hora_act.strip() if hora_valida(hora_act) else None
-    h_prev_ok = hora_prev.strip() if hora_valida(hora_prev) else None
 
     cands_hist = []
     for p in p_hoy:
@@ -55,7 +53,7 @@ def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_
             cands_hist.append((v, hr))
 
     best_val = None
-    for v in (val_act, val_web, val_prev):
+    for v in (val_act, val_web):
         if v is not None and (not solo_positivo or v > 0):
             if best_val is None or (modo == "max" and v > best_val) or (modo == "min" and v < best_val):
                 best_val = v
@@ -66,26 +64,16 @@ def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_
     if best_val is None:
         return (0.0, "--:--") if solo_positivo else (None, "--:--")
 
-    # 1. Si el valor extremo está en el historial minutal real de hoy, tomar la hora más temprana en que ocurrió
+    # 1. Buscar en el historial minutal real de hoy (excluyendo el primer punto si fue arranque tardío con extremo previo)
     en_hist = [hr for v, hr in cands_hist if abs(v - best_val) < 0.01]
     if en_hist:
         return best_val, min(en_hist, key=hora_a_min)
 
-    # 2. Si ya teníamos este mismo extremo hoy con una hora real congelada (distinta de la lectura actual), conservarla
-    if val_prev is not None and abs(best_val - val_prev) < 0.01 and h_prev_ok and h_prev_ok != h_act_ok:
-        return best_val, h_prev_ok
-
-    # 3. Solo si la lectura actual SUPERÓ estrictamente al extremo web/previo en este instante
-    supera = (
-        val_act is not None
-        and abs(best_val - val_act) < 0.01
-        and (val_web is None or (modo == "max" and val_act > val_web) or (modo == "min" and val_act < val_web))
-        and (val_prev is None or (modo == "max" and val_act > val_prev) or (modo == "min" and val_act < val_prev))
-    )
-    if supera and h_act_ok:
+    # 2. Si el valor actual iguala o supera al extremo web en este reporte en vivo, registrar hora de la estación
+    if val_act is not None and abs(best_val - val_act) < 0.01 and h_act_ok:
         return best_val, h_act_ok
 
-    # Si ocurrió antes de que el bot leyera (AMETSE no incluye la hora en estacion.php), devolver "--:--" sin falsear la hora
+    # 3. Extremo ocurrido antes de que el bot leyera esa franja (AMETSE no publica su hora en estacion.php)
     return best_val, "--:--"
 
 def prediccion_24h(alt):
@@ -123,7 +111,6 @@ def leer_estacion(est):
 
             html = htmllib.unescape(raw_html)
 
-            # Imagen real de la estación en AMETSE: background-image: url(./fotos/ISORBA2.jpg)
             img_est = est.get("imagen")
             if not img_est:
                 m_bg = re.search(r'class\s*=\s*["\']?imgbck["\']?[^>]*url\(\s*["\']?([^"\'\)]+)["\']?\s*\)', html, re.I)
@@ -132,16 +119,13 @@ def leer_estacion(est):
                 else:
                     img_est = f"https://redmeteo.ametse.org/fotos/{eid}.jpg"
 
-            # Hora oficial de reporte en <span class=ffecha>13/12/2026<br>13:07</span>
             txt_fecha = por_clase(html, "ffecha")
             m_hr = re.search(r'([0-2]\d:[0-5]\d)', txt_fecha)
             hora_est = m_hr.group(1) if m_hr else None
 
-            # Lectura directa por las clases exactas de AMETSE
             temp = num_clase(html, "Temperatura", lo=-20, hi=52)
             hum = num_clase(html, "humedad", lo=0, hi=100)
 
-            # Máximas y mínimas ("16.9 ºC / 1.0 %")
             tmax, hmax, tmin, hmin = None, None, None, None
             m_max = re.search(r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%', por_clase(html, "thmax"), re.I)
             if m_max:
@@ -155,14 +139,12 @@ def leer_estacion(est):
                 if valido(vt): tmin = vt
                 if vh is not None and 0 <= vh <= 100: hmin = vh
 
-            # Viento actual (vinfo), viento máximo (vmax) y racha máxima (rmax)
             viento = num_clase(html, "vinfo", lo=0, hi=250)
             viento_max_web = num_clase(html, "vmax", lo=0, hi=250)
             racha = num_clase(html, "rmax", lo=0, hi=300)
             if racha is None:
                 racha = viento_max_web if viento_max_web is not None else viento
 
-            # Presión, lluvia diaria y lluvia anual
             presion = num_clase(html, "barometro", lo=850, hi=1080)
             lluvia = num_clase(html, "lluviadiaria", lo=0, hi=500)
             if lluvia is None:
@@ -216,9 +198,6 @@ def main():
     utc = datetime.now(timezone.utc)
     es = utc + timedelta(hours=1)
     hoy, hora_bot = es.strftime("%d/%m"), es.strftime("%H:%M")
-    es_mismo_dia = (prev.get("fecha_dia") == hoy) or any(
-        p.get("t", "").startswith(hoy) for h in historial.values() for p in h[-5:]
-    )
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         res = list(pool.map(leer_estacion, estaciones))
@@ -228,7 +207,6 @@ def main():
     for r in res:
         eid = r["id"]
         ant_raw = prev_est.get(eid, {})
-        ant = ant_raw if es_mismo_dia else {}
         if not r.get("imagen") and ant_raw.get("imagen"):
             r["imagen"] = ant_raw["imagen"]
 
@@ -248,18 +226,18 @@ def main():
 
         p_hoy = [p for p in hist if p.get("t", "").startswith(hoy)]
 
-        r["temp_max"], r["hora_temp_max"] = calcular_extremo(p_hoy, "temp", "max", r.get("temp"), hora_reg, web.get("tmax"), ant.get("temp_max"), ant.get("hora_temp_max"))
-        r["temp_min"], r["hora_temp_min"] = calcular_extremo(p_hoy, "temp", "min", r.get("temp"), hora_reg, web.get("tmin"), ant.get("temp_min"), ant.get("hora_temp_min"))
-        r["racha_max_dia"], r["hora_racha_max"] = calcular_extremo(p_hoy, "racha", "max", r.get("racha"), hora_reg, web.get("racha"), ant.get("racha_max_dia"), ant.get("hora_racha_max"))
+        r["temp_max"], r["hora_temp_max"] = calcular_extremo(p_hoy, "temp", "max", r.get("temp"), hora_reg, web.get("tmax"))
+        r["temp_min"], r["hora_temp_min"] = calcular_extremo(p_hoy, "temp", "min", r.get("temp"), hora_reg, web.get("tmin"))
+        r["racha_max_dia"], r["hora_racha_max"] = calcular_extremo(p_hoy, "racha", "max", r.get("racha"), hora_reg, web.get("racha"))
         if r["racha_max_dia"] is not None and (r["racha"] is None or r["racha_max_dia"] > r["racha"]):
             r["racha"] = r["racha_max_dia"]
 
-        r["intensidad_max_dia"], r["hora_intensidad_max"] = calcular_extremo(p_hoy, "intensidad_lluvia", "max", intens, hora_reg, web.get("int"), ant.get("intensidad_max_dia"), ant.get("hora_intensidad_max"), solo_positivo=True)
-        r["hum_max"], r["hora_hum_max"] = calcular_extremo(p_hoy, "hum", "max", r.get("hum"), hora_reg, web.get("hmax"), ant.get("hum_max"), ant.get("hora_hum_max"))
-        r["hum_min"], r["hora_hum_min"] = calcular_extremo(p_hoy, "hum", "min", r.get("hum"), hora_reg, web.get("hmin"), ant.get("hum_min"), ant.get("hora_hum_min"))
-        r["viento_max"], r["hora_viento_max"] = calcular_extremo(p_hoy, "viento", "max", r.get("viento"), hora_reg, web.get("vmax"), ant.get("viento_max"), ant.get("hora_viento_max"))
-        r["presion_max"], r["hora_presion_max"] = calcular_extremo(p_hoy, "presion", "max", r.get("presion"), hora_reg, None, ant.get("presion_max"), ant.get("hora_presion_max"))
-        r["presion_min"], r["hora_presion_min"] = calcular_extremo(p_hoy, "presion", "min", r.get("presion"), hora_reg, None, ant.get("presion_min"), ant.get("hora_presion_min"))
+        r["intensidad_max_dia"], r["hora_intensidad_max"] = calcular_extremo(p_hoy, "intensidad_lluvia", "max", intens, hora_reg, web.get("int"), solo_positivo=True)
+        r["hum_max"], r["hora_hum_max"] = calcular_extremo(p_hoy, "hum", "max", r.get("hum"), hora_reg, web.get("hmax"))
+        r["hum_min"], r["hora_hum_min"] = calcular_extremo(p_hoy, "hum", "min", r.get("hum"), hora_reg, web.get("hmin"))
+        r["viento_max"], r["hora_viento_max"] = calcular_extremo(p_hoy, "viento", "max", r.get("viento"), hora_reg, web.get("vmax"))
+        r["presion_max"], r["hora_presion_max"] = calcular_extremo(p_hoy, "presion", "max", r.get("presion"), hora_reg, None)
+        r["presion_min"], r["hora_presion_min"] = calcular_extremo(p_hoy, "presion", "min", r.get("presion"), hora_reg, None)
 
         if r.get("online"):
             punto = {"t": marca, "temp": r["temp"], "hum": r["hum"], "viento": r["viento"],
