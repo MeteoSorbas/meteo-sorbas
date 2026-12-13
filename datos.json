@@ -1,10 +1,10 @@
 {
-  "actualizado_iso": "2026-12-12T23:59:02.859207+00:00",
-  "actualizado_texto": "00:59",
+  "actualizado_iso": "2026-12-13T00:01:33.418922+00:00",
+  "actualizado_texto": "01:01",
   "anio_natural": "2026",
   "foto_fecha": "2026-12-13",
   "foto_fondo": "https://conociendosorbas.com/wp-content/uploads/2026/03/LG8_3245.webp",
-  "debug_ametse": "URLS:['https://fonts.googleapis.com/css?family=Open+Sans|Roboto+Condensed', ', Open Sans, Trebuchet MS, Verdana;\\n  font-size:0.6em;\\n  color: coral;\\n  font-weight: italic;\\n}\\n.estacionuno {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tmin-width: 400px;\\n\\tfont-size: 30px;\\n\\tcolor: white;\\n\\tborder: 0px;\\n\\ttext-shadow: 2px 2px 4px #000000;\\n}\\n\\n.Temperatura {\\n\\tfont-size: 70px;\\n}\\n.Humedad {\\n\\tfont-size: 55px;\\n}\\n.thmax {\\n\\tcolor: Crimson;\\n}\\n.thmin {\\n\\tcolor: MediumTurquoise;\\n}\\n\\n.hrdivisor {\\n\\twidth :80%;\\n\\tborder: 1px solid black;\\n\\topacity: 0.2;\\n}\\n\\n.ffecha {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tcolor :gray;\\n\\tfont-size: 10px;\\n\\tposition: absolute;\\n\\tright: 2px;\\n\\ttop:0px;\\n\\tdisplay: inline-block;\\n\\ttext-align: right;\\n\\tz-index: 100;\\n}\\n.divoverflow {\\nheight :400px;\\nwidth: 800px;\\noverflow-y :scroll;\\n}\\n\\n.infolluvia {\\n\\tfont-size:10px;\\n\\tcolor:lightgray;\\n\\tdisplay:block;\\n}\\n\\t.outerrotated {\\n\\t\\tdisplay: table;\\n\\t\\t width: 30%;\\n\\t\\t height: 30%;\\n\\t}\\n\\t.image_std {\\n\\t\\tbackground: url(img/wdir.png) no-repeat;\\n\\t\\twidth:32px; height:32px;\\n\\t\\tdisplay: table-cell;\\n\\t\\ttext-align: center;\\n\\t\\tvertical-align: middle;\\n\\t}\\n\\t\\n.tablainfo {\\n\\tfont-family: Roboto Condensed;\\n\\tbackground-color:white;\\n\\tborder-radius: 10px;\\n\\tfont-size:15px;\\n\\tborder-color:white;\\n\\twidth: 100%;\\n\\tmax-width: 900px;\\n\\t!margin-bottom: 5px;\\n    margin-top: 15px;\\n}\\n.tablainfo th {\\n\\tborder:0px;\\n\\tfont-size:20px;\\n    padding-top: 7px;\\n\\tpadding-bottom: 10px;\\n\\tborder-bottom: 2px solid black;\\n\\tbackground-color:white;\\n}\\n.tablainfo .campo {\\n\\ttext-align: right !important;\\n\\tbackground-color: WhiteSmoke;\\n\\tfont-weight: bold;\\n\\tborder-radius: 3px;\\n}\\n.tablainfo .dato {\\n\\ttext-align: left;\\n\\tfont-size:18px;\\n\\tbackground-color:white;\\n}\\n\\n#tabladedatos {\\n\\tfont-family: Roboto Condensed;\\n\\tmargin-bottom: 10px;\\n    margin-top: 10px;\\n\\tfont-size: 1.2em;\\n\\twidth: 100%;\\n\\tmax-width: 900px;\\n}\\n@media only screen and (min-width: 900px) {\\n\\n\\tcanvas {\\n\\tpadding: 10px;\\n\\t}\\n\\t\\n\\t.mapa {\\n\\theight: 500px;\\n\\t}\\n\\t\\n\\t.estacionuno {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tmin-width: 400px;\\n\\tfont-size: 20px;\\n\\tcolor: white;\\n\\tborder: 0px;\\n\\ttext-shadow: 2px 2px 4px #000000;\\n}\\n\\n.Temperatura {\\n\\tfont-size: 50px;\\n}\\n.Humedad {\\n\\tfont-size: 40px;\\n}\\n\\n}\\n\\nmain {\\n  width: 800px;\\n  padding: 5px;\\n  box-sizing: border-box;\\n  margin: 0 auto;\\n  background-color: #eee;\\n}\\n\\n.btn {\\n  display: inline-block;\\n  background-color: firebrick;\\n  padding: 6px 12px;\\n  color: #fff;\\n  border-radius: 18px;\\n  text-decoration: none;\\n  transition: 0.3s;\\n}\\n\\n.btn:hover {\\n  filter: brightness(1.1);\\n}\\n\\n.hes-gallery {\\n  display: grid;\\n  grid-template-columns: 1fr 1fr 1fr 1fr;\\n  grid-gap: 10px;\\n  padding: 10px;\\n  columns: 4;\\n}\\n\\n.hes-gallery img {\\n  width: 100%;\\n  object-fit: cover;\\n  transition: 0.3s;\\n  cursor: pointer;\\n}\\n\\n.hes-gallery img:hover {\\n  transform: scale(1.04);\\n  box-shadow: 2px 2px 6px #555;\\n}\\n\\nh2 {\\n  margin-top: 30px;\\n  margin-bottom: 5px;\\n  font-variant: small-caps;\\n  text-align: center;\\n  color: #481212;\\n}\\n.elink {\\ncolor:orange!important;\\nvisited:orange;\\nfont: 15px!important;\\n}\\n\\np {\\n  margin: 0;\\n}\\n\\n@media (max-width: 800px) {\\n  main {\\n    width: 100%;\\n  }\\n  header img {\\n    width: 80%;\\n    object-fit: contain;\\n  }\\n  .hes-gallery {\\n    grid-template-columns: 1fr 1fr 1fr;\\n  }\\n}\\n\\n@media (max-width: 500px) {\\n  .hes-gallery {\\n    grid-template-columns: 1fr 1fr;\\n  }\\n}\\n\\n\\n#hg-subtext {\\n\\tfont-family:   Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n}\\n\\n.boton\\n{\\nborder: 15px solid #202f4c;\\nbackground-color: #202f4c;\\ntext-align: center;\\nfont-family: ', 'Datos entre 13/12/2026 00:00 y 13/12/2026 00:59', 'Lluvia anual', 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js', ' class=mapa src=mapa.php?estacion=ISORBA2&dia=></iframe>\\n<div >\\n<center>\\n<a href=', './estacion.php?eid=ISORBA2&dia=&cd=24h', './estacion.php?eid=ISORBA2&dia=&cd=dia'] || JS:  \nChart.defaults.global.defaultFontColor = 'black';\nChart.defaults.global.defaultFontFamily = \"'Roboto Condensed','Open Sans', 'Verdana'\";\n\nvar TempHum = document.getElementById('grafico1');\nvar timeFormat = 'DD/MM/YYYY || EXTRA:[('./estacion.php?eid=ISORBA2&dia=&cd=24h', \"\\n<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />\\n<head>\\n<meta http-equiv='refresh' content='300'>\\n<meta name='vie\"), ('./estacion.php?eid=ISORBA2&dia=&cd=dia', \"\\n<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />\\n<head>\\n<meta http-equiv='refresh' content='300'>\\n<meta name='vie\")]",
+  "debug_ametse": "URLS:['https://fonts.googleapis.com/css?family=Open+Sans|Roboto+Condensed', ', Open Sans, Trebuchet MS, Verdana;\\n  font-size:0.6em;\\n  color: coral;\\n  font-weight: italic;\\n}\\n.estacionuno {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tmin-width: 400px;\\n\\tfont-size: 30px;\\n\\tcolor: white;\\n\\tborder: 0px;\\n\\ttext-shadow: 2px 2px 4px #000000;\\n}\\n\\n.Temperatura {\\n\\tfont-size: 70px;\\n}\\n.Humedad {\\n\\tfont-size: 55px;\\n}\\n.thmax {\\n\\tcolor: Crimson;\\n}\\n.thmin {\\n\\tcolor: MediumTurquoise;\\n}\\n\\n.hrdivisor {\\n\\twidth :80%;\\n\\tborder: 1px solid black;\\n\\topacity: 0.2;\\n}\\n\\n.ffecha {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tcolor :gray;\\n\\tfont-size: 10px;\\n\\tposition: absolute;\\n\\tright: 2px;\\n\\ttop:0px;\\n\\tdisplay: inline-block;\\n\\ttext-align: right;\\n\\tz-index: 100;\\n}\\n.divoverflow {\\nheight :400px;\\nwidth: 800px;\\noverflow-y :scroll;\\n}\\n\\n.infolluvia {\\n\\tfont-size:10px;\\n\\tcolor:lightgray;\\n\\tdisplay:block;\\n}\\n\\t.outerrotated {\\n\\t\\tdisplay: table;\\n\\t\\t width: 30%;\\n\\t\\t height: 30%;\\n\\t}\\n\\t.image_std {\\n\\t\\tbackground: url(img/wdir.png) no-repeat;\\n\\t\\twidth:32px; height:32px;\\n\\t\\tdisplay: table-cell;\\n\\t\\ttext-align: center;\\n\\t\\tvertical-align: middle;\\n\\t}\\n\\t\\n.tablainfo {\\n\\tfont-family: Roboto Condensed;\\n\\tbackground-color:white;\\n\\tborder-radius: 10px;\\n\\tfont-size:15px;\\n\\tborder-color:white;\\n\\twidth: 100%;\\n\\tmax-width: 900px;\\n\\t!margin-bottom: 5px;\\n    margin-top: 15px;\\n}\\n.tablainfo th {\\n\\tborder:0px;\\n\\tfont-size:20px;\\n    padding-top: 7px;\\n\\tpadding-bottom: 10px;\\n\\tborder-bottom: 2px solid black;\\n\\tbackground-color:white;\\n}\\n.tablainfo .campo {\\n\\ttext-align: right !important;\\n\\tbackground-color: WhiteSmoke;\\n\\tfont-weight: bold;\\n\\tborder-radius: 3px;\\n}\\n.tablainfo .dato {\\n\\ttext-align: left;\\n\\tfont-size:18px;\\n\\tbackground-color:white;\\n}\\n\\n#tabladedatos {\\n\\tfont-family: Roboto Condensed;\\n\\tmargin-bottom: 10px;\\n    margin-top: 10px;\\n\\tfont-size: 1.2em;\\n\\twidth: 100%;\\n\\tmax-width: 900px;\\n}\\n@media only screen and (min-width: 900px) {\\n\\n\\tcanvas {\\n\\tpadding: 10px;\\n\\t}\\n\\t\\n\\t.mapa {\\n\\theight: 500px;\\n\\t}\\n\\t\\n\\t.estacionuno {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tmin-width: 400px;\\n\\tfont-size: 20px;\\n\\tcolor: white;\\n\\tborder: 0px;\\n\\ttext-shadow: 2px 2px 4px #000000;\\n}\\n\\n.Temperatura {\\n\\tfont-size: 50px;\\n}\\n.Humedad {\\n\\tfont-size: 40px;\\n}\\n\\n}\\n\\nmain {\\n  width: 800px;\\n  padding: 5px;\\n  box-sizing: border-box;\\n  margin: 0 auto;\\n  background-color: #eee;\\n}\\n\\n.btn {\\n  display: inline-block;\\n  background-color: firebrick;\\n  padding: 6px 12px;\\n  color: #fff;\\n  border-radius: 18px;\\n  text-decoration: none;\\n  transition: 0.3s;\\n}\\n\\n.btn:hover {\\n  filter: brightness(1.1);\\n}\\n\\n.hes-gallery {\\n  display: grid;\\n  grid-template-columns: 1fr 1fr 1fr 1fr;\\n  grid-gap: 10px;\\n  padding: 10px;\\n  columns: 4;\\n}\\n\\n.hes-gallery img {\\n  width: 100%;\\n  object-fit: cover;\\n  transition: 0.3s;\\n  cursor: pointer;\\n}\\n\\n.hes-gallery img:hover {\\n  transform: scale(1.04);\\n  box-shadow: 2px 2px 6px #555;\\n}\\n\\nh2 {\\n  margin-top: 30px;\\n  margin-bottom: 5px;\\n  font-variant: small-caps;\\n  text-align: center;\\n  color: #481212;\\n}\\n.elink {\\ncolor:orange!important;\\nvisited:orange;\\nfont: 15px!important;\\n}\\n\\np {\\n  margin: 0;\\n}\\n\\n@media (max-width: 800px) {\\n  main {\\n    width: 100%;\\n  }\\n  header img {\\n    width: 80%;\\n    object-fit: contain;\\n  }\\n  .hes-gallery {\\n    grid-template-columns: 1fr 1fr 1fr;\\n  }\\n}\\n\\n@media (max-width: 500px) {\\n  .hes-gallery {\\n    grid-template-columns: 1fr 1fr;\\n  }\\n}\\n\\n\\n#hg-subtext {\\n\\tfont-family:   Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n}\\n\\n.boton\\n{\\nborder: 15px solid #202f4c;\\nbackground-color: #202f4c;\\ntext-align: center;\\nfont-family: ', 'Datos entre 13/12/2026 00:00 y 13/12/2026 01:01', 'Lluvia anual', 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js', ' class=mapa src=mapa.php?estacion=ISORBA2&dia=></iframe>\\n<div >\\n<center>\\n<a href=', './estacion.php?eid=ISORBA2&dia=&cd=24h', './estacion.php?eid=ISORBA2&dia=&cd=dia'] || JS:  \nChart.defaults.global.defaultFontColor = 'black';\nChart.defaults.global.defaultFontFamily = \"'Roboto Condensed','Open Sans', 'Verdana'\";\n\nvar TempHum = document.getElementById('grafico1');\nvar timeFormat = 'DD/MM/YYYY || EXTRA:[('./estacion.php?eid=ISORBA2&dia=&cd=24h', \"\\n<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />\\n<head>\\n<meta http-equiv='refresh' content='300'>\\n<meta name='vie\"), ('./estacion.php?eid=ISORBA2&dia=&cd=dia', \"\\n<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />\\n<head>\\n<meta http-equiv='refresh' content='300'>\\n<meta name='vie\")]",
   "acumulado_anual": {
     "ISORBA2": {
       "total": 0.0,
@@ -168,52 +168,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 7.1,
+            "hora": "01:00",
+            "temp": 6.8,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 6.3,
+            "hora": "04:00",
+            "temp": 6.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "06:00",
-            "temp": 5.2,
+            "hora": "07:00",
+            "temp": 4.9,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "09:00",
-            "temp": 5.4,
+            "hora": "10:00",
+            "temp": 8.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 14.8,
+            "hora": "13:00",
+            "temp": 15.7,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
-            "temp": 15.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.8,
+            "hora": "16:00",
+            "temp": 15.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "21:00",
-            "temp": 7.6,
+            "hora": "19:00",
+            "temp": 11.1,
             "prob": 0,
-            "code": 1
+            "code": 0
+          },
+          {
+            "hora": "22:00",
+            "temp": 7.2,
+            "prob": 0,
+            "code": 0
           }
         ]
       },
@@ -245,52 +245,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 6.4,
+            "hora": "01:00",
+            "temp": 6.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 5.6,
+            "hora": "04:00",
+            "temp": 5.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "06:00",
-            "temp": 4.5,
+            "hora": "07:00",
+            "temp": 4.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "09:00",
-            "temp": 4.7,
+            "hora": "10:00",
+            "temp": 7.9,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 14.1,
+            "hora": "13:00",
+            "temp": 15.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
-            "temp": 15.2,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.1,
+            "hora": "16:00",
+            "temp": 14.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "21:00",
-            "temp": 6.9,
+            "hora": "19:00",
+            "temp": 10.4,
             "prob": 0,
-            "code": 1
+            "code": 0
+          },
+          {
+            "hora": "22:00",
+            "temp": 6.5,
+            "prob": 0,
+            "code": 0
           }
         ]
       },
@@ -322,52 +322,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 7.2,
+            "hora": "01:00",
+            "temp": 6.9,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 6.4,
+            "hora": "04:00",
+            "temp": 6.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "06:00",
-            "temp": 5.3,
+            "hora": "07:00",
+            "temp": 5.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "09:00",
-            "temp": 5.5,
+            "hora": "10:00",
+            "temp": 8.7,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 14.9,
+            "hora": "13:00",
+            "temp": 15.8,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
-            "temp": 16.0,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.9,
+            "hora": "16:00",
+            "temp": 15.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "21:00",
-            "temp": 7.7,
+            "hora": "19:00",
+            "temp": 11.2,
             "prob": 0,
-            "code": 1
+            "code": 0
+          },
+          {
+            "hora": "22:00",
+            "temp": 7.3,
+            "prob": 0,
+            "code": 0
           }
         ]
       },
@@ -399,52 +399,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 6.7,
+            "hora": "01:00",
+            "temp": 6.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
+            "hora": "04:00",
             "temp": 5.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 15.3,
+            "hora": "07:00",
+            "temp": 4.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
+            "hora": "10:00",
+            "temp": 8.5,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "13:00",
             "temp": 16.2,
             "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "21:00",
-            "temp": 8.2,
-            "prob": 0,
             "code": 0
+          },
+          {
+            "hora": "16:00",
+            "temp": 15.4,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "19:00",
+            "temp": 11.4,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "22:00",
+            "temp": 7.0,
+            "prob": 0,
+            "code": 1
           }
         ]
       },
@@ -476,52 +476,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
+            "hora": "01:00",
+            "temp": 7.0,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "04:00",
+            "temp": 6.1,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "07:00",
+            "temp": 5.1,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "10:00",
+            "temp": 8.7,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "13:00",
+            "temp": 15.9,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "16:00",
+            "temp": 15.5,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "19:00",
+            "temp": 11.3,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "22:00",
             "temp": 7.3,
             "prob": 0,
             "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.6,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 15.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 16.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 13.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.8,
-            "prob": 0,
-            "code": 1
           }
         ]
       },
@@ -553,52 +553,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 6.7,
+            "hora": "01:00",
+            "temp": 6.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
+            "hora": "04:00",
             "temp": 5.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 15.3,
+            "hora": "07:00",
+            "temp": 4.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
+            "hora": "10:00",
+            "temp": 8.5,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "13:00",
             "temp": 16.2,
             "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "21:00",
-            "temp": 8.2,
-            "prob": 0,
             "code": 0
+          },
+          {
+            "hora": "16:00",
+            "temp": 15.4,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "19:00",
+            "temp": 11.4,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "22:00",
+            "temp": 7.0,
+            "prob": 0,
+            "code": 1
           }
         ]
       },
@@ -630,52 +630,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 6.6,
+            "hora": "01:00",
+            "temp": 6.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 5.2,
+            "hora": "04:00",
+            "temp": 5.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "06:00",
-            "temp": 4.6,
+            "hora": "07:00",
+            "temp": 4.5,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "09:00",
-            "temp": 4.9,
+            "hora": "10:00",
+            "temp": 8.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 15.2,
+            "hora": "13:00",
+            "temp": 16.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
-            "temp": 16.1,
+            "hora": "16:00",
+            "temp": 15.3,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "18:00",
-            "temp": 12.7,
+            "hora": "19:00",
+            "temp": 11.2,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "21:00",
-            "temp": 8.0,
+            "hora": "22:00",
+            "temp": 6.9,
             "prob": 0,
-            "code": 0
+            "code": 1
           }
         ]
       },
@@ -707,52 +707,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 7.9,
+            "hora": "01:00",
+            "temp": 7.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 6.6,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 6.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
+            "hora": "04:00",
             "temp": 6.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 16.5,
+            "hora": "07:00",
+            "temp": 5.8,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
+            "hora": "10:00",
+            "temp": 9.7,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "13:00",
             "temp": 17.4,
             "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 14.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "21:00",
-            "temp": 9.4,
-            "prob": 0,
             "code": 0
+          },
+          {
+            "hora": "16:00",
+            "temp": 16.6,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "19:00",
+            "temp": 12.6,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "22:00",
+            "temp": 8.2,
+            "prob": 0,
+            "code": 1
           }
         ]
       },
@@ -776,7 +776,63 @@
       "presion": null,
       "radiacion": null,
       "uv": null,
-      "prediccion_24h": null,
+      "prediccion_24h": {
+        "code": 1,
+        "texto": "Poco nuboso",
+        "temp_min": 4.2,
+        "temp_max": 15.4,
+        "prob_lluvia": 0,
+        "tramos": [
+          {
+            "hora": "01:00",
+            "temp": 6.2,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "04:00",
+            "temp": 5.4,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "07:00",
+            "temp": 4.3,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "10:00",
+            "temp": 8.0,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "13:00",
+            "temp": 15.1,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "16:00",
+            "temp": 14.7,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "19:00",
+            "temp": 10.5,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "22:00",
+            "temp": 6.6,
+            "prob": 0,
+            "code": 0
+          }
+        ]
+      },
       "lluvia_anual": 186.7,
       "temp_max": 20.8,
       "temp_min": 3.1,
@@ -805,52 +861,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 6.8,
+            "hora": "01:00",
+            "temp": 6.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 5.4,
+            "hora": "04:00",
+            "temp": 5.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "06:00",
-            "temp": 4.8,
+            "hora": "07:00",
+            "temp": 4.7,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "09:00",
-            "temp": 5.1,
+            "hora": "10:00",
+            "temp": 8.5,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 15.4,
+            "hora": "13:00",
+            "temp": 16.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
-            "temp": 16.3,
+            "hora": "16:00",
+            "temp": 15.5,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "18:00",
-            "temp": 12.9,
+            "hora": "19:00",
+            "temp": 11.4,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "21:00",
-            "temp": 8.2,
+            "hora": "22:00",
+            "temp": 7.1,
             "prob": 0,
-            "code": 0
+            "code": 1
           }
         ]
       },
@@ -882,52 +938,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 7.7,
+            "hora": "01:00",
+            "temp": 7.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 6.3,
+            "hora": "04:00",
+            "temp": 6.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "06:00",
-            "temp": 5.7,
+            "hora": "07:00",
+            "temp": 5.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "09:00",
-            "temp": 6.0,
+            "hora": "10:00",
+            "temp": 9.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 16.3,
+            "hora": "13:00",
+            "temp": 17.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
-            "temp": 17.2,
+            "hora": "16:00",
+            "temp": 16.4,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "18:00",
-            "temp": 13.8,
+            "hora": "19:00",
+            "temp": 12.3,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "21:00",
-            "temp": 9.1,
+            "hora": "22:00",
+            "temp": 8.0,
             "prob": 0,
-            "code": 0
+            "code": 1
           }
         ]
       },
@@ -959,52 +1015,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
+            "hora": "01:00",
+            "temp": 6.8,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "04:00",
+            "temp": 5.9,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "07:00",
+            "temp": 4.9,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "10:00",
+            "temp": 8.5,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "13:00",
+            "temp": 15.7,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "16:00",
+            "temp": 15.3,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "19:00",
+            "temp": 11.1,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "22:00",
             "temp": 7.1,
             "prob": 0,
             "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.4,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 15.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.6,
-            "prob": 0,
-            "code": 1
           }
         ]
       },
@@ -1036,52 +1092,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 7.1,
+            "hora": "01:00",
+            "temp": 6.8,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 6.3,
+            "hora": "04:00",
+            "temp": 6.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "06:00",
-            "temp": 5.2,
+            "hora": "07:00",
+            "temp": 4.9,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "09:00",
-            "temp": 5.4,
+            "hora": "10:00",
+            "temp": 8.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 14.8,
+            "hora": "13:00",
+            "temp": 15.7,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
-            "temp": 15.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.8,
+            "hora": "16:00",
+            "temp": 15.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "21:00",
-            "temp": 7.6,
+            "hora": "19:00",
+            "temp": 11.1,
             "prob": 0,
-            "code": 1
+            "code": 0
+          },
+          {
+            "hora": "22:00",
+            "temp": 7.2,
+            "prob": 0,
+            "code": 0
           }
         ]
       },
@@ -1113,52 +1169,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 7.1,
+            "hora": "01:00",
+            "temp": 6.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 5.7,
+            "hora": "04:00",
+            "temp": 5.5,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "06:00",
-            "temp": 5.1,
+            "hora": "07:00",
+            "temp": 5.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "09:00",
-            "temp": 5.4,
+            "hora": "10:00",
+            "temp": 8.8,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 15.7,
+            "hora": "13:00",
+            "temp": 16.5,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
-            "temp": 16.6,
+            "hora": "16:00",
+            "temp": 15.8,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "18:00",
-            "temp": 13.2,
+            "hora": "19:00",
+            "temp": 11.7,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "21:00",
-            "temp": 8.5,
+            "hora": "22:00",
+            "temp": 7.4,
             "prob": 0,
-            "code": 0
+            "code": 1
           }
         ]
       },
@@ -1190,52 +1246,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
+            "hora": "01:00",
+            "temp": 6.6,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "04:00",
+            "temp": 5.7,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "07:00",
+            "temp": 4.7,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "10:00",
+            "temp": 8.3,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "13:00",
+            "temp": 15.5,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "16:00",
+            "temp": 15.1,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "19:00",
+            "temp": 10.9,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "22:00",
             "temp": 6.9,
             "prob": 0,
             "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 6.0,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.2,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.6,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 15.7,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.6,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.4,
-            "prob": 0,
-            "code": 1
           }
         ]
       },
@@ -1267,52 +1323,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
-            "temp": 7.2,
+            "hora": "01:00",
+            "temp": 6.7,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "03:00",
-            "temp": 5.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 5.3,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
+            "hora": "04:00",
             "temp": 5.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "12:00",
-            "temp": 15.8,
+            "hora": "07:00",
+            "temp": 5.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "15:00",
+            "hora": "10:00",
+            "temp": 9.0,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "13:00",
             "temp": 16.7,
             "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 13.4,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "21:00",
-            "temp": 8.7,
-            "prob": 0,
             "code": 0
+          },
+          {
+            "hora": "16:00",
+            "temp": 15.9,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "19:00",
+            "temp": 11.9,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "22:00",
+            "temp": 7.5,
+            "prob": 0,
+            "code": 1
           }
         ]
       },
@@ -1344,52 +1400,52 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "00:00",
+            "hora": "01:00",
+            "temp": 6.5,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "04:00",
+            "temp": 5.6,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "07:00",
+            "temp": 4.6,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "10:00",
+            "temp": 8.2,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "13:00",
+            "temp": 15.4,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "16:00",
+            "temp": 15.0,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "19:00",
+            "temp": 10.8,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "22:00",
             "temp": 6.8,
             "prob": 0,
             "code": 0
-          },
-          {
-            "hora": "03:00",
-            "temp": 5.9,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "06:00",
-            "temp": 4.8,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "09:00",
-            "temp": 5.1,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "12:00",
-            "temp": 14.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "15:00",
-            "temp": 15.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "18:00",
-            "temp": 12.5,
-            "prob": 0,
-            "code": 0
-          },
-          {
-            "hora": "21:00",
-            "temp": 7.3,
-            "prob": 0,
-            "code": 1
           }
         ]
       },
@@ -1423,6 +1479,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 01:01",
+        "temp": 5.1,
+        "hum": 1.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBAS2": [],
@@ -1440,6 +1507,17 @@
       },
       {
         "t": "13/12 00:59",
+        "temp": 8.2,
+        "hum": 87.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 01:01",
         "temp": 8.2,
         "hum": 87.0,
         "viento": null,
@@ -1472,6 +1550,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 01:01",
+        "temp": 8.4,
+        "hum": 91.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA23": [
@@ -1488,6 +1577,17 @@
       },
       {
         "t": "13/12 00:59",
+        "temp": 8.9,
+        "hum": 94.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 01:01",
         "temp": 8.9,
         "hum": 94.0,
         "viento": 0.0,
@@ -1520,6 +1620,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 01:01",
+        "temp": 7.0,
+        "hum": 95.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA16": [
@@ -1536,6 +1647,17 @@
       },
       {
         "t": "13/12 00:59",
+        "temp": 8.0,
+        "hum": 94.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 01:01",
         "temp": 8.0,
         "hum": 94.0,
         "viento": null,
@@ -1568,6 +1690,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 01:01",
+        "temp": 8.6,
+        "hum": 86.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA15": [
@@ -1584,6 +1717,17 @@
       },
       {
         "t": "13/12 00:59",
+        "temp": 6.4,
+        "hum": 83.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 01:01",
         "temp": 6.4,
         "hum": 83.0,
         "viento": 0.0,
@@ -1616,6 +1760,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 01:01",
+        "temp": 6.4,
+        "hum": 87.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA13": [
@@ -1632,6 +1787,17 @@
       },
       {
         "t": "13/12 00:59",
+        "temp": 8.5,
+        "hum": 90.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 01:01",
         "temp": 8.5,
         "hum": 90.0,
         "viento": 0.0,
@@ -1664,6 +1830,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 01:01",
+        "temp": 5.4,
+        "hum": 89.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA7": [
@@ -1680,6 +1857,17 @@
       },
       {
         "t": "13/12 00:59",
+        "temp": 9.5,
+        "hum": 91.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 01:01",
         "temp": 9.5,
         "hum": 91.0,
         "viento": null,
@@ -1712,6 +1900,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 01:01",
+        "temp": 5.7,
+        "hum": 87.0,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA19": [
@@ -1728,6 +1927,17 @@
       },
       {
         "t": "13/12 00:59",
+        "temp": 9.8,
+        "hum": 86.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 01:01",
         "temp": 9.8,
         "hum": 86.0,
         "viento": null,
@@ -1760,6 +1970,17 @@
         "presion": null,
         "rad": null,
         "uv": null
+      },
+      {
+        "t": "13/12 01:01",
+        "temp": 4.7,
+        "hum": 97.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
       }
     ],
     "ISORBA22": [
@@ -1776,6 +1997,17 @@
       },
       {
         "t": "13/12 00:59",
+        "temp": 6.0,
+        "hum": 82.0,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "presion": null,
+        "rad": null,
+        "uv": null
+      },
+      {
+        "t": "13/12 01:01",
         "temp": 6.0,
         "hum": 82.0,
         "viento": null,
