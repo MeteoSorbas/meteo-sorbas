@@ -20,7 +20,7 @@
       --warm:#c2410c; --warm-bg:#fff7ed;
       --cold:#0369a1; --cold-bg:#f0f9ff;
       --rain:#0f766e; --rain-bg:#f0fdfa;
-      --shadow:0 4px 16px -2px rgba(15,23,42,.07), 0 1px 3px rgba(15,23,42,.04);
+      --shadow:0 4px 16px -2px rgba(15,23,42,.08), 0 1px 3px rgba(15,23,42,.05);
     }
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     body { font-family:'DM Sans',sans-serif; font-variant-numeric:tabular-nums; background:var(--bg); color:var(--txt); line-height:1.45; }
@@ -28,26 +28,27 @@
     body.station-view-mode #homeView { display:none; }
     body.station-view-mode #stationDetailView { display:block; }
 
-    /* Fondo inmersivo a pantalla completa en vista de estación */
-    #stationBgLayer { display:none; position:fixed; inset:0; z-index:0; background:#091e36 center/cover no-repeat; }
-    #stationBgLayer::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(9,20,38,.38) 0%,rgba(238,242,247,.78) 55%,rgba(238,242,247,.94) 100%); }
-    body.station-view-mode.has-station-photo #stationBgLayer { display:block; }
-    body.station-view-mode.has-station-photo #stationDetailView { position:relative; z-index:1; }
-    body.station-view-mode.has-station-photo #stationDetailView .box,
-    body.station-view-mode.has-station-photo #stationDetailView .st-card {
-      background:rgba(255,255,255,.86);
+    /* Fondo panorámico fijo (cabecera-sorbas.jpg en portada y foto AMETSE dentro de cada estación) */
+    #pageBgLayer { position:fixed; inset:0; z-index:0; background:#091e36 url('cabecera-sorbas.jpg') center/cover no-repeat; }
+    #pageBgLayer::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(9,20,38,.32) 0%,rgba(238,242,247,.76) 42%,rgba(238,242,247,.93) 100%); }
+    #homeView, #stationDetailView { position:relative; z-index:1; }
+
+    .box, .st-card {
+      background:rgba(255,255,255,.88);
       backdrop-filter:blur(12px);
       -webkit-backdrop-filter:blur(12px);
-      border-color:rgba(255,255,255,.65);
+      border:1px solid rgba(255,255,255,.7);
+      border-radius:18px;
+      padding:15px;
+      box-shadow:var(--shadow);
+      margin-bottom:16px;
     }
-    body.station-view-mode.has-station-photo #stationDetailView .sub-box {
-      background:rgba(248,250,252,.78);
-    }
+    .sub-box { background:rgba(248,250,252,.82); border:1px solid #e2e8f0; border-radius:10px; padding:6px 4px; }
 
     /* Cabecera panorámica portada */
-    .hero { position:relative; background:linear-gradient(135deg,#091e36 0%,#0b3b66 55%,#164e63 100%); color:#fff; padding:24px 16px 82px; min-height:210px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }
-    .hero-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:0; opacity:.92; transform:scale(1.01); }
-    .hero-overlay { position:absolute; inset:0; background:linear-gradient(180deg,rgba(9,20,38,.25) 0%,rgba(9,20,38,.55) 55%,rgba(9,20,38,.86) 100%); z-index:1; }
+    .hero { position:relative; background:linear-gradient(135deg,rgba(9,30,54,.65) 0%,rgba(11,59,102,.55) 55%,rgba(22,78,99,.65) 100%); color:#fff; padding:24px 16px 82px; min-height:210px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }
+    .hero-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:0; opacity:.95; }
+    .hero-overlay { position:absolute; inset:0; background:linear-gradient(180deg,rgba(9,20,38,.22) 0%,rgba(9,20,38,.52) 55%,rgba(9,20,38,.82) 100%); z-index:1; }
     .hero-inner, .main { position:relative; max-width:1180px; width:100%; margin:0 auto; z-index:2; }
     .main { margin-top:-26px; padding:0 12px 42px; z-index:3; }
 
@@ -72,8 +73,6 @@
     .hero-kpi-lbl { display:block; font-size:.64rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#cbd5e1; }
     .hero-kpi-val { font-size:1.25rem; line-height:1.15; color:#fff; }
 
-    /* Contenedores principales */
-    .box { background:var(--card); border:1px solid var(--bd); border-radius:18px; padding:15px; box-shadow:var(--shadow); margin-bottom:16px; }
     .head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
     .head h2 { font-size:1.1rem; color:var(--txt); letter-spacing:-.01em; }
     .head p { font-size:.74rem; color:var(--mut); }
@@ -96,8 +95,8 @@
 
     /* Tablas */
     table { width:100%; border-collapse:collapse; font-size:.84rem; }
-    th { background:#f8fafc; color:var(--mut); font-size:.67rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:9px 8px; border-bottom:1.5px solid var(--bd); text-align:left; white-space:nowrap; }
-    td { padding:9px 8px; border-bottom:1px solid #f1f5f9; white-space:nowrap; }
+    th { background:rgba(248,250,252,.85); color:var(--mut); font-size:.67rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:9px 8px; border-bottom:1.5px solid var(--bd); text-align:left; white-space:nowrap; }
+    td { padding:9px 8px; border-bottom:1px solid rgba(226,232,240,.6); white-space:nowrap; }
     tr:last-child td { border-bottom:none; }
     .num { text-align:right; }
     .hour-pill { background:#f1f5f9; color:var(--sec); font-size:.71rem; font-weight:700; padding:3px 7px; border-radius:6px; white-space:nowrap; }
@@ -106,7 +105,7 @@
 
     /* Ranking Top 5 */
     .rk-list { display:flex; flex-direction:column; gap:8px; }
-    .rk-row { display:grid; grid-template-columns:28px minmax(0,1.2fr) minmax(55px,1fr) auto; align-items:center; gap:10px; padding:8px 11px; border-radius:12px; background:#f8fafc; border:1px solid #edf2f7; border-left:5px solid var(--c,#cbd5e1); cursor:pointer; transition:transform .12s, background .12s; }
+    .rk-row { display:grid; grid-template-columns:28px minmax(0,1.2fr) minmax(55px,1fr) auto; align-items:center; gap:10px; padding:8px 11px; border-radius:12px; background:rgba(248,250,252,.85); border:1px solid #edf2f7; border-left:5px solid var(--c,#cbd5e1); cursor:pointer; transition:transform .12s, background .12s; }
     .rk-row:hover { background:#f0f7ff; transform:translateX(2px); }
     .rk-pos { width:24px; height:24px; line-height:24px; font-size:.76rem; font-weight:700; color:var(--mut); text-align:center; border-radius:7px; background:#e2e8f0; }
     .rk-row:nth-child(1) .rk-pos { background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; }
@@ -130,7 +129,7 @@
     /* Tarjetas y Tabla */
     .cards { display:none; grid-template-columns:1fr; gap:12px; margin-bottom:16px; }
     .cards.visible { display:grid; }
-    .st-card { position:relative; overflow:hidden; background:var(--card); border:1px solid var(--bd); border-top:6px solid var(--c,#cbd5e1); border-radius:16px; padding:14px; box-shadow:var(--shadow); cursor:pointer; transition:transform .15s, box-shadow .15s; }
+    .st-card { position:relative; overflow:hidden; border-top:6px solid var(--c,#cbd5e1); padding:14px; cursor:pointer; transition:transform .15s, box-shadow .15s; margin-bottom:0; }
     .st-card:hover { transform:translateY(-2px); box-shadow:0 8px 22px -4px rgba(15,23,42,.12); }
 
     /* Cabecera fotográfica grande de estación en ficha detallada */
@@ -153,7 +152,6 @@
 
     .fc-strip { display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg,#f0f9ff,#f8fafc); border:1px solid #bae6fd; border-radius:11px; padding:7px 11px; margin-bottom:10px; font-size:.77rem; font-weight:700; color:var(--brand); }
     .sub-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; padding-top:9px; border-top:1px solid #f1f5f9; text-align:center; }
-    .sub-box { background:#f8fafc; border:1px solid #edf2f7; border-radius:10px; padding:6px 4px; }
     .sub-lbl { display:block; font-size:.62rem; font-weight:700; text-transform:uppercase; color:var(--mut); letter-spacing:.03em; }
     .sub-val { font-size:.84rem; font-weight:700; color:var(--txt); }
     .sub-hr { display:block; font-size:.66rem; font-weight:600; color:var(--mut); margin-top:1px; }
@@ -180,8 +178,8 @@
     .h-slot { background:linear-gradient(180deg,#f8fafc,#f1f5f9); border:1px solid var(--bd); border-radius:11px; padding:7px 10px; min-width:64px; text-align:center; flex-shrink:0; font-size:.76rem; font-weight:700; }
     .touch-bar { background:#f0f7ff; border:1px solid #bae6fd; border-radius:12px; padding:9px 13px; margin:10px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-weight:700; }
 
-    footer { margin-top:12px; padding-top:14px; border-top:1px solid var(--bd); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:.77rem; color:var(--mut); }
-    .f-pill { display:inline-flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--bd); padding:5px 11px; border-radius:999px; text-decoration:none; color:var(--txt); font-weight:700; box-shadow:0 1px 3px rgba(15,23,42,.04); }
+    footer { margin-top:12px; padding-top:14px; border-top:1px solid rgba(255,255,255,.55); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:.77rem; color:var(--sec); }
+    .f-pill { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.88); border:1px solid var(--bd); padding:5px 11px; border-radius:999px; text-decoration:none; color:var(--txt); font-weight:700; box-shadow:0 1px 3px rgba(15,23,42,.04); }
 
     @media (min-width:720px) {
       .hero { padding:30px 24px 100px; min-height:245px; }
@@ -193,7 +191,7 @@
   </style>
 </head>
 <body>
-  <div id="stationBgLayer"></div>
+  <div id="pageBgLayer"></div>
 
   <div id="homeView">
     <header class="hero">
@@ -469,12 +467,12 @@
     function htmlTarjetaEstacion(e, metric, lo, hi, detallada = false) {
       const c = getColor(e[metric], metric, lo, hi);
       const fc = e.prediccion_24h;
-      const hMax = e.hora_temp_max ? ` (${e.hora_temp_max})` : "";
-      const hMin = e.hora_temp_min ? ` (${e.hora_temp_min})` : "";
+      const hMax = (e.hora_temp_max && e.hora_temp_max !== "--:--") ? ` (${e.hora_temp_max})` : "";
+      const hMin = (e.hora_temp_min && e.hora_temp_min !== "--:--") ? ` (${e.hora_temp_min})` : "";
 
       const bannerFoto = (detallada && e.imagen) ? `
         <div class="st-photo-banner">
-          <img src="${e.imagen}" alt="${e.nombre}" onerror="this.parentElement.style.display='none'; document.body.classList.remove('has-station-photo');" />
+          <img src="${e.imagen}" alt="${e.nombre}" onerror="this.parentElement.style.display='none'; document.getElementById('pageBgLayer').style.backgroundImage='url(\'cabecera-sorbas.jpg\')';" />
           <div class="st-photo-caption">
             <div>
               <div class="st-name">${e.nombre}</div>
@@ -609,11 +607,11 @@
       const mR = top(e => e.racha_max_dia ?? e.racha ?? e.viento ?? 0);
       const mL = top(e => e.lluvia ?? 0), mI = top(e => e.intensidad_max_dia ?? e.intensidad_lluvia ?? 0);
       const rows = [
-        ["temp_max", "🌡️", "Máxima", "var(--warm)", "var(--warm-bg)", mT.nombre, `${(mT.temp_max??mT.temp).toFixed(1)} °C`, mT.hora_temp_max || "--:--"],
-        ["temp_min", "❄️", "Mínima", "var(--cold)", "var(--cold-bg)", nT.nombre, `${(nT.temp_min??nT.temp).toFixed(1)} °C`, nT.hora_temp_min || "--:--"],
-        ["racha",    "💨", "Racha",  "#6d28d9",     "#f5f3ff",        mR.nombre, `${(mR.racha_max_dia??mR.racha??mR.viento??0).toFixed(1)} km/h`, mR.hora_racha_max || "--:--"],
+        ["temp_max", "🌡️", "Máxima", "var(--warm)", "var(--warm-bg)", mT.nombre, `${(mT.temp_max??mT.temp).toFixed(1)} °C`, mT.hora_temp_max || mT.hora_estacion || "--:--"],
+        ["temp_min", "❄️", "Mínima", "var(--cold)", "var(--cold-bg)", nT.nombre, `${(nT.temp_min??nT.temp).toFixed(1)} °C`, nT.hora_temp_min || nT.hora_estacion || "--:--"],
+        ["racha",    "💨", "Racha",  "#6d28d9",     "#f5f3ff",        mR.nombre, `${(mR.racha_max_dia??mR.racha??mR.viento??0).toFixed(1)} km/h`, mR.hora_racha_max || mR.hora_estacion || "--:--"],
         ["lluvia",   "☔", "Lluvia", "var(--rain)", "var(--rain-bg)", (mL.lluvia??0)>0 ? mL.nombre : "Sin lluvia", `${(mL.lluvia??0).toFixed(1)} mm`, "—"],
-        ["intensidad_lluvia", "⚡", "Intensidad", "#0284c7", "#e0f2fe", (mI.intensidad_max_dia??0)>0 ? mI.nombre : "Sin lluvia", `${(mI.intensidad_max_dia??0).toFixed(1)} mm/h`, (mI.intensidad_max_dia??0)>0 ? (mI.hora_intensidad_max||"--:--") : "--:--"]
+        ["intensidad_lluvia", "⚡", "Intensidad", "#0284c7", "#e0f2fe", (mI.intensidad_max_dia??0)>0 ? mI.nombre : "Sin lluvia", `${(mI.intensidad_max_dia??0).toFixed(1)} mm/h`, (mI.intensidad_max_dia??0)>0 ? (mI.hora_intensidad_max||mI.hora_estacion||"--:--") : "--:--"]
       ];
       document.getElementById("topDayBody").innerHTML = rows.map(r =>
         `<tr class="st-row-click" onclick="hit();seleccionarParametro('${r[0]}');document.getElementById('rankingSection').scrollIntoView({behavior:'smooth'})">
@@ -710,14 +708,12 @@
       renderCompare();
     }
 
-    function aplicarFondoEstacion(est) {
-      const bg = document.getElementById("stationBgLayer");
+    function aplicarFondoPagina(est) {
+      const bg = document.getElementById("pageBgLayer");
       if (est && est.imagen) {
         bg.style.backgroundImage = `url('${est.imagen}')`;
-        document.body.classList.add("has-station-photo");
       } else {
-        bg.style.backgroundImage = "";
-        document.body.classList.remove("has-station-photo");
+        bg.style.backgroundImage = "url('cabecera-sorbas.jpg')";
       }
     }
 
@@ -733,8 +729,8 @@
     }
     function cerrarDetalle(fromPop = false) {
       hit();
-      document.body.classList.remove("station-view-mode", "has-station-photo");
-      document.getElementById("stationBgLayer").style.backgroundImage = "";
+      document.body.classList.remove("station-view-mode");
+      aplicarFondoPagina(null);
       if (!fromPop && location.hash.startsWith("#estacion-")) history.pushState({}, "", location.pathname + location.search);
       if (map) setTimeout(() => map.invalidateSize(), 80);
     }
@@ -806,7 +802,7 @@
     function renderDetailChart() {
       const est = appData.estaciones.find(e => e.id === selectedId) || appData.estaciones[0];
       if (!est) return;
-      aplicarFondoEstacion(est);
+      aplicarFondoPagina(est);
       const { lo, hi } = rangoDe(appData.estaciones, "temp");
       document.getElementById("detCardBox").innerHTML = htmlTarjetaEstacion(est, "temp", lo, hi, true);
 
