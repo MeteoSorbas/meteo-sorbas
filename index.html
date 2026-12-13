@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -182,47 +182,101 @@
       z-index: 3;
     }
 
-    /* 1. Cabecera de líderes de cada ranking diario */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .kpi {
+    /* 1. Tabla compacta de Datos Top del Día (5 filas) */
+    .top-day-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 11px 12px;
+      border-radius: var(--radius-lg);
+      padding: 12px;
       box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.2s ease;
+      margin-bottom: 14px;
+      overflow-x: auto;
     }
-    .kpi:active { transform: scale(0.98); }
-    .kpi-top {
+    .top-day-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      font-size: 0.67rem;
+      align-items: center;
+    }
+    .top-day-title span {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .top-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    .top-table th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-size: 0.66rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--text-muted);
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
     }
-    .kpi-val {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.35rem;
+    .top-table th.num, .top-table td.num { text-align: right; }
+    .top-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    .top-table tr:last-child td { border-bottom: none; }
+    .top-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .top-table tbody tr:active { background: #eff6ff; }
+    .param-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       font-weight: 700;
-      margin: 2px 0 1px;
-      line-height: 1.15;
+      color: var(--text-main);
+      white-space: nowrap;
     }
-    .kpi-loc {
-      font-size: 0.78rem;
+    .param-ico {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .top-station-cell {
       font-weight: 600;
       color: var(--text-secondary);
+      max-width: 135px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .top-val-cell {
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .top-hour-pill {
+      display: inline-block;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
 
     /* 2. Top 5 Ranking Diario */
@@ -646,8 +700,8 @@
       box-shadow: var(--shadow-sm);
     }
     .table-box.visible { display: block; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; }
-    th {
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; }
+    .data-table th {
       background: #f8fafc;
       color: var(--text-secondary);
       font-size: 0.7rem;
@@ -657,13 +711,13 @@
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
-    td {
+    .data-table td {
       padding: 10px 10px;
       border-bottom: 1px solid #f1f5f9;
       white-space: nowrap;
     }
 
-    /* 5. Mapa del término municipal de Sorbas (justo después de las tarjetas) */
+    /* 5. Mapa interactivo del término municipal de Sorbas con selector de capas */
     .map-section {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -690,6 +744,12 @@
       font-size: 0.75rem;
       color: var(--text-muted);
     }
+    .map-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
     .map-reset-btn {
       background: var(--bg-page);
       border: 1px solid var(--border);
@@ -703,11 +763,20 @@
     }
     .map-container {
       width: 100%;
-      height: 360px;
+      height: 380px;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
+      background: #e2e8f0;
+      position: relative;
       z-index: 1;
+    }
+    .leaflet-control-layers {
+      border-radius: 10px !important;
+      border: 1px solid var(--border) !important;
+      box-shadow: var(--shadow-sm) !important;
+      font-family: 'DM Sans', sans-serif !important;
+      font-size: 0.78rem !important;
     }
     .meteo-map-pin {
       display: inline-flex;
@@ -725,13 +794,13 @@
       color: #0f172a;
       background: #ffffff;
       border: 3px solid var(--pin-color, #0f4c81);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
       white-space: nowrap;
       line-height: 1.1;
     }
     .pin-name {
       margin-top: 2px;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.84);
       color: #ffffff;
       font-family: 'DM Sans', sans-serif;
       font-size: 0.62rem;
@@ -739,12 +808,12 @@
       padding: 1px 5px;
       border-radius: 4px;
       white-space: nowrap;
-      max-width: 96px;
+      max-width: 98px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* 6. Comparador gráfico de 2 o más estaciones (parte inferior de la pantalla principal) */
+    /* 6. Comparador gráfico de 2 o más estaciones */
     .compare-section {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -789,7 +858,7 @@
     }
     .cmp-hint {
       font-size: 0.74rem;
-      color: var(--warn);
+      color: var(--warm);
       font-weight: 600;
       margin-bottom: 8px;
       display: none;
@@ -801,7 +870,7 @@
       width: 100%;
     }
 
-    /* Página dedicada de estación individual (solo gráfica al tocar una tarjeta) */
+    /* Página dedicada de estación individual */
     .station-detail-page {
       display: none;
       min-height: 100vh;
@@ -1030,9 +1099,8 @@
     @media (min-width: 720px) {
       .hero { padding: 20px 24px 36px; }
       .main { padding: 0 24px 48px; }
-      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
       .cards-list { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-      .map-container { height: 430px; }
+      .map-container { height: 450px; }
       footer { flex-direction: row; justify-content: space-between; align-items: center; }
     }
     @media (min-width: 1060px) {
@@ -1079,10 +1147,26 @@
     </header>
 
     <main class="main">
-      <!-- 1. Datos cabecera de ranking diario -->
-      <section class="kpi-grid" id="summaryGrid"></section>
+      <!-- 1. Tabla compacta de Datos Top del Día (5 parámetros: Máxima, Mínima, Racha, Lluvia, Intensidad) -->
+      <section class="top-day-card" aria-label="Extremos registrados hoy">
+        <div class="top-day-title">
+          <strong>Datos Top del Día</strong>
+          <span>Toca una fila para ordenar</span>
+        </div>
+        <table class="top-table">
+          <thead>
+            <tr>
+              <th>Parámetro</th>
+              <th>Estación</th>
+              <th class="num">Dato</th>
+              <th class="num">Hora</th>
+            </tr>
+          </thead>
+          <tbody id="topDayTableBody"></tbody>
+        </table>
+      </section>
 
-      <!-- 2. Top 5 Ranking Diario (siempre inicia en Temperatura actual) -->
+      <!-- 2. Top 5 Ranking Diario -->
       <section class="ranking-card" id="rankingSection">
         <div class="ranking-head">
           <div>
@@ -1139,7 +1223,7 @@
       <section class="cards-list" id="stationsGrid"></section>
 
       <section class="table-box" id="tableWrap">
-        <table>
+        <table class="data-table">
           <thead>
             <tr>
               <th>Estación</th>
@@ -1159,19 +1243,21 @@
         </table>
       </section>
 
-      <!-- 5. Mapa del término municipal de Sorbas con el parámetro y colores activos -->
+      <!-- 5. Mapa multicapa del término municipal de Sorbas -->
       <section class="map-section" id="mapSection">
         <div class="section-head">
           <div>
-            <h2 id="mapTitle">Mapa · Término Municipal de Sorbas</h2>
-            <p id="mapSubtitle">Visualizando Temperatura actual · Toca un punto para ver su gráfica</p>
+            <h2>Mapa · Término Municipal de Sorbas</h2>
+            <p id="mapSubtitle">Visualizando Temperatura actual · Usa el selector superior derecho del mapa para cambiar la capa de fondo</p>
           </div>
-          <button type="button" class="map-reset-btn" onclick="centrarMapaSorbas()">Centrar Sorbas</button>
+          <div class="map-actions">
+            <button type="button" class="map-reset-btn" onclick="centrarMapaSorbas()">Centrar Sorbas</button>
+          </div>
         </div>
         <div id="sorbasMap" class="map-container"></div>
       </section>
 
-      <!-- 6. Comparador gráfico de 2 o más estaciones (parte inferior de la pantalla principal) -->
+      <!-- 6. Comparador gráfico de 2 o más estaciones -->
       <section class="compare-section" id="compareSection">
         <div class="section-head">
           <div>
@@ -1283,10 +1369,10 @@
     let chartInstance = null;
     let activeTouchIndex = null;
 
-    /* Estado del Mapa y del Comparador */
     let leafletMap = null;
     let markersLayer = null;
-    let compareSelectedIds = ["ISORBA2", "ISORBA7"]; // Sorbas y Los Llanos de Gacía Alto por defecto
+    let mapBoundsFitted = false;
+    let compareSelectedIds = ["ISORBA2", "ISORBA7"];
     let compareMetric = "temp";
     let compareChartInstance = null;
 
@@ -1295,25 +1381,25 @@
       "#7c3aed", "#0891b2", "#db2777", "#4f46e5"
     ];
 
-    /* Coordenadas geográficas del término municipal de Sorbas y sus pedanías */
+    /* Coordenadas geográficas exactas de los núcleos y pedanías de Sorbas (Almería) */
     const COORDENADAS_SORBAS = {
-      "ISORBA2":     { lat: 37.0976, lon: -2.1235 }, // Sorbas
-      "ISORBAS2":    { lat: 37.0928, lon: -2.1310 }, // El Puntal
-      "ISORBA9":     { lat: 37.1155, lon: -2.1480 }, // Los Andreses
-      "ISORBA24":    { lat: 37.1310, lon: -2.1190 }, // El Granadino
-      "ISORBA23":    { lat: 37.1455, lon: -2.1620 }, // Gacia Bajo
-      "ISORBA18":    { lat: 37.0390, lon: -2.0785 }, // Gafarillos
-      "ISORBA16":    { lat: 37.0745, lon: -2.1640 }, // La Herradura
-      "ISORBA17":    { lat: 37.0680, lon: -2.1045 }, // La Huelga
-      "ISORBA15":    { lat: 37.1380, lon: -2.0890 }, // La Mela
-      "ISORBA20":    { lat: 37.1480, lon: -2.0540 }, // Los Castaños
-      "ISORBA13":    { lat: 37.1085, lon: -2.1590 }, // Los Feos
-      "ISORBA4":     { lat: 37.1120, lon: -2.1340 }, // Los Guapos
-      "ISORBA7":     { lat: 37.1585, lon: -2.1760 }, // Los Llanos de Gacía Alto
-      "IANDALUC124": { lat: 37.1012, lon: -2.0795 }, // Los Molinos de Río Aguas
-      "ISORBA19":    { lat: 37.0815, lon: -2.1420 }, // Los Pérez
-      "ISORBA26":    { lat: 37.1245, lon: -2.0690 }, // Peñas Negras
-      "ISORBA22":    { lat: 37.1195, lon: -2.1030 }  // Rabía
+      "ISORBA2":     { lat: 37.0977, lon: -2.1235 }, // Sorbas casco urbano
+      "ISORBAS2":    { lat: 37.0935, lon: -2.1318 }, // El Puntal
+      "ISORBA9":     { lat: 37.1365, lon: -2.1558 }, // Los Andreses
+      "ISORBA24":    { lat: 37.1292, lon: -2.1185 }, // El Granadino
+      "ISORBA23":    { lat: 37.1475, lon: -2.1642 }, // Gacía Bajo
+      "ISORBA18":    { lat: 37.0398, lon: -2.0788 }, // Gafarillos
+      "ISORBA16":    { lat: 37.0718, lon: -2.1655 }, // La Herradura
+      "ISORBA17":    { lat: 37.0672, lon: -2.1048 }, // La Huelga
+      "ISORBA15":    { lat: 37.1395, lon: -2.0885 }, // La Mela
+      "ISORBA20":    { lat: 37.1492, lon: -2.0535 }, // Los Castaños
+      "ISORBA13":    { lat: 37.1188, lon: -2.1562 }, // Los Feos
+      "ISORBA4":     { lat: 37.1105, lon: -2.1345 }, // Los Guapos
+      "ISORBA7":     { lat: 37.1592, lon: -2.1765 }, // Los Llanos de Gacía Alto
+      "IANDALUC124": { lat: 37.1014, lon: -2.0792 }, // Los Molinos de Río Aguas
+      "ISORBA19":    { lat: 37.0812, lon: -2.1415 }, // Los Pérez
+      "ISORBA26":    { lat: 37.1248, lon: -2.0685 }, // Peñas Negras
+      "ISORBA22":    { lat: 37.1202, lon: -2.1028 }  // Rabía
     };
 
     const COUNTER_NS = "meteosorbas-observatorio-v1";
@@ -1617,7 +1703,7 @@
       renderizarEstaciones();
     }
 
-    function seleccionarParametroDesdeKPI(metric) {
+    function seleccionarParametroDesdeTablaTop(metric) {
       registrarInteraccion();
       sortMetric = metric;
       actualizarChipActivo(metric);
@@ -1656,6 +1742,7 @@
 
     function generarSimulacion() {
       const ahora = new Date();
+      const horaTxt = ahora.toTimeString().slice(0, 5);
       const estaciones = FALLBACK_STATIONS.map((s, i) => {
         const baseTemp = 10.5 + (i % 5) * 0.8 - (i * 0.15);
         return {
@@ -1663,12 +1750,16 @@
           online: true,
           temp: Number(baseTemp.toFixed(1)),
           temp_max: Number((baseTemp + 4.3).toFixed(1)),
+          hora_temp_max: "15:10",
           temp_min: Number((baseTemp - 3.6).toFixed(1)),
+          hora_temp_min: "07:25",
           hum: 56 + (i * 4) % 28,
           viento: Number((5 + (i * 2.3) % 15).toFixed(1)),
           racha: Number((12 + (i * 3.1) % 24).toFixed(1)),
+          hora_racha_max: "14:40",
           lluvia: 0.0,
           intensidad_lluvia: 0.0,
+          hora_intensidad_max: "--:--",
           presion: Number((1018.8 - i * 0.6).toFixed(1)),
           prediccion_24h: construirPrediccionSimulada(baseTemp, i)
         };
@@ -1697,7 +1788,7 @@
       return {
         simulado: true,
         foto_fondo: DEFAULT_BG,
-        actualizado_texto: ahora.toTimeString().slice(0, 5),
+        actualizado_texto: horaTxt,
         estaciones,
         historial
       };
@@ -1764,6 +1855,7 @@
     }
 
     function sanearLecturas(datos) {
+      const horaDef = datos.actualizado_texto || "--:--";
       (datos.estaciones || []).forEach(e => {
         ["temp", "temp_max", "temp_min"].forEach(k => {
           if (typeof e[k] === "number" && (e[k] < -20 || e[k] > 52)) {
@@ -1773,6 +1865,10 @@
         if (e.intensidad_lluvia === undefined || e.intensidad_lluvia === null) {
           e.intensidad_lluvia = 0.0;
         }
+        if (!e.hora_temp_max) e.hora_temp_max = horaDef;
+        if (!e.hora_temp_min) e.hora_temp_min = horaDef;
+        if (!e.hora_racha_max) e.hora_racha_max = horaDef;
+        if (!e.hora_intensidad_max) e.hora_intensidad_max = (e.intensidad_lluvia > 0 ? horaDef : "--:--");
       });
       if (datos.historial) {
         Object.keys(datos.historial).forEach(eid => {
@@ -1810,52 +1906,91 @@
       renderizarTodo();
     }
 
-    function renderizarResumen(estaciones) {
+    /* 1. Tabla con los 5 Datos Top del Día: Máxima, Mínima, Racha, Lluvia (sin hora, día completo) e Intensidad */
+    function renderizarTablaTopDia(estaciones) {
       const validas = estaciones.filter(e => e.temp !== null && e.temp !== undefined);
       if (!validas.length) return;
 
       const maxT = validas.reduce((a, b) => ((b.temp_max ?? b.temp) > (a.temp_max ?? a.temp) ? b : a));
       const minT = validas.reduce((a, b) => ((b.temp_min ?? b.temp) < (a.temp_min ?? a.temp) ? b : a));
-      const maxV = validas.reduce((a, b) => ((b.racha ?? b.viento ?? 0) > (a.racha ?? a.viento ?? 0) ? b : a));
-      const maxInt = validas.reduce((a, b) => ((b.intensidad_lluvia ?? 0) > (a.intensidad_lluvia ?? 0) ? b : a));
-      const maxLluviaHoy = validas.reduce((a, b) => ((b.lluvia ?? 0) > (a.lluvia ?? 0) ? b : a));
+      const maxV = validas.reduce((a, b) => ((b.racha_max_dia ?? b.racha ?? b.viento ?? 0) > (a.racha_max_dia ?? a.racha ?? a.viento ?? 0) ? b : a));
+      const maxLluvia = validas.reduce((a, b) => ((b.lluvia ?? 0) > (a.lluvia ?? 0) ? b : a));
+      const maxInt = validas.reduce((a, b) => ((b.intensidad_max_dia ?? b.intensidad_lluvia ?? 0) > (a.intensidad_max_dia ?? a.intensidad_lluvia ?? 0) ? b : a));
 
-      const intVal = maxInt.intensidad_lluvia ?? 0;
-      const lluviaVal = maxLluviaHoy.lluvia ?? 0;
-      const cuartoBloque = intVal > 0
-        ? `
-          <div class="kpi" onclick="seleccionarParametroDesdeKPI('intensidad_lluvia')">
-            <div class="kpi-top"><span>Intensidad lluvia</span><span style="color:var(--rain)">⚡</span></div>
-            <div class="kpi-val" style="color:var(--rain)">${intVal.toFixed(1)} <small style="font-size:0.75rem;font-family:DM Sans">mm/h</small></div>
-            <div class="kpi-loc">${maxInt.nombre}</div>
-          </div>
-        `
-        : `
-          <div class="kpi" onclick="seleccionarParametroDesdeKPI('lluvia')">
-            <div class="kpi-top"><span>Lluvia / Intensidad</span><span style="color:var(--rain)">☂</span></div>
-            <div class="kpi-val" style="color:var(--rain)">${lluviaVal.toFixed(1)} <small style="font-size:0.75rem;font-family:DM Sans">mm</small></div>
-            <div class="kpi-loc">${lluviaVal > 0 ? maxLluviaHoy.nombre : "Sin precipitación"}</div>
-          </div>
-        `;
+      const valMaxT = (maxT.temp_max ?? maxT.temp).toFixed(1) + " °C";
+      const valMinT = (minT.temp_min ?? minT.temp).toFixed(1) + " °C";
+      const valRacha = (maxV.racha_max_dia ?? maxV.racha ?? maxV.viento ?? 0).toFixed(1) + " km/h";
+      const lluviaNum = maxLluvia.lluvia ?? 0;
+      const valLluvia = lluviaNum.toFixed(1) + " mm";
+      const intNum = maxInt.intensidad_max_dia ?? maxInt.intensidad_lluvia ?? 0;
+      const valInt = intNum.toFixed(1) + " mm/h";
 
-      document.getElementById("summaryGrid").innerHTML = `
-        <div class="kpi" onclick="seleccionarParametroDesdeKPI('temp_max')">
-          <div class="kpi-top"><span>Máxima hoy</span><span style="color:var(--warm)">▲</span></div>
-          <div class="kpi-val" style="color:var(--warm)">${(maxT.temp_max ?? maxT.temp).toFixed(1)} °C</div>
-          <div class="kpi-loc">${maxT.nombre}</div>
-        </div>
-        <div class="kpi" onclick="seleccionarParametroDesdeKPI('temp_min')">
-          <div class="kpi-top"><span>Mínima hoy</span><span style="color:var(--cold)">▼</span></div>
-          <div class="kpi-val" style="color:var(--cold)">${(minT.temp_min ?? minT.temp).toFixed(1)} °C</div>
-          <div class="kpi-loc">${minT.nombre}</div>
-        </div>
-        <div class="kpi" onclick="seleccionarParametroDesdeKPI('racha')">
-          <div class="kpi-top"><span>Racha máx. hoy</span><span>≋</span></div>
-          <div class="kpi-val">${(maxV.racha ?? maxV.viento ?? 0).toFixed(1)} <small style="font-size:0.75rem;font-family:DM Sans">km/h</small></div>
-          <div class="kpi-loc">${maxV.nombre}</div>
-        </div>
-        ${cuartoBloque}
-      `;
+      const filas = [
+        {
+          metric: "temp_max",
+          nombre: "Máxima",
+          color: "var(--warm)",
+          bg: "var(--warm-bg)",
+          svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>`,
+          estacion: maxT.nombre,
+          valor: valMaxT,
+          hora: maxT.hora_temp_max || "--:--"
+        },
+        {
+          metric: "temp_min",
+          nombre: "Mínima",
+          color: "var(--cold)",
+          bg: "var(--cold-bg)",
+          svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>`,
+          estacion: minT.nombre,
+          valor: valMinT,
+          hora: minT.hora_temp_min || "--:--"
+        },
+        {
+          metric: "racha",
+          nombre: "Racha",
+          color: "#6d28d9",
+          bg: "#f5f3ff",
+          svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>`,
+          estacion: maxV.nombre,
+          valor: valRacha,
+          hora: maxV.hora_racha_max || "--:--"
+        },
+        {
+          metric: "lluvia",
+          nombre: "Lluvia",
+          color: "var(--rain)",
+          bg: "var(--rain-bg)",
+          svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></svg>`,
+          estacion: lluviaNum > 0 ? maxLluvia.nombre : "Sin lluvia",
+          valor: valLluvia,
+          hora: "—"
+        },
+        {
+          metric: "intensidad_lluvia",
+          nombre: "Intensidad",
+          color: "#0284c7",
+          bg: "#e0f2fe",
+          svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+          estacion: intNum > 0 ? maxInt.nombre : "Sin lluvia",
+          valor: valInt,
+          hora: intNum > 0 ? (maxInt.hora_intensidad_max || "--:--") : "--:--"
+        }
+      ];
+
+      document.getElementById("topDayTableBody").innerHTML = filas.map(f => `
+        <tr onclick="seleccionarParametroDesdeTablaTop('${f.metric}')">
+          <td>
+            <span class="param-cell">
+              <span class="param-ico" style="background:${f.bg}; color:${f.color}">${f.svg}</span>
+              <span>${f.nombre}</span>
+            </span>
+          </td>
+          <td class="top-station-cell">${f.estacion}</td>
+          <td class="num top-val-cell" style="color:${f.color}">${f.valor}</td>
+          <td class="num"><span class="top-hour-pill">${f.hora}</span></td>
+        </tr>
+      `).join("");
     }
 
     function obtenerListaOrdenada() {
@@ -1994,41 +2129,75 @@
       }).join("");
     }
 
-    /* 5. Mapa del término municipal de Sorbas con zoom exacto y colores sincronizados */
+    /* 5. Mapa interactivo del término municipal de Sorbas con capas intercambiables */
+    function obtenerCoordenadasEstacion(e) {
+      if (typeof e.lat === "number" && typeof e.lon === "number" && e.lat > 36 && e.lat < 38) {
+        return { lat: e.lat, lon: e.lon };
+      }
+      return COORDENADAS_SORBAS[e.id] || null;
+    }
+
     function centrarMapaSorbas() {
       if (!leafletMap) return;
-      const boundsSorbas = L.latLngBounds([
-        [37.032, -2.185],
-        [37.166, -2.045]
-      ]);
-      leafletMap.fitBounds(boundsSorbas, { padding: [18, 18], maxZoom: 13 });
+      const puntos = (appData?.estaciones || [])
+        .map(obtenerCoordenadasEstacion)
+        .filter(Boolean)
+        .map(c => [c.lat, c.lon]);
+
+      if (puntos.length >= 2) {
+        leafletMap.fitBounds(L.latLngBounds(puntos), { padding: [28, 28], maxZoom: 13 });
+      } else {
+        leafletMap.setView([37.0977, -2.1235], 12);
+      }
     }
 
     function renderizarMapaSorbas(lista, minDinamico, maxDinamico) {
       const meta = obtenerMetaParametro(sortMetric);
-      document.getElementById("mapSubtitle").textContent = `Visualizando ${meta.titulo} · Toca un marcador para abrir su gráfica`;
+      document.getElementById("mapSubtitle").textContent = `Visualizando ${meta.titulo} · Usa el icono superior derecho del mapa para cambiar la capa de fondo`;
 
       if (!window.L) return;
 
       if (!leafletMap) {
+        const capaRelieve = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+          maxZoom: 17,
+          attribution: "OpenTopoMap"
+        });
+        const capaSatelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 18,
+          attribution: "Esri Satélite"
+        });
+        const capaCallejero = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "OpenStreetMap"
+        });
+        const capaClara = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          maxZoom: 18,
+          attribution: "Carto"
+        });
+
         leafletMap = L.map("sorbasMap", {
+          center: [37.0977, -2.1235],
+          zoom: 12,
+          layers: [capaRelieve],
           zoomControl: true,
-          attributionControl: false,
           scrollWheelZoom: false
         });
 
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-          maxZoom: 18
-        }).addTo(leafletMap);
+        const capasBase = {
+          "Relieve / Topográfico": capaRelieve,
+          "Satélite / Ortofoto": capaSatelite,
+          "Callejero / Carreteras": capaCallejero,
+          "Mapa Claro": capaClara
+        };
+        L.control.layers(capasBase, null, { position: "topright", collapsed: true }).addTo(leafletMap);
 
         markersLayer = L.layerGroup().addTo(leafletMap);
-        centrarMapaSorbas();
       }
 
       markersLayer.clearLayers();
 
       lista.forEach(e => {
-        const coords = (e.lat && e.lon) ? { lat: e.lat, lon: e.lon } : COORDENADAS_SORBAS[e.id];
+        const coords = obtenerCoordenadasEstacion(e);
         if (!coords) return;
 
         const val = e[sortMetric];
@@ -2053,9 +2222,17 @@
         marker.on("click", () => abrirDetalleEstacion(e.id));
         marker.addTo(markersLayer);
       });
+
+      if (!mapBoundsFitted) {
+        mapBoundsFitted = true;
+        setTimeout(() => {
+          leafletMap.invalidateSize();
+          centrarMapaSorbas();
+        }, 120);
+      }
     }
 
-    /* 6. Comparador gráfico de 2 o más estaciones en la parte inferior */
+    /* 6. Comparador gráfico de 2 o más estaciones */
     function renderizarChipsComparador() {
       const estaciones = appData.estaciones || [];
       const container = document.getElementById("compareStationChips");
@@ -2097,7 +2274,6 @@
 
       if (!compareSelectedIds.length) return;
 
-      // Construir eje de tiempos unificado a partir de las estaciones seleccionadas
       const estacionesSel = compareSelectedIds
         .map(id => (appData.estaciones || []).find(e => e.id === id))
         .filter(Boolean);
@@ -2299,7 +2475,7 @@
         window.history.pushState({}, "", window.location.pathname + window.location.search);
       }
       if (leafletMap) {
-        setTimeout(() => leafletMap.invalidateSize(), 60);
+        setTimeout(() => leafletMap.invalidateSize(), 80);
       }
     }
 
@@ -2523,7 +2699,7 @@
     }
 
     function renderizarTodo() {
-      renderizarResumen(appData.estaciones || []);
+      renderizarTablaTopDia(appData.estaciones || []);
       renderizarEstaciones();
       renderizarChipsComparador();
       renderizarGraficaComparativa();
