@@ -1,4 +1,4 @@
-import html as htmllib, json, re, time, urllib.request
+import html as htmllib, json, re, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
@@ -59,6 +59,25 @@ def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_
         best = min(cands, key=lambda x: (x[0], hora_a_min(x[1])))
     return best[0], (best[1] or "--:--")
 
+def extraer_imagen_estacion(html, eid):
+    # Buscar fotografías reales de la estación en AMETSE descartando logos, iconos y gráficos meteorológicos
+    descartar = ("logo", "icono", "icon", "banner", "bandera", "flag", "header", "cabecera", "sprite", "wunder", "aemet", "ametse", "tiempo/", "weather/")
+    candidatas = []
+    for src in re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', html, re.I):
+        low = src.lower()
+        if not any(low.endswith(ext) for ext in (".jpg", ".jpeg", ".png", ".webp")):
+            continue
+        if any(bad in low for bad in descartar):
+            continue
+        url_abs = urllib.parse.urljoin("https://redmeteo.ametse.org/", src)
+        # Priorizar imágenes que contengan el ID de la estación o carpetas de fotos/estaciones
+        peso = 2 if (eid.lower() in low or "foto" in low or "estacion" in low or "img_est" in low) else 1
+        candidatas.append((peso, url_abs))
+    if not candidatas:
+        return None
+    candidatas.sort(key=lambda x: x[0], reverse=True)
+    return candidatas[0][1]
+
 def prediccion_24h(alt):
     elev = f"&elevation={int(alt)}" if alt is not None else ""
     url = f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Europe%2FMadrid&forecast_days=2{elev}"
@@ -93,13 +112,13 @@ def leer_estacion(est):
                 raw_html = r.read().decode("iso-8859-1", errors="ignore")
 
             html = htmllib.unescape(raw_html)
+            img_est = est.get("imagen") or extraer_imagen_estacion(html, eid)
             sin_js = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', html, flags=re.I | re.S)
             txt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', sin_js)).strip()
 
             m_hr_est = re.search(r'\d{2}/\d{2}/\d{4}\s+(\d{2}:\d{2})', txt)
             hora_est = m_hr_est.group(1) if m_hr_est else None
 
-            # 1. Temperatura y humedad actuales (en AMETSE van sin barra '/' entre ambas: "12.5 ºC 64.0 %")
             temp, hum = None, None
             m_act = re.search(r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s+([0-9]+(?:[.,][0-9]+)?)\s*%', txt, re.I)
             if m_act:
@@ -116,7 +135,6 @@ def leer_estacion(est):
             if hum is None:
                 hum = num(html, [r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)'], lo=0, hi=100)
 
-            # 2. Máximas y mínimas de temperatura y humedad (llevan barra '/': "12.5 ºC / 65.0 %  3.7 ºC / 40.0 %")
             tmax, h_tmax, tmin, h_tmin, hmax, h_hmax, hmin, h_hmin = None, None, None, None, None, None, None, None
             pares_ext = re.findall(
                 r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?(\d{2}:\d{2})\)?)?',
@@ -131,7 +149,6 @@ def leer_estacion(est):
                 if valido(v_t): tmin, h_tmin = v_t, hr
                 if v_h is not None and 0 <= v_h <= 100: hmin, h_hmin = v_h, hr
 
-            # 3. Viento y racha ("0 km/h SO 0.3 | 9.3 km/h" o "12.5 km/h SO 24.0 km/h")
             viento, racha, h_racha = None, None, None
             m_vr = re.search(
                 r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[A-Z]{1,3}\s+(?:[0-9.,]+\s*\|\s*)?([0-9]+(?:[.,][0-9]+)?)\s*km/h(?:\s*\(?(\d{2}:\d{2})\)?)?',
@@ -166,6 +183,7 @@ def leer_estacion(est):
                 "id": eid, "nombre": est["nombre"], "zona": est.get("zona", "Sorbas"),
                 "altitud": int(round(alt)) if alt is not None else None,
                 "lat": est.get("lat"), "lon": est.get("lon"), "online": online,
+                "imagen": img_est,
                 "hora_estacion": hora_est,
                 "temp": round(temp, 1) if online else None,
                 "_web": {
@@ -185,6 +203,7 @@ def leer_estacion(est):
             ultimo_err = str(e)
     return {"id": eid, "nombre": est["nombre"], "zona": est.get("zona", "Sorbas"),
             "altitud": est.get("altitud"), "lat": est.get("lat"), "lon": est.get("lon"),
+            "imagen": est.get("imagen"),
             "online": False, "intensidad_lluvia": 0.0, "lluvia_anual": 0.0, "error": ultimo_err}
 
 def main():
@@ -208,6 +227,8 @@ def main():
     for r in res:
         eid = r["id"]
         ant = prev_est.get(eid, {})
+        if not r.get("imagen") and ant.get("imagen"):
+            r["imagen"] = ant["imagen"]
         web = r.pop("_web", {})
         hora_reg = r.get("hora_estacion") or hora_bot
         marca = f"{hoy} {hora_reg}"
