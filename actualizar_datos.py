@@ -37,39 +37,43 @@ def hora_a_min(h):
 
 def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_web=None, hora_web=None, val_prev=None, hora_prev=None, solo_positivo=False):
     cands = []
+    # 1. Registros reales del historial minutal de hoy
     for p in p_hoy:
         v = p.get(campo)
         hr = p.get("t", "")[-5:]
         if v is not None and ":" in hr and hr != "--:--" and (not solo_positivo or v > 0):
             cands.append((v, hr))
 
+    # 2. Lectura instantánea actual
     if val_act is not None and (not solo_positivo or val_act > 0):
         h_a = hora_prev if (val_prev is not None and abs(val_prev - val_act) < 0.01 and hora_prev and hora_prev != "--:--") else hora_act
         if h_a and ":" in h_a and h_a != "--:--":
             cands.append((val_act, h_a))
 
+    # 3. Extremo publicado por AMETSE: prioridad a hora explícita de AMETSE, luego hora previa congelada,
+    #    y si es la primera vez que se detecta hoy, fijar hora_act para congelarla en las siguientes lecturas.
     if val_web is not None and (not solo_positivo or val_web > 0):
         if hora_web and ":" in hora_web and hora_web != "--:--":
             cands.append((val_web, hora_web))
         elif val_prev is not None and abs(val_prev - val_web) < 0.01 and hora_prev and hora_prev != "--:--":
             cands.append((val_web, hora_prev))
-        else:
-            cands.append((val_web, "--:--"))
+        elif hora_act and ":" in hora_act and hora_act != "--:--":
+            cands.append((val_web, hora_act))
 
     if not cands:
         return (0.0, "--:--") if solo_positivo else (None, None)
 
     best_val = max(x[0] for x in cands) if modo == "max" else min(x[0] for x in cands)
 
+    # Si el extremo coincide con el que ya teníamos guardado hoy con hora válida, conservar su hora original
     if val_prev is not None and abs(best_val - val_prev) < 0.01 and hora_prev and hora_prev != "--:--" and not hora_web:
         return best_val, hora_prev
 
-    mejores = [x for x in cands if abs(x[0] - best_val) < 0.01]
-    con_hora = [x for x in mejores if x[1] and x[1] != "--:--"]
-    if con_hora:
-        best = min(con_hora, key=lambda x: hora_a_min(x[1]))
+    mejores = [x for x in cands if abs(x[0] - best_val) < 0.01 and x[1] and x[1] != "--:--"]
+    if mejores:
+        best = min(mejores, key=lambda x: hora_a_min(x[1]))
         return best[0], best[1]
-    return best_val, "--:--"
+    return best_val, (hora_act or "--:--")
 
 def extraer_imagen_estacion(html, eid):
     descartar = ("logo", "icono", "icon", "banner", "bandera", "flag", "header", "cabecera", "sprite", "wunder", "aemet", "tiempo/", "weather/", "favicon", "boton", "button")
@@ -141,11 +145,9 @@ def leer_estacion(est):
             m_hr_est = re.search(r'\d{2}/\d{2}/\d{4}\s+([0-2]\d:[0-5]\d)', txt)
             hora_est = m_hr_est.group(1) if m_hr_est else None
 
-            # 1. Temperatura y humedad actuales (priorizar clases CSS y luego el primer par sin barra '/')
             temp = num(sin_js, [r'class=["\']?Temperatura["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
             hum = num(sin_js, [r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)'], lo=0, hi=100)
 
-            # Eliminar los bloques "XX.X ºC / YY.Y %" del texto para aislar sin ambigüedad los valores actuales
             txt_sin_pares = re.sub(r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%', ' ', txt, flags=re.I)
             if temp is None:
                 temp = num(txt_sin_pares, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C'], lo=-20, hi=52)
@@ -160,7 +162,6 @@ def leer_estacion(est):
                         return m_h.group(1)
                 return None
 
-            # 2. Máximas y mínimas ("12.5 ºC / 65.0 %  3.7 ºC / 40.0 %")
             tmax, h_tmax, tmin, h_tmin, hmax, h_hmax, hmin, h_hmin = None, None, None, None, None, None, None, None
             pares_ext = re.findall(
                 r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
@@ -177,7 +178,6 @@ def leer_estacion(est):
                 if valido(v_t): tmin, h_tmin = v_t, hr
                 if v_h is not None and 0 <= v_h <= 100: hmin, h_hmin = v_h, hr
 
-            # 3. Viento y racha ("0 km/h SO 0.3 | 9.3 km/h" o "12.5 km/h SO 24.0 km/h")
             viento, racha, h_racha = None, None, None
             m_vr = re.search(
                 r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[A-Z]{1,3}\s+(?:[0-9.,]+\s*\|\s*)?([0-9]+(?:[.,][0-9]+)?)\s*km/h(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
