@@ -1,6 +1,6 @@
 {
-  "actualizado_iso": "2026-12-13T08:02:54.475683+00:00",
-  "actualizado_texto": "09:02",
+  "actualizado_iso": "2026-12-13T08:21:14.874171+00:00",
+  "actualizado_texto": "09:21",
   "foto_fecha": "2026-12-13",
   "foto_fondo": "https://conociendosorbas.com/wp-content/uploads/2026/03/LG8_3245.webp",
   "estaciones": [
@@ -9,16 +9,16 @@
       "nombre": "Sorbas",
       "zona": "Núcleo",
       "altitud": 409,
-      "lat": 37.0977,
-      "lon": -2.1235,
+      "lat": 37.099,
+      "lon": -2.132,
       "online": true,
-      "temp": 5.0,
+      "temp": 6.1,
       "hum": null,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1024.4,
+      "presion": 1024.8,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -76,8 +76,8 @@
           }
         ]
       },
-      "temp_max": 5.2,
-      "hora_temp_max": "03:38",
+      "temp_max": 6.1,
+      "hora_temp_max": "09:21",
       "temp_min": 4.0,
       "hora_temp_min": "07:41",
       "racha_max_dia": 0.0,
@@ -90,16 +90,16 @@
       "nombre": "El Puntal",
       "zona": "Pedanías",
       "altitud": 395,
-      "lat": 37.0935,
-      "lon": -2.1318,
+      "lat": 37.163,
+      "lon": -2.13,
       "online": true,
-      "temp": 8.1,
+      "temp": 10.7,
       "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 967.9,
+      "presion": 968.0,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -157,8 +157,8 @@
           }
         ]
       },
-      "temp_max": 8.1,
-      "hora_temp_max": "09:02",
+      "temp_max": 10.7,
+      "hora_temp_max": "09:21",
       "temp_min": 5.3,
       "hora_temp_min": "08:28",
       "racha_max_dia": null,
@@ -171,16 +171,16 @@
       "nombre": "Los Andreses",
       "zona": "Pedanías",
       "altitud": 430,
-      "lat": 37.1365,
-      "lon": -2.1558,
+      "lat": 37.149,
+      "lon": -2.082,
       "online": true,
-      "temp": 9.2,
+      "temp": 10.9,
       "hum": null,
-      "viento": null,
+      "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1008.4,
+      "presion": 1008.6,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -238,8 +238,8 @@
           }
         ]
       },
-      "temp_max": 9.6,
-      "hora_temp_max": "08:44",
+      "temp_max": 10.9,
+      "hora_temp_max": "09:21",
       "temp_min": 7.5,
       "hora_temp_min": "05:28",
       "racha_max_dia": 0.0,
@@ -252,10 +252,10 @@
       "nombre": "El Granadino",
       "zona": "Pedanías",
       "altitud": 460,
-      "lat": 37.1292,
-      "lon": -2.1185,
+      "lat": 37.046,
+      "lon": -1.997,
       "online": true,
-      "temp": 10.0,
+      "temp": 11.1,
       "hum": null,
       "viento": null,
       "racha": null,
@@ -319,8 +319,8 @@
           }
         ]
       },
-      "temp_max": 10.0,
-      "hora_temp_max": "09:02",
+      "temp_max": 11.1,
+      "hora_temp_max": "09:21",
       "temp_min": 7.8,
       "hora_temp_min": "05:28",
       "racha_max_dia": null,
@@ -330,19 +330,19 @@
     },
     {
       "id": "ISORBA23",
-      "nombre": "Gacia Bajo",
+      "nombre": "Gacía Bajo",
       "zona": "Pedanías",
       "altitud": 510,
-      "lat": 37.1475,
-      "lon": -2.1642,
+      "lat": 37.071,
+      "lon": -2.011,
       "online": true,
-      "temp": 9.7,
+      "temp": 11.6,
       "hum": null,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1018.3,
+      "presion": 1018.5,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -400,8 +400,8 @@
           }
         ]
       },
-      "temp_max": 9.7,
-      "hora_temp_max": "09:02",
+      "temp_max": 11.6,
+      "hora_temp_max": "09:21",
       "temp_min": 8.1,
       "hora_temp_min": "07:41",
       "racha_max_dia": 0.4,
@@ -414,16 +414,16 @@
       "nombre": "Gafarillos",
       "zona": "Pedanías",
       "altitud": 295,
-      "lat": 37.0398,
-      "lon": -2.0788,
+      "lat": 37.057,
+      "lon": -2.02,
       "online": true,
-      "temp": 8.1,
+      "temp": 9.7,
       "hum": null,
-      "viento": 0.0,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1025.5,
+      "presion": 1025.6,
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -481,8 +481,8 @@
           }
         ]
       },
-      "temp_max": 8.1,
-      "hora_temp_max": "09:02",
+      "temp_max": 9.7,
+      "hora_temp_max": "09:21",
       "temp_min": 5.2,
       "hora_temp_min": "07:41",
       "racha_max_dia": 0.0,
@@ -495,16 +495,16 @@
       "nombre": "La Herradura",
       "zona": "Pedanías",
       "altitud": 360,
-      "lat": 37.0718,
-      "lon": -2.1655,
+      "lat": 37.056,
+      "lon": -2.004,
       "online": true,
-      "temp": 7.0,
+      "temp": 8.5,
       "hum": null,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1018.3,
+      "presion": 1018.7,
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -562,8 +562,8 @@
           }
         ]
       },
-      "temp_max": 8.3,
-      "hora_temp_max": "01:09",
+      "temp_max": 8.5,
+      "hora_temp_max": "09:21",
       "temp_min": 6.0,
       "hora_temp_min": "08:28",
       "racha_max_dia": 0.0,
@@ -576,16 +576,16 @@
       "nombre": "La Huelga",
       "zona": "Pedanías",
       "altitud": 330,
-      "lat": 37.0672,
-      "lon": -2.1048,
+      "lat": 37.114,
+      "lon": -2.013,
       "online": true,
-      "temp": 7.6,
+      "temp": 8.3,
       "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1008.8,
+      "presion": 1009.0,
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -657,16 +657,16 @@
       "nombre": "La Mela",
       "zona": "Pedanías",
       "altitud": 485,
-      "lat": 37.1395,
-      "lon": -2.0885,
+      "lat": 37.165,
+      "lon": -2.11,
       "online": true,
-      "temp": 8.9,
+      "temp": 11.3,
       "hum": null,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1020.6,
+      "presion": 1021.1,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -724,8 +724,8 @@
           }
         ]
       },
-      "temp_max": 8.9,
-      "hora_temp_max": "09:02",
+      "temp_max": 11.3,
+      "hora_temp_max": "09:21",
       "temp_min": 5.3,
       "hora_temp_min": "01:55",
       "racha_max_dia": 0.0,
@@ -738,10 +738,10 @@
       "nombre": "Los Castaños",
       "zona": "Pedanías",
       "altitud": 540,
-      "lat": 37.1492,
-      "lon": -2.0535,
+      "lat": 37.147,
+      "lon": -2.049,
       "online": true,
-      "temp": 7.2,
+      "temp": 8.3,
       "hum": null,
       "viento": null,
       "racha": null,
@@ -805,8 +805,8 @@
           }
         ]
       },
-      "temp_max": 7.2,
-      "hora_temp_max": "09:02",
+      "temp_max": 8.3,
+      "hora_temp_max": "09:21",
       "temp_min": 5.3,
       "hora_temp_min": "07:41",
       "racha_max_dia": null,
@@ -819,16 +819,16 @@
       "nombre": "Los Feos",
       "zona": "Pedanías",
       "altitud": 415,
-      "lat": 37.1188,
-      "lon": -2.1562,
+      "lat": 37.016,
+      "lon": -2.029,
       "online": true,
-      "temp": 10.9,
+      "temp": 12.2,
       "hum": null,
-      "viento": null,
+      "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 996.0,
+      "presion": 996.3,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -886,8 +886,8 @@
           }
         ]
       },
-      "temp_max": 11.8,
-      "hora_temp_max": "07:41",
+      "temp_max": 12.2,
+      "hora_temp_max": "09:21",
       "temp_min": 8.2,
       "hora_temp_min": "00:52",
       "racha_max_dia": 0.0,
@@ -900,16 +900,16 @@
       "nombre": "Los Guapos",
       "zona": "Pedanías",
       "altitud": 420,
-      "lat": 37.1105,
-      "lon": -2.1345,
+      "lat": 37.095,
+      "lon": -2.157,
       "online": true,
-      "temp": 5.0,
+      "temp": 7.6,
       "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1016.3,
+      "presion": 1016.4,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -967,8 +967,8 @@
           }
         ]
       },
-      "temp_max": 6.1,
-      "hora_temp_max": "00:52",
+      "temp_max": 7.6,
+      "hora_temp_max": "09:21",
       "temp_min": 4.3,
       "hora_temp_min": "05:28",
       "racha_max_dia": 0.0,
@@ -981,16 +981,16 @@
       "nombre": "Los Llanos de Gacía Alto",
       "zona": "Pedanías",
       "altitud": 620,
-      "lat": 37.1592,
-      "lon": -2.1765,
+      "lat": 37.078,
+      "lon": -2.009,
       "online": true,
-      "temp": 10.4,
+      "temp": 12.4,
       "hum": null,
-      "viento": 0.0,
+      "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1020.6,
+      "presion": 1021.0,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -1048,8 +1048,8 @@
           }
         ]
       },
-      "temp_max": 10.4,
-      "hora_temp_max": "09:02",
+      "temp_max": 12.4,
+      "hora_temp_max": "09:21",
       "temp_min": 8.6,
       "hora_temp_min": "03:38",
       "racha_max_dia": 0.0,
@@ -1062,10 +1062,10 @@
       "nombre": "Los Molinos de Río Aguas",
       "zona": "Pedanías",
       "altitud": 265,
-      "lat": 37.1014,
-      "lon": -2.0792,
+      "lat": 37.09,
+      "lon": -2.075,
       "online": true,
-      "temp": 5.0,
+      "temp": 5.8,
       "hum": null,
       "viento": 0.0,
       "racha": null,
@@ -1143,16 +1143,16 @@
       "nombre": "Los Pérez",
       "zona": "Pedanías",
       "altitud": 380,
-      "lat": 37.0812,
-      "lon": -2.1415,
+      "lat": 37.151,
+      "lon": -2.074,
       "online": true,
-      "temp": 11.2,
+      "temp": 11.7,
       "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1030.8,
+      "presion": 1031.1,
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -1210,8 +1210,8 @@
           }
         ]
       },
-      "temp_max": 11.2,
-      "hora_temp_max": "09:02",
+      "temp_max": 11.7,
+      "hora_temp_max": "09:21",
       "temp_min": 9.3,
       "hora_temp_min": "00:52",
       "racha_max_dia": null,
@@ -1224,16 +1224,16 @@
       "nombre": "Peñas Negras",
       "zona": "Pedanías",
       "altitud": 490,
-      "lat": 37.1248,
-      "lon": -2.0685,
+      "lat": 37.049,
+      "lon": -2.041,
       "online": true,
-      "temp": 3.2,
+      "temp": 5.3,
       "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1023.6,
+      "presion": 1023.8,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -1291,8 +1291,8 @@
           }
         ]
       },
-      "temp_max": 4.8,
-      "hora_temp_max": "01:09",
+      "temp_max": 5.3,
+      "hora_temp_max": "09:21",
       "temp_min": 2.3,
       "hora_temp_min": "07:41",
       "racha_max_dia": null,
@@ -1305,16 +1305,16 @@
       "nombre": "Rabía",
       "zona": "Pedanías",
       "altitud": 445,
-      "lat": 37.1202,
-      "lon": -2.1028,
+      "lat": 37.128,
+      "lon": -2.157,
       "online": true,
-      "temp": 7.5,
+      "temp": 8.8,
       "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1037.0,
+      "presion": 1037.4,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -1372,12 +1372,93 @@
           }
         ]
       },
-      "temp_max": 7.5,
-      "hora_temp_max": "09:02",
+      "temp_max": 8.8,
+      "hora_temp_max": "09:21",
       "temp_min": 5.1,
       "hora_temp_min": "05:28",
       "racha_max_dia": null,
       "hora_racha_max": null,
+      "intensidad_max_dia": 0.0,
+      "hora_intensidad_max": "--:--"
+    },
+    {
+      "id": "ILUBRN5",
+      "nombre": "El Pilar",
+      "zona": "Pedanías",
+      "altitud": 606,
+      "lat": 37.188,
+      "lon": -2.099,
+      "online": true,
+      "temp": 8.9,
+      "hum": null,
+      "viento": 0.0,
+      "racha": null,
+      "lluvia": 0.0,
+      "intensidad_lluvia": 0.0,
+      "presion": 1024.7,
+      "prediccion_24h": {
+        "code": 1,
+        "texto": "Poco nuboso",
+        "temp_min": 4.5,
+        "temp_max": 15.0,
+        "prob_lluvia": 0,
+        "tramos": [
+          {
+            "hora": "09:00",
+            "temp": 4.6,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "12:00",
+            "temp": 13.8,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "15:00",
+            "temp": 14.8,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "18:00",
+            "temp": 11.7,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "21:00",
+            "temp": 6.8,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "00:00",
+            "temp": 5.5,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "03:00",
+            "temp": 5.0,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "06:00",
+            "temp": 4.5,
+            "prob": 0,
+            "code": 0
+          }
+        ]
+      },
+      "temp_max": 8.9,
+      "hora_temp_max": "09:21",
+      "temp_min": 8.9,
+      "hora_temp_min": "09:21",
+      "racha_max_dia": 0.0,
+      "hora_racha_max": "09:21",
       "intensidad_max_dia": 0.0,
       "hora_intensidad_max": "--:--"
     }
@@ -1491,6 +1572,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1024.4
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 6.1,
+        "hum": null,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1024.8
       }
     ],
     "ISORBAS2": [
@@ -1532,6 +1623,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 967.9
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 10.7,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 968.0
       }
     ],
     "ISORBA9": [
@@ -1642,6 +1743,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1008.4
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 10.9,
+        "hum": null,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1008.6
       }
     ],
     "ISORBA24": [
@@ -1746,6 +1857,16 @@
       {
         "t": "13/12 09:02",
         "temp": 10.0,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1020.0
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 11.1,
         "hum": null,
         "viento": null,
         "racha": null,
@@ -1862,6 +1983,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1018.3
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 11.6,
+        "hum": null,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1018.5
       }
     ],
     "ISORBA18": [
@@ -1972,6 +2103,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1025.5
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 9.7,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1025.6
       }
     ],
     "ISORBA16": [
@@ -2082,6 +2223,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1018.3
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 8.5,
+        "hum": null,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1018.7
       }
     ],
     "ISORBA17": [
@@ -2192,6 +2343,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1008.8
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 8.3,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1009.0
       }
     ],
     "ISORBA15": [
@@ -2302,6 +2463,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1020.6
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 11.3,
+        "hum": null,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1021.1
       }
     ],
     "ISORBA20": [
@@ -2406,6 +2577,16 @@
       {
         "t": "13/12 09:02",
         "temp": 7.2,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1039.8
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 8.3,
         "hum": null,
         "viento": null,
         "racha": null,
@@ -2522,6 +2703,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 996.0
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 12.2,
+        "hum": null,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 996.3
       }
     ],
     "ISORBA4": [
@@ -2632,6 +2823,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1016.3
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 7.6,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1016.4
       }
     ],
     "ISORBA7": [
@@ -2742,6 +2943,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1020.6
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 12.4,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1021.0
       }
     ],
     "IANDALUC124": [
@@ -2846,6 +3057,16 @@
       {
         "t": "13/12 09:02",
         "temp": 5.0,
+        "hum": null,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1025.4
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 5.8,
         "hum": null,
         "viento": 0.0,
         "racha": null,
@@ -2962,6 +3183,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1030.8
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 11.7,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1031.1
       }
     ],
     "ISORBA26": [
@@ -3062,6 +3293,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1023.6
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 5.3,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1023.8
       }
     ],
     "ISORBA22": [
@@ -3162,6 +3403,28 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1037.0
+      },
+      {
+        "t": "13/12 09:21",
+        "temp": 8.8,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1037.4
+      }
+    ],
+    "ILUBRN5": [
+      {
+        "t": "13/12 09:21",
+        "temp": 8.9,
+        "hum": null,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1024.7
       }
     ]
   }
