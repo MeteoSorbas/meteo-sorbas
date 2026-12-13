@@ -34,6 +34,6 @@ jobs:
           git add datos.json
           if ! git diff --staged --quiet; then
             git commit -m "Actualización meteo $(date +'%H:%M')"
-            git pull --rebase origin main
+            git pull --rebase -X theirs origin main
             git push
           fi
