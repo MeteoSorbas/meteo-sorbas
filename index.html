@@ -180,6 +180,7 @@
       z-index: 3;
     }
 
+    /* 1. Cabecera de líderes de cada ranking diario */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -192,12 +193,15 @@
       border-radius: var(--radius-md);
       padding: 11px 12px;
       box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease;
     }
+    .kpi:active { transform: scale(0.98); }
     .kpi-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -219,6 +223,106 @@
       text-overflow: ellipsis;
     }
 
+    /* 2. Top 5 Ranking Diario (antes del selector de parámetro) */
+    .ranking-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .ranking-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ranking-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .ranking-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .ranking-toggle-btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--brand);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rk-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1.15fr) minmax(65px, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--rk-color, #cbd5e1);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .rk-row:active { background: #eff6ff; }
+    .rk-pos {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .rk-row:nth-child(1) .rk-pos {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 1px 0;
+    }
+    .rk-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rk-bar-wrap {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .rk-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--rk-color, #0f4c81);
+      transition: width 0.3s ease;
+    }
+    .rk-val {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: right;
+      min-width: 62px;
+    }
+
+    /* 3. Pastilla de elección de ranking y buscador */
     .controls-box {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -341,107 +445,7 @@
       border: 1px solid rgba(15, 23, 42, 0.15);
     }
 
-    /* Bloque de Ranking móvil inmediato */
-    .ranking-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 13px 14px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
-    }
-    .ranking-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .ranking-title {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .ranking-sub {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .ranking-toggle-btn {
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      color: var(--brand);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .ranking-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .rk-row {
-      display: grid;
-      grid-template-columns: 24px minmax(0, 1.15fr) minmax(70px, 1fr) auto;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 9px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border-left: 4px solid var(--rk-color, #cbd5e1);
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-    .rk-row:active, .rk-row.active-rk {
-      background: #eff6ff;
-    }
-    .rk-pos {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-align: center;
-    }
-    .rk-row:nth-child(1) .rk-pos {
-      background: #0f172a;
-      color: #ffffff;
-      border-radius: 6px;
-      padding: 1px 0;
-    }
-    .rk-name {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .rk-bar-wrap {
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-    }
-    .rk-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--rk-color, #0f4c81);
-      transition: width 0.3s ease;
-    }
-    .rk-val {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text-main);
-      text-align: right;
-      min-width: 54px;
-    }
-
+    /* 4. Tarjetas de estaciones */
     .cards-list {
       display: grid;
       grid-template-columns: 1fr;
@@ -458,10 +462,7 @@
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.25s ease;
     }
-    .st-card.active {
-      background: #f8fbff;
-      box-shadow: 0 0 0 2px #0f172a, var(--shadow-md);
-    }
+    .st-card:active { transform: scale(0.99); }
 
     .st-main-row {
       display: flex;
@@ -625,6 +626,13 @@
       font-weight: 700;
       color: var(--text-main);
     }
+    .st-tap-hint {
+      margin-top: 8px;
+      text-align: right;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--brand);
+    }
 
     .table-box {
       display: none;
@@ -652,28 +660,94 @@
       border-bottom: 1px solid #f1f5f9;
       white-space: nowrap;
     }
-    tr.active-row { background: #eff6ff; }
+
+    /* Página dedicada de estación individual (solo gráfica, sin resto de página inicial) */
+    .station-detail-page {
+      display: none;
+      min-height: 100vh;
+      background: var(--bg-page);
+      padding: 14px 12px 32px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    body.station-view-mode #homeView { display: none; }
+    body.station-view-mode .station-detail-page { display: block; }
+
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--brand);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .detail-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .detail-header-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .detail-header-card h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .detail-header-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .detail-now-temp {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--brand);
+    }
 
     .chart-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px 14px;
+      padding: 14px;
       box-shadow: var(--shadow-md);
     }
-    .chart-head { margin-bottom: 12px; }
-    .chart-head h2 {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-    .chart-head p { font-size: 0.78rem; color: var(--text-muted); }
 
     .hourly-fc-strip {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 8px 2px 12px;
+      padding: 4px 2px 12px;
       margin-bottom: 12px;
       border-bottom: 1px solid #f1f5f9;
       scrollbar-width: none;
@@ -697,7 +771,7 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 8px;
+      padding-bottom: 10px;
       margin-bottom: 10px;
       scrollbar-width: none;
     }
@@ -706,10 +780,10 @@
       background: var(--bg-page);
       border: 1px solid var(--border);
       color: var(--text-secondary);
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -720,7 +794,47 @@
       border-color: var(--brand);
       color: #ffffff;
     }
-    .chart-area { position: relative; height: 240px; width: 100%; }
+
+    /* Visor interactivo al mover el dedo por la gráfica */
+    .touch-readout {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .touch-time {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .touch-values {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .tv-primary { color: #c2410c; }
+    .tv-secondary { color: #0284c7; }
+
+    .chart-area {
+      position: relative;
+      height: 290px;
+      width: 100%;
+      touch-action: pan-y;
+    }
+    .touch-tip {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
 
     footer {
       margin-top: 20px;
@@ -787,168 +901,193 @@
   </style>
 </head>
 <body>
-  <header class="hero">
-    <img id="heroBgImg" class="hero-bg" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sorbas_-_Casas_colgadas.jpg/1280px-Sorbas_-_Casas_colgadas.jpg" alt="Paisaje de Sorbas" />
-    <div class="hero-overlay"></div>
-    <div class="hero-inner">
-      <div class="status-strip">
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <span id="simBadge" class="sim-pill">⚠ Simulación</span>
-          <div class="status-pill"><span class="dot-live"></span> <strong id="lastUpdate">--:--</strong></div>
-          <div class="status-pill">↻ <strong id="countdown">03:00</strong></div>
+  <!-- VISTA INICIAL (PORTADA) -->
+  <div id="homeView">
+    <header class="hero">
+      <img id="heroBgImg" class="hero-bg" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sorbas_-_Casas_colgadas.jpg/1280px-Sorbas_-_Casas_colgadas.jpg" alt="Paisaje de Sorbas" />
+      <div class="hero-overlay"></div>
+      <div class="hero-inner">
+        <div class="status-strip">
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span id="simBadge" class="sim-pill">⚠ Simulación</span>
+            <div class="status-pill"><span class="dot-live"></span> <strong id="lastUpdate">--:--</strong></div>
+            <div class="status-pill">↻ <strong id="countdown">03:00</strong></div>
+          </div>
+          <a id="photoLink" class="photo-btn" href="https://conociendosorbas.com" target="_blank" rel="noopener">
+            Paisaje · Conociendo Sorbas ↗
+          </a>
         </div>
-        <a id="photoLink" class="photo-btn" href="https://conociendosorbas.com" target="_blank" rel="noopener">
-          Paisaje · Conociendo Sorbas ↗
-        </a>
-      </div>
 
-      <div class="brand-row">
-        <div class="brand-left">
-          <div class="logo-box" aria-label="Logo MeteoSorbas">
-            <img src="logo-meteosorbas.png" alt="Logo MeteoSorbas" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <svg style="display:none;" width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="44" cy="20" r="9" fill="#FBBF24" />
-              <path d="M10 44L24 26L35 38L44 29L54 44H10Z" fill="#E2E8F0" />
-              <path d="M24 26L31 34L26 37L20 33L24 26Z" fill="#FFFFFF" />
-              <path d="M8 49C16 46 24 52 32 49C40 46 48 52 56 49" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+        <div class="brand-row">
+          <div class="brand-left">
+            <div class="logo-box" aria-label="Logo MeteoSorbas">
+              <img src="logo-meteosorbas.png" alt="Logo MeteoSorbas" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <svg style="display:none;" width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="44" cy="20" r="9" fill="#FBBF24" />
+                <path d="M10 44L24 26L35 38L44 29L54 44H10Z" fill="#E2E8F0" />
+                <path d="M24 26L31 34L26 37L20 33L24 26Z" fill="#FFFFFF" />
+                <path d="M8 49C16 46 24 52 32 49C40 46 48 52 56 49" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <h1>MeteoSorbas</h1>
+              <p>Red Meteorológica · Sorbas (Almería)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- 1. Datos cabecera de ranking diario -->
+      <section class="kpi-grid" id="summaryGrid"></section>
+
+      <!-- 2. Top 5 Ranking Diario (siempre inicia en Temperatura actual) -->
+      <section class="ranking-card" id="rankingSection">
+        <div class="ranking-head">
+          <div>
+            <h2 class="ranking-title" id="rankingTitle">Ranking · Temperatura actual</h2>
+            <div class="ranking-sub" id="rankingSubtitle">Ordenado de mayor a menor valor</div>
+          </div>
+          <button type="button" class="ranking-toggle-btn" id="btnToggleRanking" onclick="alternarRankingCompleto()">
+            Ver todas (17)
+          </button>
+        </div>
+        <div class="ranking-list" id="rankingList"></div>
+      </section>
+
+      <!-- 3. Pastilla de elección de ranking y buscador -->
+      <section class="controls-box">
+        <div class="search-row">
+          <div class="search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar núcleo o pedanía..." />
           </div>
-          <div class="brand-text">
-            <h1>MeteoSorbas</h1>
-            <p>Red Meteorológica · Sorbas (Almería)</p>
+          <div class="view-switch" role="group" aria-label="Cambiar vista">
+            <button type="button" class="v-btn active" id="btnCards" onclick="cambiarVista('cards')">Tarjetas</button>
+            <button type="button" class="v-btn" id="btnTable" onclick="cambiarVista('table')">Tabla</button>
           </div>
         </div>
-      </div>
+
+        <div class="sort-label">
+          <span>Elegir parámetro del ranking:</span>
+          <span id="countInfo">17 estaciones</span>
+        </div>
+        <div class="chips-scroll" id="sortChips">
+          <button type="button" class="sort-chip active" data-sort="temp">Temperatura</button>
+          <button type="button" class="sort-chip" data-sort="temp_max">Máxima hoy</button>
+          <button type="button" class="sort-chip" data-sort="temp_min">Mínima hoy</button>
+          <button type="button" class="sort-chip" data-sort="lluvia">Lluvia hoy</button>
+          <button type="button" class="sort-chip" data-sort="intensidad_lluvia">Intensidad lluvia</button>
+          <button type="button" class="sort-chip" data-sort="hum">Humedad</button>
+          <button type="button" class="sort-chip" data-sort="viento">Viento</button>
+          <button type="button" class="sort-chip" data-sort="racha">Racha máx.</button>
+          <button type="button" class="sort-chip" data-sort="altitud">Altitud</button>
+          <button type="button" class="sort-chip" data-sort="presion">Presión</button>
+        </div>
+
+        <div class="color-legend" id="colorLegend">
+          <span id="legendMin">--</span>
+          <div class="legend-bar" id="legendBar"></div>
+          <span id="legendMax">--</span>
+        </div>
+      </section>
+
+      <!-- 4. Tarjetas de estaciones -->
+      <section class="cards-list" id="stationsGrid"></section>
+
+      <section class="table-box" id="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Estación</th>
+              <th>24h</th>
+              <th>Alt.</th>
+              <th>Actual</th>
+              <th>Máx hoy</th>
+              <th>Mín hoy</th>
+              <th>Hum.</th>
+              <th>Viento</th>
+              <th>Racha</th>
+              <th>Lluvia</th>
+              <th>Int.</th>
+            </tr>
+          </thead>
+          <tbody id="stationsTableBody"></tbody>
+        </table>
+      </section>
+
+      <footer>
+        <div class="footer-row">
+          <span>Datos de estaciones colaboradoras</span>
+          <a class="ametse-pill" href="https://redmeteo.ametse.org" target="_blank" rel="noopener">
+            <img src="logo-ametse.png" alt="Logo AMETSE" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span style="display:none; align-items:center; gap:5px;">
+              <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="14" fill="#0F4C81" />
+                <circle cx="21" cy="11" r="4" fill="#F59E0B" />
+                <path d="M7 21C10 18 14 18 17 21C20 24 23 23 25 20" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+              <span>AMETSE</span>
+            </span>
+          </a>
+          <span>· Predicción: Open-Meteo</span>
+        </div>
+
+        <div class="traffic-bar" aria-label="Estadísticas de tráfico de la web">
+          <span class="traffic-pill" title="Número total de visitas a la página">
+            👁 Visitas: <strong id="visitCounter">--</strong>
+          </span>
+          <span class="traffic-pill" title="Consultas de estaciones, filtros y gráficas">
+            ⚡ Interacciones: <strong id="interactionCounter">--</strong>
+          </span>
+          <span>· Paisajes: <a class="ext-link" href="https://conociendosorbas.com" target="_blank" rel="noopener">conociendosorbas.com</a></span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- VISTA DEDICADA DE ESTACIÓN (SOLO GRÁFICA AL TOCAR UNA TARJETA) -->
+  <section class="station-detail-page" id="stationDetailView" aria-label="Gráfica detallada de la estación">
+    <div class="detail-topbar">
+      <button type="button" class="back-btn" onclick="cerrarDetalleEstacion()">
+        ← Volver a estaciones
+      </button>
+      <span class="detail-badge" id="detailUpdate">--:--</span>
     </div>
-  </header>
 
-  <main class="main">
-    <section class="kpi-grid" id="summaryGrid"></section>
-
-    <section class="controls-box">
-      <div class="search-row">
-        <div class="search-wrap">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
-          <input type="text" id="searchInput" class="search-input" placeholder="Buscar núcleo o pedanía..." />
-        </div>
-        <div class="view-switch" role="group" aria-label="Cambiar vista">
-          <button type="button" class="v-btn active" id="btnCards" onclick="cambiarVista('cards')">Tarjetas</button>
-          <button type="button" class="v-btn" id="btnTable" onclick="cambiarVista('table')">Tabla</button>
-        </div>
+    <div class="detail-header-card">
+      <div>
+        <h2 id="detailStationName">Sorbas</h2>
+        <p id="detailStationMeta">Altitud: 409 m s.n.m.</p>
       </div>
+      <div class="detail-now-temp" id="detailCurrentVal">--°</div>
+    </div>
 
-      <div class="sort-label">
-        <span>Ordenar por parámetro:</span>
-        <span id="countInfo">17 estaciones</span>
-      </div>
-      <div class="chips-scroll" id="sortChips">
-        <button type="button" class="sort-chip active" data-sort="temp">Temperatura</button>
-        <button type="button" class="sort-chip" data-sort="temp_max">Máxima hoy</button>
-        <button type="button" class="sort-chip" data-sort="temp_min">Mínima hoy</button>
-        <button type="button" class="sort-chip" data-sort="temp_max_anual">Máx. año</button>
-        <button type="button" class="sort-chip" data-sort="temp_min_anual">Mín. año</button>
-        <button type="button" class="sort-chip" data-sort="lluvia">Lluvia hoy</button>
-        <button type="button" class="sort-chip" data-sort="lluvia_anual">Lluvia año</button>
-        <button type="button" class="sort-chip" data-sort="altitud">Altitud</button>
-        <button type="button" class="sort-chip" data-sort="hum">Humedad</button>
-        <button type="button" class="sort-chip" data-sort="viento">Viento</button>
-        <button type="button" class="sort-chip" data-sort="racha">Racha máx.</button>
-        <button type="button" class="sort-chip" data-sort="presion">Presión</button>
-      </div>
-
-      <div class="color-legend" id="colorLegend">
-        <span id="legendMin">--</span>
-        <div class="legend-bar" id="legendBar"></div>
-        <span id="legendMax">--</span>
-      </div>
-    </section>
-
-    <!-- Ranking visual inmediato del parámetro elegido (arranca siempre con Temperatura actual) -->
-    <section class="ranking-card" id="rankingSection">
-      <div class="ranking-head">
-        <div>
-          <h2 class="ranking-title" id="rankingTitle">Ranking · Temperatura actual</h2>
-          <div class="ranking-sub" id="rankingSubtitle">De mayor a menor temperatura</div>
-        </div>
-        <button type="button" class="ranking-toggle-btn" id="btnToggleRanking" onclick="alternarRankingCompleto()">
-          Ver todas (17)
-        </button>
-      </div>
-      <div class="ranking-list" id="rankingList"></div>
-    </section>
-
-    <section class="cards-list" id="stationsGrid"></section>
-
-    <section class="table-box" id="tableWrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Estación</th>
-            <th>24h</th>
-            <th>Alt.</th>
-            <th>Actual</th>
-            <th>Máx hoy</th>
-            <th>Mín hoy</th>
-            <th>Máx año</th>
-            <th>Mín año</th>
-            <th>Hum.</th>
-            <th>Viento</th>
-            <th>Hoy</th>
-            <th id="thAnual">Año</th>
-          </tr>
-        </thead>
-        <tbody id="stationsTableBody"></tbody>
-      </table>
-    </section>
-
-    <section class="chart-card">
-      <div class="chart-head">
-        <h2 id="chartTitle">Evolución · Sorbas</h2>
-        <p>Predicción próximas 24 h e histórico registrado</p>
-      </div>
+    <div class="chart-card">
       <div class="hourly-fc-strip" id="hourlyForecastStrip"></div>
+
       <div class="chart-tabs" id="metricTabs">
-        <button type="button" class="c-tab active" data-metric="temp">Temperatura</button>
-        <button type="button" class="c-tab" data-metric="hum">Humedad</button>
+        <button type="button" class="c-tab active" data-metric="temp">Temperatura y Humedad</button>
         <button type="button" class="c-tab" data-metric="viento">Viento</button>
         <button type="button" class="c-tab" data-metric="lluvia">Lluvia</button>
+        <button type="button" class="c-tab" data-metric="intensidad_lluvia">Intensidad lluvia</button>
         <button type="button" class="c-tab" data-metric="presion">Presión</button>
       </div>
+
+      <div class="touch-readout" id="touchReadout">
+        <span class="touch-time" id="touchTime">Desliza el dedo por la gráfica</span>
+        <div class="touch-values" id="touchValues"></div>
+      </div>
+
       <div class="chart-area">
         <canvas id="meteoChart"></canvas>
       </div>
-    </section>
-
-    <footer>
-      <div class="footer-row">
-        <span>Datos de estaciones colaboradoras</span>
-        <a class="ametse-pill" href="https://redmeteo.ametse.org" target="_blank" rel="noopener">
-          <img src="logo-ametse.png" alt="Logo AMETSE" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
-          <span style="display:none; align-items:center; gap:5px;">
-            <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
-              <circle cx="16" cy="16" r="14" fill="#0F4C81" />
-              <circle cx="21" cy="11" r="4" fill="#F59E0B" />
-              <path d="M7 21C10 18 14 18 17 21C20 24 23 23 25 20" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
-            </svg>
-            <span>AMETSE</span>
-          </span>
-        </a>
-        <span>· Predicción: Open-Meteo</span>
-      </div>
-
-      <div class="traffic-bar" aria-label="Estadísticas de tráfico de la web">
-        <span class="traffic-pill" title="Número total de visitas a la página">
-          👁 Visitas: <strong id="visitCounter">--</strong>
-        </span>
-        <span class="traffic-pill" title="Consultas de estaciones, filtros y gráficas">
-          ⚡ Interacciones: <strong id="interactionCounter">--</strong>
-        </span>
-        <span>· Paisajes: <a class="ext-link" href="https://conociendosorbas.com" target="_blank" rel="noopener">conociendosorbas.com</a></span>
-      </div>
-    </footer>
-  </main>
+      <div class="touch-tip">Toca o desliza el dedo sobre la gráfica para ver cada registro</div>
+    </div>
+  </section>
 
   <script>
     if (new URLSearchParams(window.location.search).get("embed") === "1") {
@@ -960,9 +1099,10 @@
     let appData = null;
     let selectedId = "ISORBA2";
     let selectedMetric = "temp";
-    let sortMetric = "temp"; // Siempre arranca con Temperatura actual
+    let sortMetric = "temp";
     let rankingExpandido = false;
     let chartInstance = null;
+    let activeTouchIndex = null;
 
     const COUNTER_NS = "meteosorbas-observatorio-v1";
     let localVisits = Number(localStorage.getItem("ms_visits") || "0");
@@ -1128,7 +1268,7 @@
     ];
 
     function esParametroTemperatura(metric) {
-      return ["temp", "temp_max", "temp_min", "temp_max_anual", "temp_min_anual"].includes(metric);
+      return ["temp", "temp_max", "temp_min"].includes(metric);
     }
 
     function obtenerColorMarco(valor, metric, minDinamico, maxDinamico) {
@@ -1152,7 +1292,7 @@
         ]);
       }
 
-      if (metric === "lluvia") {
+      if (metric === "lluvia" || metric === "intensidad_lluvia") {
         return interpolarEscala(Math.max(0, valor), ESCALA_LLUVIA_DIARIA);
       }
 
@@ -1160,7 +1300,7 @@
       const p50 = ini + (fin - ini) * 0.50;
       const p75 = ini + (fin - ini) * 0.75;
 
-      if (metric === "hum" || metric === "lluvia_anual") {
+      if (metric === "hum") {
         return interpolarEscala(valor, [
           { v: ini, c: [241, 245, 249] },
           { v: p25, c: [125, 211, 252] },
@@ -1207,15 +1347,15 @@
         return;
       }
 
-      if (metric === "lluvia") {
-        lMin.textContent = "0 mm";
-        lMax.textContent = "70 mm";
+      if (metric === "lluvia" || metric === "intensidad_lluvia") {
+        const u = metric === "intensidad_lluvia" ? "mm/h" : "mm";
+        lMin.textContent = `0 ${u}`;
+        lMax.textContent = `70 ${u}`;
         lBar.style.background = "linear-gradient(90deg, #ffffff 0%, #16a34a 14.3%, #eab308 28.6%, #f97316 42.8%, #dc2626 57.1%, #2563eb 71.4%, #0f172a 100%)";
         return;
       }
 
       const unidades = {
-        lluvia_anual: "mm",
         altitud: "m",
         hum: "%",
         viento: "km/h",
@@ -1226,7 +1366,7 @@
       lMin.textContent = `${Number(minDinamico.toFixed(1))} ${u}`;
       lMax.textContent = `${Number(maxDinamico.toFixed(1))} ${u}`;
 
-      if (metric === "hum" || metric === "lluvia_anual") {
+      if (metric === "hum") {
         lBar.style.background = "linear-gradient(90deg, #f1f5f9 0%, #7dd3fc 25%, #0ea5e9 50%, #0369a1 75%, #0f172a 100%)";
       } else if (metric === "viento" || metric === "racha") {
         lBar.style.background = "linear-gradient(90deg, #16a34a 0%, #84cc16 25%, #eab308 50%, #f97316 75%, #b91c1c 100%)";
@@ -1263,6 +1403,14 @@
       registrarInteraccion();
       rankingExpandido = !rankingExpandido;
       renderizarEstaciones();
+    }
+
+    function seleccionarParametroDesdeKPI(metric) {
+      registrarInteraccion();
+      sortMetric = metric;
+      actualizarChipActivo(metric);
+      renderizarEstaciones();
+      document.getElementById("rankingSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function actualizarChipActivo(metric) {
@@ -1304,13 +1452,11 @@
           temp: Number(baseTemp.toFixed(1)),
           temp_max: Number((baseTemp + 4.3).toFixed(1)),
           temp_min: Number((baseTemp - 3.6).toFixed(1)),
-          temp_max_anual: null,
-          temp_min_anual: null,
           hum: 56 + (i * 4) % 28,
           viento: Number((5 + (i * 2.3) % 15).toFixed(1)),
           racha: Number((12 + (i * 3.1) % 24).toFixed(1)),
           lluvia: 0.0,
-          lluvia_anual: Number((185.0 + i * 11.4).toFixed(1)),
+          intensidad_lluvia: 0.0,
           presion: Number((1018.8 - i * 0.6).toFixed(1)),
           prediccion_24h: construirPrediccionSimulada(baseTemp, i)
         };
@@ -1329,6 +1475,7 @@
             hum: Math.min(98, Math.max(25, Math.round(s.hum - curva * 3))),
             viento: Number(Math.max(0, s.viento + (idx % 3)).toFixed(1)),
             lluvia: 0,
+            intensidad_lluvia: 0,
             presion: s.presion
           });
         }
@@ -1336,7 +1483,6 @@
 
       return {
         simulado: true,
-        anio_natural: String(ahora.getFullYear()),
         foto_fondo: DEFAULT_BG,
         actualizado_texto: ahora.toTimeString().slice(0, 5),
         estaciones,
@@ -1406,11 +1552,14 @@
 
     function sanearLecturas(datos) {
       (datos.estaciones || []).forEach(e => {
-        ["temp", "temp_max", "temp_min", "temp_max_anual", "temp_min_anual"].forEach(k => {
+        ["temp", "temp_max", "temp_min"].forEach(k => {
           if (typeof e[k] === "number" && (e[k] < -20 || e[k] > 52)) {
             e[k] = null;
           }
         });
+        if (e.intensidad_lluvia === undefined || e.intensidad_lluvia === null) {
+          e.intensidad_lluvia = 0.0;
+        }
       });
       if (datos.historial) {
         Object.keys(datos.historial).forEach(eid => {
@@ -1444,39 +1593,56 @@
       aplicarFondo(appData.foto_fondo);
       document.getElementById("simBadge").classList.toggle("visible", Boolean(appData.simulado));
       document.getElementById("lastUpdate").textContent = appData.actualizado_texto || "--:--";
+      document.getElementById("detailUpdate").textContent = `Actualizado ${appData.actualizado_texto || "--:--"}`;
       renderizarTodo();
     }
 
+    /* 1. Datos cabecera de cada ranking diario (sin lluvia año; incluye intensidad de lluvia y líderes diarios) */
     function renderizarResumen(estaciones) {
       const validas = estaciones.filter(e => e.temp !== null && e.temp !== undefined);
       if (!validas.length) return;
 
-      const maxT = validas.reduce((a, b) => (b.temp > a.temp ? b : a));
-      const minT = validas.reduce((a, b) => (b.temp < a.temp ? b : a));
-      const maxV = validas.reduce((a, b) => ((b.racha || b.viento || 0) > (a.racha || a.viento || 0) ? b : a));
-      const maxAnual = validas.reduce((a, b) => ((b.lluvia_anual || 0) > (a.lluvia_anual || 0) ? b : a));
+      const maxT = validas.reduce((a, b) => ((b.temp_max ?? b.temp) > (a.temp_max ?? a.temp) ? b : a));
+      const minT = validas.reduce((a, b) => ((b.temp_min ?? b.temp) < (a.temp_min ?? a.temp) ? b : a));
+      const maxV = validas.reduce((a, b) => ((b.racha ?? b.viento ?? 0) > (a.racha ?? a.viento ?? 0) ? b : a));
+      const maxInt = validas.reduce((a, b) => ((b.intensidad_lluvia ?? 0) > (a.intensidad_lluvia ?? 0) ? b : a));
+      const maxLluviaHoy = validas.reduce((a, b) => ((b.lluvia ?? 0) > (a.lluvia ?? 0) ? b : a));
+
+      const intVal = maxInt.intensidad_lluvia ?? 0;
+      const lluviaVal = maxLluviaHoy.lluvia ?? 0;
+      const cuartoBloque = intVal > 0
+        ? `
+          <div class="kpi" onclick="seleccionarParametroDesdeKPI('intensidad_lluvia')">
+            <div class="kpi-top"><span>Intensidad lluvia</span><span style="color:var(--rain)">⚡</span></div>
+            <div class="kpi-val" style="color:var(--rain)">${intVal.toFixed(1)} <small style="font-size:0.75rem;font-family:DM Sans">mm/h</small></div>
+            <div class="kpi-loc">${maxInt.nombre}</div>
+          </div>
+        `
+        : `
+          <div class="kpi" onclick="seleccionarParametroDesdeKPI('lluvia')">
+            <div class="kpi-top"><span>Lluvia / Intensidad</span><span style="color:var(--rain)">☂</span></div>
+            <div class="kpi-val" style="color:var(--rain)">${lluviaVal.toFixed(1)} <small style="font-size:0.75rem;font-family:DM Sans">mm</small></div>
+            <div class="kpi-loc">${lluviaVal > 0 ? maxLluviaHoy.nombre : "Sin precipitación"}</div>
+          </div>
+        `;
 
       document.getElementById("summaryGrid").innerHTML = `
-        <div class="kpi">
-          <div class="kpi-top"><span>Temperatura máxima</span><span style="color:var(--warm)">▲</span></div>
-          <div class="kpi-val" style="color:var(--warm)">${maxT.temp.toFixed(1)} °C</div>
+        <div class="kpi" onclick="seleccionarParametroDesdeKPI('temp_max')">
+          <div class="kpi-top"><span>Máxima hoy</span><span style="color:var(--warm)">▲</span></div>
+          <div class="kpi-val" style="color:var(--warm)">${(maxT.temp_max ?? maxT.temp).toFixed(1)} °C</div>
           <div class="kpi-loc">${maxT.nombre}</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-top"><span>Temperatura mínima</span><span style="color:var(--cold)">▼</span></div>
-          <div class="kpi-val" style="color:var(--cold)">${minT.temp.toFixed(1)} °C</div>
+        <div class="kpi" onclick="seleccionarParametroDesdeKPI('temp_min')">
+          <div class="kpi-top"><span>Mínima hoy</span><span style="color:var(--cold)">▼</span></div>
+          <div class="kpi-val" style="color:var(--cold)">${(minT.temp_min ?? minT.temp).toFixed(1)} °C</div>
           <div class="kpi-loc">${minT.nombre}</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-top"><span>Racha máx.</span><span>≋</span></div>
+        <div class="kpi" onclick="seleccionarParametroDesdeKPI('racha')">
+          <div class="kpi-top"><span>Racha máx. hoy</span><span>≋</span></div>
           <div class="kpi-val">${(maxV.racha ?? maxV.viento ?? 0).toFixed(1)} <small style="font-size:0.75rem;font-family:DM Sans">km/h</small></div>
           <div class="kpi-loc">${maxV.nombre}</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-top"><span>Lluvia año</span><span style="color:var(--rain)">☂</span></div>
-          <div class="kpi-val" style="color:var(--rain)">${(maxAnual.lluvia_anual ?? 0).toFixed(1)} <small style="font-size:0.75rem;font-family:DM Sans">mm</small></div>
-          <div class="kpi-loc">${maxAnual.nombre}</div>
-        </div>
+        ${cuartoBloque}
       `;
     }
 
@@ -1486,7 +1652,7 @@
         e.nombre.toLowerCase().includes(filtro)
       );
 
-      const esAscendente = sortMetric === "temp_min" || sortMetric === "temp_min_anual";
+      const esAscendente = sortMetric === "temp_min";
 
       return [...filtradas].sort((a, b) => {
         const valA = a[sortMetric];
@@ -1497,16 +1663,14 @@
       });
     }
 
-    function obtenerMetaParametro(metric, anioTxt) {
-      const esAsc = metric === "temp_min" || metric === "temp_min_anual";
+    function obtenerMetaParametro(metric) {
+      const esAsc = metric === "temp_min";
       const nombres = {
         temp: "Temperatura actual",
         temp_max: "Temperatura máxima hoy",
         temp_min: "Temperatura mínima hoy",
-        temp_max_anual: `Máxima anual (${anioTxt})`,
-        temp_min_anual: `Mínima anual (${anioTxt})`,
         lluvia: "Lluvia acumulada hoy",
-        lluvia_anual: `Lluvia anual (${anioTxt})`,
+        intensidad_lluvia: "Intensidad de lluvia",
         altitud: "Altitud sobre el nivel del mar",
         hum: "Humedad relativa",
         viento: "Velocidad del viento",
@@ -1514,7 +1678,7 @@
         presion: "Presión atmosférica"
       };
       return {
-        titulo: nombres[metric] || "Ranking",
+        titulo: nombres[metric] || "Ranking diario",
         subtitulo: esAsc ? "Ordenado de menor a mayor valor" : "Ordenado de mayor a menor valor",
         esAscendente: esAsc
       };
@@ -1526,12 +1690,11 @@
         case "temp":
         case "temp_max":
         case "temp_min":
-        case "temp_max_anual":
-        case "temp_min_anual":
           return `${val.toFixed(1)} °C`;
         case "lluvia":
-        case "lluvia_anual":
           return `${val.toFixed(1)} mm`;
+        case "intensidad_lluvia":
+          return `${val.toFixed(1)} mm/h`;
         case "altitud":
           return `${val} m`;
         case "hum":
@@ -1546,7 +1709,7 @@
       }
     }
 
-    function formatearDatoPrincipal(e, anioTxt) {
+    function formatearDatoPrincipal(e) {
       const val = e[sortMetric];
       const nulo = val === null || val === undefined;
 
@@ -1557,14 +1720,10 @@
           return { etiqueta: "Máxima hoy", html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--warm)" };
         case "temp_min":
           return { etiqueta: "Mínima hoy", html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--cold)" };
-        case "temp_max_anual":
-          return { etiqueta: `Máx. ${anioTxt}`, html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--warm)" };
-        case "temp_min_anual":
-          return { etiqueta: `Mín. ${anioTxt}`, html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--cold)" };
         case "lluvia":
           return { etiqueta: "Lluvia hoy", html: `${(nulo ? 0 : val).toFixed(1)}<small>mm</small>`, color: "var(--rain)" };
-        case "lluvia_anual":
-          return { etiqueta: `Lluvia ${anioTxt}`, html: `${(nulo ? 0 : val).toFixed(1)}<small>mm</small>`, color: "var(--rain)" };
+        case "intensidad_lluvia":
+          return { etiqueta: "Intensidad", html: `${(nulo ? 0 : val).toFixed(1)}<small>mm/h</small>`, color: "var(--rain)" };
         case "altitud":
           return { etiqueta: "Altitud", html: nulo ? "--" : `${val}<small>m</small>`, color: "var(--brand)" };
         case "hum":
@@ -1580,8 +1739,8 @@
       }
     }
 
-    function renderizarRanking(lista, anioTxt, minDinamico, maxDinamico) {
-      const meta = obtenerMetaParametro(sortMetric, anioTxt);
+    function renderizarRanking(lista, minDinamico, maxDinamico) {
+      const meta = obtenerMetaParametro(sortMetric);
       document.getElementById("rankingTitle").textContent = `Ranking · ${meta.titulo}`;
       document.getElementById("rankingSubtitle").textContent = meta.subtitulo;
 
@@ -1611,7 +1770,7 @@
         const pct = Math.min(100, Math.max(12, Math.round(((val - minDinamico) / rango) * 88 + 12)));
 
         return `
-          <div class="rk-row ${e.id === selectedId ? "active-rk" : ""}" style="--rk-color: ${color}" onclick="seleccionarEstacion('${e.id}')">
+          <div class="rk-row" style="--rk-color: ${color}" onclick="abrirDetalleEstacion('${e.id}')">
             <span class="rk-pos">${idx + 1}</span>
             <span class="rk-name">${e.nombre}</span>
             <div class="rk-bar-wrap">
@@ -1625,9 +1784,7 @@
 
     function renderizarEstaciones() {
       const lista = obtenerListaOrdenada();
-      const anioTxt = appData.anio_natural || new Date().getFullYear();
       document.getElementById("countInfo").textContent = `${lista.length} de ${appData.estaciones.length}`;
-      document.getElementById("thAnual").textContent = `Año ${anioTxt}`;
 
       const valoresValidos = lista
         .map(e => e[sortMetric])
@@ -1636,7 +1793,7 @@
       const maxDinamico = valoresValidos.length ? Math.max(...valoresValidos) : 100;
 
       actualizarLeyenda(sortMetric, minDinamico, maxDinamico);
-      renderizarRanking(lista, anioTxt, minDinamico, maxDinamico);
+      renderizarRanking(lista, minDinamico, maxDinamico);
 
       const grid = document.getElementById("stationsGrid");
       const tbody = document.getElementById("stationsTableBody");
@@ -1646,15 +1803,14 @@
         const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)}°` : "--";
         const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)}°` : "--";
         const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
-        const maxAnualTxt = e.temp_max_anual !== null && e.temp_max_anual !== undefined ? `${e.temp_max_anual.toFixed(1)}°` : "--";
-        const minAnualTxt = e.temp_min_anual !== null && e.temp_min_anual !== undefined ? `${e.temp_min_anual.toFixed(1)}°` : "--";
         const humTxt = e.hum !== null && e.hum !== undefined ? `${e.hum}%` : "--";
         const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento} km/h` : "--";
         const rachaTxt = e.racha !== null && e.racha !== undefined ? `${e.racha} km/h` : "--";
         const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia} mm` : "0 mm";
-        const lluviaAnioTxt = e.lluvia_anual !== null && e.lluvia_anual !== undefined ? `${e.lluvia_anual} mm` : "0 mm";
+        const intTxt = `${(e.intensidad_lluvia ?? 0).toFixed(1)} mm/h`;
+        const presionTxt = e.presion !== null && e.presion !== undefined ? `${e.presion} hPa` : "--";
 
-        const principal = formatearDatoPrincipal(e, anioTxt);
+        const principal = formatearDatoPrincipal(e);
         const colorMarco = obtenerColorMarco(e[sortMetric], sortMetric, minDinamico, maxDinamico);
 
         const fc = e.prediccion_24h;
@@ -1678,12 +1834,8 @@
           ? `<div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>`
           : `<div class="sub-box"><span class="sub-lbl">Actual</span><span class="sub-val">${tempTxt}</span></div>`;
 
-        const datoViento = sortMetric === "racha"
-          ? `<div class="sub-box"><span class="sub-lbl">Racha</span><span class="sub-val">${rachaTxt}</span></div>`
-          : `<div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${vientoTxt}</span></div>`;
-
         return `
-          <article class="st-card ${e.id === selectedId ? "active" : ""}" style="--card-frame: ${colorMarco}" onclick="seleccionarEstacion('${e.id}')">
+          <article class="st-card" style="--card-frame: ${colorMarco}" onclick="abrirDetalleEstacion('${e.id}')">
             <div class="st-main-row">
               <div class="st-info">
                 <div class="st-name">${e.nombre}</div>
@@ -1703,12 +1855,13 @@
             ${bloquePrediccion}
             <div class="st-sub-grid">
               ${primerDato}
-              ${datoViento}
+              <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${vientoTxt}</span></div>
+              <div class="sub-box"><span class="sub-lbl">Racha máx.</span><span class="sub-val">${rachaTxt}</span></div>
               <div class="sub-box"><span class="sub-lbl">Lluvia hoy</span><span class="sub-val">${lluviaHoyTxt}</span></div>
-              <div class="sub-box"><span class="sub-lbl" style="color:var(--warm)">Máx. ${anioTxt}</span><span class="sub-val">${maxAnualTxt}</span></div>
-              <div class="sub-box"><span class="sub-lbl" style="color:var(--cold)">Mín. ${anioTxt}</span><span class="sub-val">${minAnualTxt}</span></div>
-              <div class="sub-box"><span class="sub-lbl">Lluvia ${anioTxt}</span><span class="sub-val">${lluviaAnioTxt}</span></div>
+              <div class="sub-box"><span class="sub-lbl">Intensidad</span><span class="sub-val">${intTxt}</span></div>
+              <div class="sub-box"><span class="sub-lbl">Presión</span><span class="sub-val">${presionTxt}</span></div>
             </div>
+            <div class="st-tap-hint">Ver gráfica detallada →</div>
           </article>
         `;
       }).join("");
@@ -1718,32 +1871,138 @@
         const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)}°` : "--";
         const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)}°` : "--";
         const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
-        const maxAnualTxt = e.temp_max_anual !== null && e.temp_max_anual !== undefined ? `${e.temp_max_anual.toFixed(1)}°` : "--";
-        const minAnualTxt = e.temp_min_anual !== null && e.temp_min_anual !== undefined ? `${e.temp_min_anual.toFixed(1)}°` : "--";
         const humTxt = e.hum !== null && e.hum !== undefined ? `${e.hum}%` : "--";
         const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento}` : "--";
+        const rachaTxt = e.racha !== null && e.racha !== undefined ? `${e.racha}` : "--";
         const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia}` : "0";
-        const lluviaAnioTxt = e.lluvia_anual !== null && e.lluvia_anual !== undefined ? `${e.lluvia_anual}` : "0";
+        const intTxt = `${(e.intensidad_lluvia ?? 0).toFixed(1)}`;
         const colorMarco = obtenerColorMarco(e[sortMetric], sortMetric, minDinamico, maxDinamico);
         const fcIcon = e.prediccion_24h ? obtenerIconoTiempo(e.prediccion_24h.code, 18) : "--";
 
         return `
-          <tr class="${e.id === selectedId ? "active-row" : ""}" style="border-left: 5px solid ${colorMarco}" onclick="seleccionarEstacion('${e.id}')">
+          <tr style="border-left: 5px solid ${colorMarco}; cursor:pointer;" onclick="abrirDetalleEstacion('${e.id}')">
             <td><strong>${e.nombre}</strong></td>
             <td>${fcIcon}</td>
             <td>${altTxt}</td>
             <td><strong>${tempTxt}</strong></td>
             <td style="color:var(--warm)">${maxTxt}</td>
             <td style="color:var(--cold)">${minTxt}</td>
-            <td style="color:var(--warm)">${maxAnualTxt}</td>
-            <td style="color:var(--cold)">${minAnualTxt}</td>
             <td>${humTxt}</td>
             <td>${vientoTxt}</td>
+            <td>${rachaTxt}</td>
             <td>${lluviaHoyTxt}</td>
-            <td><strong>${lluviaAnioTxt}</strong></td>
+            <td>${intTxt}</td>
           </tr>
         `;
       }).join("");
+    }
+
+    /* Apertura y cierre de la página individual de gráfica */
+    function abrirDetalleEstacion(id, desdeHistorial = false) {
+      registrarInteraccion();
+      selectedId = id;
+      activeTouchIndex = null;
+      document.body.classList.add("station-view-mode");
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (!desdeHistorial && window.history && window.history.pushState) {
+        window.history.pushState({ stationId: id }, "", `#estacion-${id}`);
+      }
+      renderizarGrafica();
+    }
+
+    function cerrarDetalleEstacion(desdePopstate = false) {
+      registrarInteraccion();
+      document.body.classList.remove("station-view-mode");
+      if (!desdePopstate && window.location.hash.startsWith("#estacion-")) {
+        window.history.pushState({}, "", window.location.pathname + window.location.search);
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      if (window.location.hash.startsWith("#estacion-")) {
+        const id = window.location.hash.replace("#estacion-", "");
+        abrirDetalleEstacion(id, true);
+      } else if (document.body.classList.contains("station-view-mode")) {
+        cerrarDetalleEstacion(true);
+      }
+    });
+
+    function actualizarVisorTactil(serie, idx) {
+      const timeEl = document.getElementById("touchTime");
+      const valsEl = document.getElementById("touchValues");
+      if (!serie.length) {
+        timeEl.textContent = "Sin registros históricos aún";
+        valsEl.innerHTML = "";
+        return;
+      }
+      const pos = idx !== null && idx >= 0 && idx < serie.length ? idx : serie.length - 1;
+      const punto = serie[pos];
+      timeEl.textContent = `Registro: ${punto.t}`;
+
+      if (selectedMetric === "temp") {
+        const tStr = punto.temp !== null && punto.temp !== undefined ? `${punto.temp.toFixed(1)} °C` : "--";
+        const hStr = punto.hum !== null && punto.hum !== undefined ? `${punto.hum}% HR` : "--";
+        valsEl.innerHTML = `<span class="tv-primary">🌡 ${tStr}</span><span class="tv-secondary">💧 ${hStr}</span>`;
+      } else if (selectedMetric === "viento") {
+        const vStr = punto.viento !== null && punto.viento !== undefined ? `${punto.viento} km/h` : "--";
+        const rStr = punto.racha !== null && punto.racha !== undefined ? `Racha ${punto.racha} km/h` : "";
+        valsEl.innerHTML = `<span class="tv-primary">💨 ${vStr}</span>${rStr ? `<span class="tv-secondary">${rStr}</span>` : ""}`;
+      } else if (selectedMetric === "lluvia") {
+        valsEl.innerHTML = `<span class="tv-secondary">☂ ${(punto.lluvia ?? 0).toFixed(1)} mm</span>`;
+      } else if (selectedMetric === "intensidad_lluvia") {
+        valsEl.innerHTML = `<span class="tv-secondary">⚡ ${(punto.intensidad_lluvia ?? 0).toFixed(1)} mm/h</span>`;
+      } else if (selectedMetric === "presion") {
+        valsEl.innerHTML = `<span class="tv-primary">${punto.presion ?? "--"} hPa</span>`;
+      }
+    }
+
+    /* Plugin de Chart.js para dibujar una línea vertical guía en el dedo/cursor */
+    const lineaGuiaPlugin = {
+      id: "lineaGuiaTactil",
+      afterDatasetsDraw(chart) {
+        if (activeTouchIndex === null) return;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data || !meta.data[activeTouchIndex]) return;
+        const x = meta.data[activeTouchIndex].x;
+        const { top, bottom } = chart.chartArea;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, bottom);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.45)";
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
+
+    function enlazarGestosGrafica(canvas, serie) {
+      const manejarPosicion = (clientX) => {
+        if (!chartInstance || !serie.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const area = chartInstance.chartArea;
+        if (!area) return;
+        const ratio = Math.max(0, Math.min(1, (x - area.left) / (area.right - area.left)));
+        const idx = Math.round(ratio * (serie.length - 1));
+        if (idx !== activeTouchIndex) {
+          activeTouchIndex = idx;
+          actualizarVisorTactil(serie, idx);
+          chartInstance.draw();
+        }
+      };
+
+      canvas.ontouchstart = (ev) => {
+        if (ev.touches && ev.touches[0]) manejarPosicion(ev.touches[0].clientX);
+      };
+      canvas.ontouchmove = (ev) => {
+        if (ev.touches && ev.touches[0]) manejarPosicion(ev.touches[0].clientX);
+      };
+      canvas.onmousemove = (ev) => {
+        manejarPosicion(ev.clientX);
+      };
     }
 
     function renderizarGrafica() {
@@ -1751,8 +2010,9 @@
       if (!est) return;
       selectedId = est.id;
 
-      const altLabel = est.altitud ? ` · ${est.altitud} m` : "";
-      document.getElementById("chartTitle").textContent = `Evolución · ${est.nombre}${altLabel}`;
+      document.getElementById("detailStationName").textContent = est.nombre;
+      document.getElementById("detailStationMeta").textContent = `Altitud: ${est.altitud ? est.altitud + " m s.n.m." : "--"} · Máx. hoy: ${est.temp_max !== null ? est.temp_max.toFixed(1) + "°" : "--"} · Mín. hoy: ${est.temp_min !== null ? est.temp_min.toFixed(1) + "°" : "--"}`;
+      document.getElementById("detailCurrentVal").textContent = est.temp !== null && est.temp !== undefined ? `${est.temp.toFixed(1)}°` : "--";
 
       const strip = document.getElementById("hourlyForecastStrip");
       const tramos = (est.prediccion_24h && est.prediccion_24h.tramos) || [];
@@ -1772,65 +2032,119 @@
 
       const serie = (appData.historial && appData.historial[est.id]) || [];
       const labels = serie.map(p => p.t);
-      const valores = serie.map(p => p[selectedMetric]);
+      actualizarVisorTactil(serie, activeTouchIndex);
 
-      const colores = {
-        temp: "#c2410c",
-        hum: "#0f4c81",
-        viento: "#6d28d9",
-        lluvia: "#0f766e",
-        presion: "#be185d"
-      };
-
-      const ctx = document.getElementById("meteoChart").getContext("2d");
+      const canvas = document.getElementById("meteoChart");
+      const ctx = canvas.getContext("2d");
       if (chartInstance) chartInstance.destroy();
 
-      chartInstance = new Chart(ctx, {
-        type: selectedMetric === "lluvia" ? "bar" : "line",
-        data: {
-          labels,
-          datasets: [{
-            label: est.nombre,
-            data: valores,
-            borderColor: colores[selectedMetric],
-            backgroundColor: colores[selectedMetric] + "1f",
+      let datasets = [];
+      let scales = {
+        x: {
+          ticks: { color: "#475569", maxTicksLimit: 7, font: { family: "DM Sans", size: 10 } },
+          grid: { color: "#e2e8f0" }
+        },
+        y: {
+          ticks: { color: "#475569", font: { family: "DM Sans", size: 10 } },
+          grid: { color: "#e2e8f0" }
+        }
+      };
+
+      if (selectedMetric === "temp") {
+        // Gráfica combinada: Temperatura (°C) + Humedad (%)
+        datasets = [
+          {
+            label: "Temperatura (°C)",
+            data: serie.map(p => p.temp),
+            yAxisID: "y",
+            borderColor: "#c2410c",
+            backgroundColor: "rgba(194, 65, 12, 0.12)",
             borderWidth: 2.5,
             tension: 0.35,
             fill: true,
-            pointRadius: 2,
-            pointHoverRadius: 5
-          }]
-        },
+            pointRadius: 2
+          },
+          {
+            label: "Humedad (%)",
+            data: serie.map(p => p.hum),
+            yAxisID: "y1",
+            borderColor: "#0284c7",
+            backgroundColor: "transparent",
+            borderWidth: 2,
+            borderDash: [4, 3],
+            tension: 0.35,
+            fill: false,
+            pointRadius: 1.5
+          }
+        ];
+        scales.y = {
+          type: "linear",
+          position: "left",
+          ticks: { color: "#c2410c", font: { family: "DM Sans", size: 10 }, callback: v => v + "°" },
+          grid: { color: "#e2e8f0" }
+        };
+        scales.y1 = {
+          type: "linear",
+          position: "right",
+          min: 0,
+          max: 100,
+          ticks: { color: "#0284c7", font: { family: "DM Sans", size: 10 }, callback: v => v + "%" },
+          grid: { drawOnChartArea: false }
+        };
+      } else {
+        const colores = {
+          viento: "#6d28d9",
+          lluvia: "#0f766e",
+          intensidad_lluvia: "#0284c7",
+          presion: "#be185d"
+        };
+        const nombres = {
+          viento: "Viento (km/h)",
+          lluvia: "Lluvia hoy (mm)",
+          intensidad_lluvia: "Intensidad (mm/h)",
+          presion: "Presión (hPa)"
+        };
+        const esBarra = selectedMetric === "lluvia" || selectedMetric === "intensidad_lluvia";
+        datasets = [{
+          label: nombres[selectedMetric] || est.nombre,
+          data: serie.map(p => p[selectedMetric]),
+          borderColor: colores[selectedMetric] || "#0f4c81",
+          backgroundColor: (colores[selectedMetric] || "#0f4c81") + (esBarra ? "88" : "1f"),
+          borderWidth: 2.5,
+          tension: 0.35,
+          fill: !esBarra,
+          pointRadius: 2
+        }];
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: (selectedMetric === "lluvia" || selectedMetric === "intensidad_lluvia") ? "bar" : "line",
+        data: { labels, datasets },
+        plugins: [lineaGuiaPlugin],
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: {
-              ticks: { color: "#475569", maxTicksLimit: 8, font: { family: "DM Sans", size: 10 } },
-              grid: { color: "#e2e8f0" }
+          animation: false,
+          plugins: {
+            legend: {
+              display: selectedMetric === "temp",
+              labels: { boxWidth: 12, font: { family: "DM Sans", size: 11 } }
             },
-            y: {
-              ticks: { color: "#475569", font: { family: "DM Sans", size: 10 } },
-              grid: { color: "#e2e8f0" }
-            }
-          }
+            tooltip: { enabled: false }
+          },
+          scales
         }
       });
-    }
 
-    function seleccionarEstacion(id) {
-      registrarInteraccion();
-      selectedId = id;
-      renderizarEstaciones();
-      renderizarGrafica();
-      document.querySelector(".chart-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      enlazarGestosGrafica(canvas, serie);
     }
 
     function renderizarTodo() {
       renderizarResumen(appData.estaciones || []);
       renderizarEstaciones();
-      renderizarGrafica();
+      if (document.body.classList.contains("station-view-mode")) {
+        renderizarGrafica();
+      }
     }
 
     document.getElementById("searchInput").addEventListener("input", () => {
@@ -1852,9 +2166,6 @@
       document.querySelectorAll(".c-tab").forEach(t => t.classList.remove("active"));
       ev.target.classList.add("active");
       selectedMetric = ev.target.dataset.metric;
-      sortMetric = selectedMetric;
-      actualizarChipActivo(selectedMetric);
-      renderizarEstaciones();
       renderizarGrafica();
     });
 
@@ -1870,7 +2181,12 @@
     }, 1000);
 
     inicializarContadoresTrafico();
-    cargarDatos();
+    cargarDatos().then(() => {
+      if (window.location.hash.startsWith("#estacion-")) {
+        const id = window.location.hash.replace("#estacion-", "");
+        abrirDetalleEstacion(id, true);
+      }
+    });
   </script>
 </body>
 </html>
