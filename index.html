@@ -7,2728 +7,655 @@
   <title>MeteoSorbas · Red Meteorológica Municipal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg-page: #f1f5f9;
-      --bg-card: #ffffff;
-      --bg-subtle: #e2e8f0;
-      --border: #dbe3ee;
-      --brand: #0f4c81;
-      --brand-soft: #e0f2fe;
-      --text-main: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --warm: #c2410c;
-      --warm-bg: #fff7ed;
-      --cold: #0369a1;
-      --cold-bg: #f0f9ff;
-      --rain: #0f766e;
-      --rain-bg: #f0fdfa;
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.09);
+      --bg:#f1f5f9; --card:#fff; --bd:#dbe3ee; --brand:#0f4c81;
+      --txt:#0f172a; --sec:#475569; --mut:#64748b; --warm:#c2410c; --cold:#0369a1; --rain:#0f766e;
     }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'DM Sans',sans-serif; font-variant-numeric:tabular-nums; background:var(--bg); color:var(--txt); line-height:1.4; }
+    body.embed-mode footer { display:none; }
+    body.station-view-mode #homeView { display:none; }
+    body.station-view-mode #stationDetailView { display:block; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    .hero { position:relative; background:linear-gradient(135deg,#0f172a 0%,#0f4c81 60%,#1e3a5f 100%); color:#fff; padding:16px 14px 32px; overflow:hidden; }
+    .hero-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; opacity:.72; }
+    .hero-overlay { position:absolute; inset:0; background:linear-gradient(180deg,rgba(15,23,42,.35),rgba(15,23,42,.85)); z-index:1; }
+    .hero-inner, .main { position:relative; max-width:1180px; margin:0 auto; z-index:2; }
+    .main { margin-top:-16px; padding:0 12px 36px; z-index:3; }
 
-    body {
-      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-variant-numeric: tabular-nums;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.4;
-      -webkit-font-smoothing: antialiased;
-    }
+    .status-strip { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+    .pill { background:rgba(15,23,42,.65); border:1px solid rgba(255,255,255,.22); padding:4px 10px; border-radius:999px; font-size:.74rem; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px; }
+    .dot-live { width:7px; height:7px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 3px rgba(74,222,128,.25); }
+    .brand-row { display:flex; align-items:center; gap:12px; }
+    .logo-box { width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.32); display:grid; place-items:center; overflow:hidden; flex-shrink:0; }
+    .logo-box img { width:100%; height:100%; object-fit:cover; }
+    h1, h2, .st-now, .detail-now-temp { font-family:'Fraunces',Georgia,serif; font-weight:700; }
+    h1 { font-size:1.6rem; line-height:1.1; }
+    .brand-row p { font-size:.8rem; color:#e2e8f0; }
 
-    body.embed-mode footer { display: none; }
+    .box { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:13px; box-shadow:0 2px 6px rgba(15,23,42,.06); margin-bottom:14px; }
+    .head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .head h2 { font-size:1.05rem; }
+    .head p { font-size:.73rem; color:var(--mut); }
 
-    .hero {
-      position: relative;
-      background: linear-gradient(135deg, #0f172a 0%, #0f4c81 60%, #1e3a5f 100%);
-      color: #ffffff;
-      padding: 16px 14px 32px;
-      overflow: hidden;
-    }
+    .btn-pill { background:var(--bg); border:1px solid var(--bd); color:var(--brand); padding:5px 10px; border-radius:999px; font:700 .73rem 'DM Sans',sans-serif; cursor:pointer; white-space:nowrap; }
+    .btn-pill.active { background:var(--brand); border-color:var(--brand); color:#fff; }
 
-    .hero-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      z-index: 0;
-      opacity: 0.72;
-    }
+    .map-wrap { position:relative; width:100%; height:350px; border-radius:12px; overflow:hidden; border:1px solid var(--bd); background:#e2e8f0; }
+    #sorbasMap { width:100%; height:100%; z-index:1; }
+    .map-badge { position:absolute; top:10px; left:52px; z-index:500; background:rgba(255,255,255,.94); border:1px solid var(--bd); border-radius:999px; padding:5px 11px; font-size:.76rem; font-weight:700; color:var(--txt); box-shadow:0 2px 8px rgba(15,23,42,.18); display:inline-flex; align-items:center; gap:6px; pointer-events:none; }
+    .meteo-map-pin { display:inline-flex; flex-direction:column; align-items:center; transform:translate(-50%,-50%); cursor:pointer; }
+    .pin-pill { padding:3px 7px; border-radius:999px; font:700 .74rem 'DM Sans',sans-serif; color:var(--txt); background:#fff; border:3px solid var(--c,#0f4c81); box-shadow:0 2px 6px rgba(15,23,42,.35); white-space:nowrap; }
+    .pin-name { margin-top:2px; background:rgba(15,23,42,.85); color:#fff; font:600 .62rem 'DM Sans',sans-serif; padding:1px 5px; border-radius:4px; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0.85) 100%);
-      z-index: 1;
-    }
+    table { width:100%; border-collapse:collapse; font-size:.83rem; }
+    th { background:#f8fafc; color:var(--mut); font-size:.66rem; font-weight:700; text-transform:uppercase; padding:7px 8px; border-bottom:1px solid var(--bd); text-align:left; white-space:nowrap; }
+    td { padding:8px; border-bottom:1px solid #f1f5f9; white-space:nowrap; }
+    tr:last-child td { border-bottom:none; }
+    .num { text-align:right; }
+    .hour-pill { background:var(--bg); color:var(--sec); font-size:.72rem; font-weight:700; padding:2px 6px; border-radius:6px; }
 
-    .hero-inner {
-      position: relative;
-      z-index: 2;
-      max-width: 1180px;
-      margin: 0 auto;
-    }
+    .rk-list { display:flex; flex-direction:column; gap:7px; }
+    .rk-row { display:grid; grid-template-columns:24px minmax(0,1.2fr) minmax(60px,1fr) auto; align-items:center; gap:8px; padding:7px 9px; border-radius:10px; background:#f8fafc; border-left:4px solid var(--c,#cbd5e1); cursor:pointer; }
+    .rk-pos { font-size:.75rem; font-weight:700; color:var(--mut); text-align:center; }
+    .rk-row:first-child .rk-pos { background:var(--txt); color:#fff; border-radius:6px; }
+    .rk-name { font-size:.86rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .rk-bar { height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; }
+    .rk-fill { height:100%; background:var(--c,#0f4c81); border-radius:999px; }
+    .rk-val { font-size:.86rem; font-weight:700; text-align:right; min-width:58px; }
 
-    .status-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
+    .search-row { display:flex; gap:8px; margin-bottom:10px; }
+    .search-input { flex:1; background:var(--bg); border:1px solid var(--bd); border-radius:10px; padding:9px 12px; font:400 .9rem 'DM Sans',sans-serif; }
+    .chips { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+    .chips::-webkit-scrollbar { display:none; }
+    .legend { margin-top:10px; padding-top:8px; border-top:1px solid #f1f5f9; display:flex; align-items:center; gap:8px; font-size:.68rem; font-weight:600; color:var(--mut); }
+    .legend-bar { flex:1; height:7px; border-radius:999px; border:1px solid rgba(15,23,42,.15); }
 
-    .status-pill {
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      color: #e2e8f0;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .status-pill strong { color: #ffffff; }
-    .dot-live {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
-    }
-    .sim-pill {
-      display: none;
-      background: #fef3c7;
-      color: #92400e;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-    .sim-pill.visible { display: inline-flex; align-items: center; gap: 4px; }
+    .cards { display:grid; grid-template-columns:1fr; gap:11px; margin-bottom:16px; }
+    .st-card { background:var(--card); border:4px solid var(--c,#cbd5e1); border-radius:16px; padding:13px; box-shadow:0 2px 6px rgba(15,23,42,.06); cursor:pointer; }
+    .st-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+    .st-name { font-weight:700; font-size:1.05rem; }
+    .st-alt { font-size:.73rem; font-weight:600; color:var(--mut); }
+    .st-right { display:flex; align-items:center; gap:9px; }
+    .st-now { font-size:1.95rem; line-height:1; }
+    .ext { display:flex; flex-direction:column; gap:3px; font-size:.74rem; font-weight:700; }
+    .tmax { background:#fff7ed; color:var(--warm); padding:2px 6px; border-radius:5px; }
+    .tmin { background:#f0f9ff; color:var(--cold); padding:2px 6px; border-radius:5px; }
 
-    .brand-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .logo-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .fc-strip { display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:6px 10px; margin-bottom:8px; font-size:.76rem; font-weight:700; }
+    .sub-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding-top:8px; border-top:1px solid #f1f5f9; text-align:center; }
+    .sub-box { background:#f8fafc; border-radius:8px; padding:5px 4px; }
+    .sub-lbl { display:block; font-size:.62rem; font-weight:700; text-transform:uppercase; color:var(--mut); }
+    .sub-val { font-size:.82rem; font-weight:700; }
 
-    .brand-text h1 {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.65rem;
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-    }
-    .brand-text p {
-      font-size: 0.8rem;
-      color: #e2e8f0;
-      margin-top: 2px;
-    }
+    .table-box { display:none; overflow-x:auto; }
+    .table-box.visible { display:block; }
 
-    .main {
-      max-width: 1180px;
-      margin: -16px auto 0;
-      padding: 0 12px 36px;
-      position: relative;
-      z-index: 3;
-    }
+    .cmp-chips { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 10px; }
+    .cmp-chip { display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--bd); background:var(--bg); color:var(--sec); padding:5px 10px; border-radius:999px; font:600 .75rem 'DM Sans',sans-serif; cursor:pointer; }
+    .cmp-chip.sel { background:#fff; color:var(--txt); border-color:var(--c,var(--brand)); }
+    .cmp-dot { width:8px; height:8px; border-radius:50%; background:var(--c,#94a3b8); }
+    .chart-area { position:relative; height:275px; width:100%; touch-action:pan-y; }
 
-    /* 1. Mapa multicapa del término municipal de Sorbas (primero en pantalla) */
-    .map-section {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 13px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 14px;
-    }
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .section-head h2 {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .section-head p {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-    .map-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-    .map-reset-btn {
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      color: var(--brand);
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .map-reset-btn.active-layer {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #ffffff;
-    }
-    .map-container {
-      width: 100%;
-      height: 350px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #e2e8f0;
-      position: relative;
-      z-index: 1;
-    }
-    .meteo-map-pin {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      transform: translate(-50%, -50%);
-      cursor: pointer;
-    }
-    .pin-pill {
-      padding: 3px 7px;
-      border-radius: 999px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #0f172a;
-      background: #ffffff;
-      border: 3px solid var(--pin-color, #0f4c81);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
-      white-space: nowrap;
-      line-height: 1.1;
-    }
-    .pin-name {
-      margin-top: 2px;
-      background: rgba(15, 23, 42, 0.84);
-      color: #ffffff;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.62rem;
-      font-weight: 600;
-      padding: 1px 5px;
-      border-radius: 4px;
-      white-space: nowrap;
-      max-width: 98px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    #stationDetailView { display:none; max-width:900px; margin:0 auto; padding:14px 12px 32px; }
+    .hourly-strip { display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid #f1f5f9; scrollbar-width:none; }
+    .hourly-strip::-webkit-scrollbar { display:none; }
+    .h-slot { background:var(--bg); border:1px solid var(--bd); border-radius:10px; padding:6px 9px; min-width:62px; text-align:center; flex-shrink:0; font-size:.75rem; font-weight:700; }
+    .touch-bar { background:#f8fafc; border:1px solid var(--bd); border-radius:12px; padding:9px 12px; margin:10px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-weight:700; }
 
-    /* 2. Tabla compacta de Datos Top del Día (5 filas) */
-    .top-day-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 12px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
-      overflow-x: auto;
-    }
-    .top-day-title {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .top-day-title span {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
-    }
-    .top-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.83rem;
-    }
-    .top-table th {
-      background: #f8fafc;
-      color: var(--text-muted);
-      font-size: 0.66rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 7px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      white-space: nowrap;
-    }
-    .top-table th.num, .top-table td.num { text-align: right; }
-    .top-table td {
-      padding: 8px 8px;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: middle;
-    }
-    .top-table tr:last-child td { border-bottom: none; }
-    .top-table tbody tr {
-      cursor: pointer;
-      transition: background 0.12s ease;
-    }
-    .top-table tbody tr:active { background: #eff6ff; }
-    .param-cell {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-    }
-    .param-ico {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .top-station-cell {
-      font-weight: 600;
-      color: var(--text-secondary);
-      max-width: 135px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .top-val-cell {
-      font-weight: 700;
-      font-size: 0.9rem;
-      white-space: nowrap;
-    }
-    .top-hour-pill {
-      display: inline-block;
-      background: var(--bg-page);
-      color: var(--text-secondary);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
+    footer { margin-top:10px; padding-top:12px; border-top:1px solid var(--bd); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:.76rem; color:var(--mut); }
+    .f-pill { display:inline-flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--bd); padding:4px 10px; border-radius:999px; text-decoration:none; color:var(--txt); font-weight:700; }
 
-    /* 3. Top 5 Ranking Diario */
-    .ranking-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 13px 14px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
-    }
-    .ranking-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .ranking-title {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .ranking-sub {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .ranking-toggle-btn {
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      color: var(--brand);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .ranking-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .rk-row {
-      display: grid;
-      grid-template-columns: 24px minmax(0, 1.15fr) minmax(65px, 1fr) auto;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 9px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border-left: 4px solid var(--rk-color, #cbd5e1);
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-    .rk-row:active { background: #eff6ff; }
-    .rk-pos {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-align: center;
-    }
-    .rk-row:nth-child(1) .rk-pos {
-      background: #0f172a;
-      color: #ffffff;
-      border-radius: 6px;
-      padding: 1px 0;
-    }
-    .rk-name {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .rk-bar-wrap {
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-    }
-    .rk-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--rk-color, #0f4c81);
-      transition: width 0.3s ease;
-    }
-    .rk-val {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text-main);
-      text-align: right;
-      min-width: 62px;
-    }
-
-    /* 4. Pastilla de elección de ranking y buscador */
-    .controls-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 12px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
-    }
-
-    .search-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .search-wrap {
-      position: relative;
-      flex: 1;
-    }
-    .search-wrap svg {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-    .search-input {
-      width: 100%;
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px 9px 34px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      color: var(--text-main);
-    }
-    .search-input:focus { outline: none; border-color: var(--brand); background: #ffffff; }
-
-    .view-switch {
-      display: inline-flex;
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-      flex-shrink: 0;
-    }
-    .v-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 6px 10px;
-      border-radius: 7px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .v-btn.active {
-      background: #ffffff;
-      color: var(--brand);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .sort-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .chips-scroll {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .chips-scroll::-webkit-scrollbar { display: none; }
-
-    .sort-chip {
-      border: 1px solid var(--border);
-      background: var(--bg-page);
-      color: var(--text-secondary);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.15s ease;
-    }
-    .sort-chip.active {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #ffffff;
-    }
-
-    .color-legend {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid #f1f5f9;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .legend-bar {
-      flex: 1;
-      height: 7px;
-      border-radius: 999px;
-      border: 1px solid rgba(15, 23, 42, 0.15);
-    }
-
-    /* 5. Tarjetas de estaciones */
-    .cards-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 11px;
-      margin-bottom: 18px;
-    }
-
-    .st-card {
-      background: var(--bg-card);
-      border: 4px solid var(--card-frame, #cbd5e1);
-      border-radius: var(--radius-lg);
-      padding: 13px 14px;
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.25s ease;
-    }
-    .st-card:active { transform: scale(0.99); }
-
-    .st-main-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 9px;
-    }
-    .st-info { min-width: 0; }
-    .st-name {
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--text-main);
-      line-height: 1.2;
-    }
-    .st-alt {
-      display: inline-block;
-      margin-top: 3px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .st-forecast-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 6px 10px;
-      margin-bottom: 9px;
-      font-size: 0.76rem;
-    }
-    .fc-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .fc-icon {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-    }
-    .fc-desc {
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .fc-tag {
-      font-size: 0.65rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      letter-spacing: 0.03em;
-      display: block;
-    }
-    .fc-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-      font-weight: 700;
-    }
-    .fc-prob {
-      background: var(--brand-soft);
-      color: var(--brand);
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.7rem;
-    }
-    .fc-range {
-      color: var(--text-secondary);
-      font-size: 0.76rem;
-    }
-
-    .st-temps {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .st-hero-metric {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-    }
-    .st-hero-label {
-      font-size: 0.62rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--brand);
-      margin-bottom: 1px;
-    }
-    .st-now {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 2rem;
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-    .st-now small {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-left: 2px;
-      color: var(--text-secondary);
-    }
-    .st-extremes {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-    .tag-max {
-      background: var(--warm-bg);
-      color: var(--warm);
-      padding: 2px 6px;
-      border-radius: 5px;
-      text-align: center;
-    }
-    .tag-min {
-      background: var(--cold-bg);
-      color: var(--cold);
-      padding: 2px 6px;
-      border-radius: 5px;
-      text-align: center;
-    }
-
-    .st-sub-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding-top: 9px;
-      border-top: 1px solid #f1f5f9;
-      text-align: center;
-    }
-    .sub-box {
-      background: #f8fafc;
-      border-radius: 8px;
-      padding: 5px 4px;
-    }
-    .sub-lbl {
-      display: block;
-      font-size: 0.62rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-    }
-    .sub-val {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .st-tap-hint {
-      margin-top: 8px;
-      text-align: right;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--brand);
-    }
-
-    .table-box {
-      display: none;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow-x: auto;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow-sm);
-    }
-    .table-box.visible { display: block; }
-    .data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; }
-    .data-table th {
-      background: #f8fafc;
-      color: var(--text-secondary);
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    .data-table td {
-      padding: 10px 10px;
-      border-bottom: 1px solid #f1f5f9;
-      white-space: nowrap;
-    }
-
-    /* 6. Comparador gráfico de 2 o más estaciones */
-    .compare-section {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 18px;
-    }
-    .compare-chips {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin: 10px 0 12px;
-    }
-    .cmp-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-page);
-      color: var(--text-secondary);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .cmp-chip.selected {
-      background: #ffffff;
-      color: var(--text-main);
-      border-color: var(--chip-color, var(--brand));
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
-    }
-    .cmp-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--chip-color, #94a3b8);
-      flex-shrink: 0;
-    }
-    .cmp-hint {
-      font-size: 0.74rem;
-      color: var(--warm);
-      font-weight: 600;
-      margin-bottom: 8px;
-      display: none;
-    }
-    .cmp-hint.visible { display: block; }
-    .compare-chart-area {
-      position: relative;
-      height: 270px;
-      width: 100%;
-    }
-
-    /* Página dedicada de estación individual */
-    .station-detail-page {
-      display: none;
-      min-height: 100vh;
-      background: var(--bg-page);
-      padding: 14px 12px 32px;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    body.station-view-mode #homeView { display: none; }
-    body.station-view-mode .station-detail-page { display: block; }
-
-    .detail-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--brand);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-    }
-    .detail-badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 999px;
-    }
-
-    .detail-header-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .detail-header-card h2 {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      line-height: 1.15;
-    }
-    .detail-header-card p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-    .detail-now-temp {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 2.1rem;
-      font-weight: 700;
-      color: var(--brand);
-    }
-
-    .chart-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: var(--shadow-md);
-    }
-
-    .hourly-fc-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 4px 2px 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #f1f5f9;
-      scrollbar-width: none;
-    }
-    .hourly-fc-strip::-webkit-scrollbar { display: none; }
-    .h-slot {
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      min-width: 66px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .h-time { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
-    .h-icon { margin: 4px auto; width: 22px; height: 22px; display: grid; place-items: center; }
-    .h-temp { font-size: 0.85rem; font-weight: 700; color: var(--text-main); }
-    .h-prob { font-size: 0.65rem; font-weight: 700; color: var(--brand); margin-top: 1px; }
-
-    .chart-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .chart-tabs::-webkit-scrollbar { display: none; }
-    .c-tab {
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .c-tab.active {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #ffffff;
-    }
-
-    .touch-readout {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 12px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .touch-time {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-    .touch-values {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-    .tv-primary { color: #c2410c; }
-    .tv-secondary { color: #0284c7; }
-
-    .chart-area {
-      position: relative;
-      height: 290px;
-      width: 100%;
-      touch-action: pan-y;
-    }
-    .touch-tip {
-      margin-top: 8px;
-      text-align: center;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    footer {
-      margin-top: 10px;
-      padding: 14px 4px 0;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .footer-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .ametse-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 8px;
-      color: var(--text-main);
-      font-weight: 700;
-      text-decoration: none;
-      box-shadow: var(--shadow-sm);
-    }
-    .ametse-pill img { height: 18px; width: auto; display: block; }
-
-    .traffic-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .traffic-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      box-shadow: var(--shadow-sm);
-    }
-    .traffic-pill strong { color: var(--brand); font-weight: 700; }
-
-    @media (min-width: 720px) {
-      .hero { padding: 20px 24px 36px; }
-      .main { padding: 0 24px 48px; }
-      .cards-list { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-      .map-container { height: 430px; }
-      footer { flex-direction: row; justify-content: space-between; align-items: center; }
-    }
-    @media (min-width: 1060px) {
-      .cards-list { grid-template-columns: repeat(3, 1fr); }
-    }
+    @media (min-width:720px) {
+      .cards { grid-template-columns:repeat(2,1fr); gap:14px; }
+      .map-wrap { height:430px; }
+    }
+    @media (min-width:1060px) { .cards { grid-template-columns:repeat(3,1fr); } }
   </style>
 </head>
 <body>
-  <!-- VISTA INICIAL (PORTADA) -->
   <div id="homeView">
     <header class="hero">
-      <img id="heroBgImg" class="hero-bg" src="cabecera-sorbas.jpg" alt="Cabecera MeteoSorbas" onerror="this.style.display='none';" />
+      <img class="hero-bg" src="cabecera-sorbas.jpg" alt="Sorbas" onerror="this.style.display='none';" />
       <div class="hero-overlay"></div>
       <div class="hero-inner">
         <div class="status-strip">
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span id="simBadge" class="sim-pill">⚠ Simulación</span>
-            <div class="status-pill"><span class="dot-live"></span> <strong id="lastUpdate">--:--</strong></div>
-            <div class="status-pill">↻ <strong id="countdown">03:00</strong></div>
-          </div>
+          <div class="pill"><span class="dot-live"></span> <strong id="lastUpdate">--:--</strong></div>
+          <div class="pill">↻ <strong id="countdown">03:00</strong></div>
         </div>
-
         <div class="brand-row">
-          <div class="brand-left">
-            <div class="logo-box" aria-label="Logo MeteoSorbas">
-              <img src="logo-meteosorbas.png" alt="Logo MeteoSorbas" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-              <svg style="display:none;" width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="44" cy="20" r="9" fill="#FBBF24" />
-                <path d="M10 44L24 26L35 38L44 29L54 44H10Z" fill="#E2E8F0" />
-                <path d="M24 26L31 34L26 37L20 33L24 26Z" fill="#FFFFFF" />
-                <path d="M8 49C16 46 24 52 32 49C40 46 48 52 56 49" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
-              </svg>
-            </div>
-            <div class="brand-text">
-              <h1>MeteoSorbas</h1>
-              <p>Red Meteorológica · Sorbas (Almería)</p>
-            </div>
+          <div class="logo-box">
+            <img src="logo-meteosorbas.png" alt="Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <span style="display:none;font-size:1.4rem;">⛰️</span>
+          </div>
+          <div>
+            <h1>MeteoSorbas</h1>
+            <p>Red Meteorológica · Sorbas (Almería)</p>
           </div>
         </div>
       </div>
     </header>
 
     <main class="main">
-      <!-- 1. Mapa multicapa del término municipal de Sorbas (primero en pantalla principal) -->
-      <section class="map-section" id="mapSection">
-        <div class="section-head">
+      <!-- 1. Mapa multicapa -->
+      <section class="box">
+        <div class="head">
           <div>
-            <h2>Mapa · Término Municipal de Sorbas</h2>
-            <p id="mapSubtitle">Visualizando parámetro · Toca un marcador para abrir su gráfica</p>
+            <h2 id="mapTitle">Mapa · Temperatura</h2>
+            <p>Toca un marcador para ver su gráfica</p>
           </div>
-          <div class="map-actions" id="mapLayerButtons">
-            <button type="button" class="map-reset-btn active-layer" data-layer="relieve">Relieve</button>
-            <button type="button" class="map-reset-btn" data-layer="satelite">Satélite</button>
-            <button type="button" class="map-reset-btn" data-layer="callejero">Callejero</button>
-            <button type="button" class="map-reset-btn" data-layer="claro">Claro</button>
-            <button type="button" class="map-reset-btn" onclick="centrarMapaSorbas()">Centrar</button>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;" id="mapLayers">
+            <button type="button" class="btn-pill active" data-layer="relieve">Relieve</button>
+            <button type="button" class="btn-pill" data-layer="satelite">Satélite</button>
+            <button type="button" class="btn-pill" data-layer="callejero">Callejero</button>
+            <button type="button" class="btn-pill" data-layer="claro">Claro</button>
+            <button type="button" class="btn-pill" onclick="centrarMapa()">Centrar</button>
           </div>
         </div>
-        <div id="sorbasMap" class="map-container"></div>
+        <div class="map-wrap">
+          <div class="map-badge" id="mapBadge">🌡️ Temperatura</div>
+          <div id="sorbasMap"></div>
+        </div>
       </section>
 
-      <!-- 2. Tabla compacta de Datos Top del Día -->
-      <section class="top-day-card" aria-label="Extremos registrados hoy">
-        <div class="top-day-title">
-          <strong>Datos Top del Día</strong>
-          <span>Toca una fila para ordenar</span>
-        </div>
-        <table class="top-table">
-          <thead>
-            <tr>
-              <th>Parámetro</th>
-              <th>Estación</th>
-              <th class="num">Dato</th>
-              <th class="num">Hora</th>
-            </tr>
-          </thead>
-          <tbody id="topDayTableBody"></tbody>
+      <!-- 2. Datos Top del Día -->
+      <section class="box" style="overflow-x:auto;">
+        <div class="head"><h2>Datos Top del Día</h2><p>Toca una fila para ordenar</p></div>
+        <table>
+          <thead><tr><th>Parámetro</th><th>Estación</th><th class="num">Dato</th><th class="num">Hora</th></tr></thead>
+          <tbody id="topDayBody"></tbody>
         </table>
       </section>
 
       <!-- 3. Top 5 Ranking Diario -->
-      <section class="ranking-card" id="rankingSection">
-        <div class="ranking-head">
-          <div>
-            <h2 class="ranking-title" id="rankingTitle">Ranking</h2>
-            <div class="ranking-sub" id="rankingSubtitle">Ordenado por valor</div>
-          </div>
-          <button type="button" class="ranking-toggle-btn" id="btnToggleRanking" onclick="alternarRankingCompleto()">
-            Ver todas
-          </button>
+      <section class="box" id="rankingSection">
+        <div class="head">
+          <div><h2 id="rkTitle">Ranking</h2><p id="rkSub">Ordenado por valor</p></div>
+          <button type="button" class="btn-pill" id="btnToggleRk" onclick="rankingAll=!rankingAll; render()">Ver todas</button>
         </div>
-        <div class="ranking-list" id="rankingList"></div>
+        <div class="rk-list" id="rkList"></div>
       </section>
 
-      <!-- 4. Pastilla de elección de ranking y buscador -->
-      <section class="controls-box">
+      <!-- 4. Selector de parámetro y buscador -->
+      <section class="box">
         <div class="search-row">
-          <div class="search-wrap">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-            </svg>
-            <input type="text" id="searchInput" class="search-input" placeholder="Buscar núcleo o pedanía..." />
-          </div>
-          <div class="view-switch" role="group" aria-label="Cambiar vista">
-            <button type="button" class="v-btn active" id="btnCards" onclick="cambiarVista('cards')">Tarjetas</button>
-            <button type="button" class="v-btn" id="btnTable" onclick="cambiarVista('table')">Tabla</button>
+          <input type="text" id="searchInput" class="search-input" placeholder="Buscar núcleo o pedanía..." oninput="render()" />
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn-pill active" id="btnCards" onclick="setVista('cards')">Tarjetas</button>
+            <button type="button" class="btn-pill" id="btnTable" onclick="setVista('table')">Tabla</button>
           </div>
         </div>
-
-        <div class="sort-label">
-          <span>Elegir parámetro del ranking:</span>
-          <span id="countInfo">18 estaciones</span>
-        </div>
-        <div class="chips-scroll" id="sortChips">
-          <button type="button" class="sort-chip" data-sort="temp">Temperatura</button>
-          <button type="button" class="sort-chip" data-sort="temp_max">Máxima hoy</button>
-          <button type="button" class="sort-chip" data-sort="temp_min">Mínima hoy</button>
-          <button type="button" class="sort-chip" data-sort="lluvia">Lluvia hoy</button>
-          <button type="button" class="sort-chip" data-sort="intensidad_lluvia">Intensidad lluvia</button>
-          <button type="button" class="sort-chip" data-sort="hum">Humedad</button>
-          <button type="button" class="sort-chip" data-sort="viento">Viento</button>
-          <button type="button" class="sort-chip" data-sort="racha">Racha máx.</button>
-          <button type="button" class="sort-chip" data-sort="altitud">Altitud</button>
-          <button type="button" class="sort-chip" data-sort="presion">Presión</button>
-        </div>
-
-        <div class="color-legend" id="colorLegend">
-          <span id="legendMin">--</span>
-          <div class="legend-bar" id="legendBar"></div>
-          <span id="legendMax">--</span>
-        </div>
+        <div class="chips" id="sortChips"></div>
+        <div class="legend"><span id="legMin">--</span><div class="legend-bar" id="legBar"></div><span id="legMax">--</span></div>
       </section>
 
-      <!-- 5. Tarjetas de estaciones -->
-      <section class="cards-list" id="stationsGrid"></section>
-
-      <section class="table-box" id="tableWrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Estación</th>
-              <th>24h</th>
-              <th>Alt.</th>
-              <th>Actual</th>
-              <th>Máx hoy</th>
-              <th>Mín hoy</th>
-              <th>Hum.</th>
-              <th>Viento</th>
-              <th>Racha</th>
-              <th>Lluvia</th>
-              <th>Int.</th>
-            </tr>
-          </thead>
-          <tbody id="stationsTableBody"></tbody>
+      <!-- 5. Tarjetas / Tabla -->
+      <section class="cards" id="cardsGrid"></section>
+      <section class="box table-box" id="tableWrap">
+        <table>
+          <thead><tr><th>Estación</th><th>24h</th><th>Alt.</th><th>Actual</th><th>Máx</th><th>Mín</th><th>Hum</th><th>Viento</th><th>Racha</th><th>Lluvia</th><th>Int.</th></tr></thead>
+          <tbody id="tableBody"></tbody>
         </table>
       </section>
 
-      <!-- 6. Comparador gráfico de 2 o más estaciones -->
-      <section class="compare-section" id="compareSection">
-        <div class="section-head">
-          <div>
-            <h2>Comparativa de estaciones</h2>
-            <p>Selecciona 2 o más estaciones para comparar su evolución</p>
-          </div>
-        </div>
-
-        <div class="compare-chips" id="compareStationChips"></div>
-        <div class="cmp-hint" id="compareHint">Selecciona al menos 2 estaciones para comparar</div>
-
-        <div class="chart-tabs" id="compareMetricTabs">
-          <button type="button" class="c-tab active" data-cmetric="temp">Temperatura</button>
-          <button type="button" class="c-tab" data-cmetric="hum">Humedad</button>
-          <button type="button" class="c-tab" data-cmetric="viento">Viento</button>
-          <button type="button" class="c-tab" data-cmetric="racha">Racha máx.</button>
-          <button type="button" class="c-tab" data-cmetric="lluvia">Lluvia hoy</button>
-          <button type="button" class="c-tab" data-cmetric="intensidad_lluvia">Intensidad</button>
-          <button type="button" class="c-tab" data-cmetric="presion">Presión</button>
-        </div>
-
-        <div class="compare-chart-area">
-          <canvas id="compareChart"></canvas>
-        </div>
+      <!-- 6. Comparador gráfico multi-estación -->
+      <section class="box">
+        <div class="head"><div><h2>Comparativa de estaciones</h2><p>Marca 2 o más estaciones</p></div></div>
+        <div class="cmp-chips" id="cmpChips"></div>
+        <div class="chips" id="cmpTabs" style="margin-bottom:10px;"></div>
+        <div class="chart-area"><canvas id="cmpChart"></canvas></div>
       </section>
 
       <footer>
-        <div class="footer-row">
-          <span>Datos de estaciones colaboradoras</span>
-          <a class="ametse-pill" href="https://redmeteo.ametse.org" target="_blank" rel="noopener">
-            <img src="logo-ametse.png" alt="Logo AMETSE" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
-            <span style="display:none; align-items:center; gap:5px;">
-              <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
-                <circle cx="16" cy="16" r="14" fill="#0F4C81" />
-                <circle cx="21" cy="11" r="4" fill="#F59E0B" />
-                <path d="M7 21C10 18 14 18 17 21C20 24 23 23 25 20" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
-              </svg>
-              <span>AMETSE</span>
-            </span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>Fuentes:</span>
+          <a class="f-pill" href="https://redmeteo.ametse.org" target="_blank" rel="noopener">
+            <img src="logo-ametse.png" alt="AMETSE" style="height:16px;" onerror="this.style.display='none';" /> AMETSE
           </a>
-          <span>· Predicción: Open-Meteo</span>
+          <span>· Open-Meteo</span>
         </div>
-
-        <div class="traffic-bar" aria-label="Estadísticas de tráfico de la web">
-          <span class="traffic-pill" title="Número total de visitas a la página">
-            👁 Visitas: <strong id="visitCounter">--</strong>
-          </span>
-          <span class="traffic-pill" title="Consultas de estaciones, filtros y gráficas">
-            ⚡ Interacciones: <strong id="interactionCounter">--</strong>
-          </span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="f-pill">👁 Visitas: <strong id="vCount" style="color:var(--brand)">--</strong></span>
+          <span class="f-pill">⚡ Interacciones: <strong id="iCount" style="color:var(--brand)">--</strong></span>
         </div>
       </footer>
     </main>
   </div>
 
-  <!-- VISTA DEDICADA DE ESTACIÓN (SOLO GRÁFICA AL TOCAR UNA TARJETA) -->
-  <section class="station-detail-page" id="stationDetailView" aria-label="Gráfica detallada de la estación">
-    <div class="detail-topbar">
-      <button type="button" class="back-btn" onclick="cerrarDetalleEstacion()">
-        ← Volver a estaciones
-      </button>
-      <span class="detail-badge" id="detailUpdate">--:--</span>
+  <!-- Vista dedicada de gráfica individual -->
+  <section id="stationDetailView">
+    <div class="head">
+      <button type="button" class="btn-pill" onclick="cerrarDetalle()">← Volver a estaciones</button>
+      <span class="pill" style="background:var(--card);color:var(--mut);border-color:var(--bd);" id="detTime">--:--</span>
     </div>
-
-    <div class="detail-header-card">
-      <div>
-        <h2 id="detailStationName">Sorbas</h2>
-        <p id="detailStationMeta">Altitud: 409 m s.n.m.</p>
-      </div>
-      <div class="detail-now-temp" id="detailCurrentVal">--°</div>
+    <div class="box" style="display:flex;justify-content:space-between;align-items:center;">
+      <div><h2 id="detName" style="font-size:1.3rem;">Sorbas</h2><p id="detMeta" style="font-size:.8rem;color:var(--mut);"></p></div>
+      <div class="detail-now-temp" id="detTemp" style="font-size:2rem;color:var(--brand);">--°</div>
     </div>
-
-    <div class="chart-card">
-      <div class="hourly-fc-strip" id="hourlyForecastStrip"></div>
-
-      <div class="chart-tabs" id="metricTabs">
-        <button type="button" class="c-tab active" data-metric="temp">Temperatura y Humedad</button>
-        <button type="button" class="c-tab" data-metric="viento">Viento</button>
-        <button type="button" class="c-tab" data-metric="lluvia">Lluvia</button>
-        <button type="button" class="c-tab" data-metric="intensidad_lluvia">Intensidad lluvia</button>
-        <button type="button" class="c-tab" data-metric="presion">Presión</button>
-      </div>
-
-      <div class="touch-readout" id="touchReadout">
-        <span class="touch-time" id="touchTime">Desliza el dedo por la gráfica</span>
-        <div class="touch-values" id="touchValues"></div>
-      </div>
-
-      <div class="chart-area">
-        <canvas id="meteoChart"></canvas>
-      </div>
-      <div class="touch-tip">Toca o desliza el dedo sobre la gráfica para ver cada registro</div>
+    <div class="box">
+      <div class="hourly-strip" id="detForecast"></div>
+      <div class="chips" id="detTabs"></div>
+      <div class="touch-bar"><span id="tTime" style="font-size:.76rem;color:var(--mut);">Desliza el dedo por la gráfica</span><span id="tVals"></span></div>
+      <div class="chart-area"><canvas id="detChart"></canvas></div>
     </div>
   </section>
 
   <script>
-    if (new URLSearchParams(window.location.search).get("embed") === "1") {
-      document.body.classList.add("embed-mode");
-    }
+    if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed-mode");
 
-    /* Selección automática del parámetro inicial según el mes del año:
-       - Invierno (enero, febrero, noviembre, diciembre): mínimas diarias (temp_min)
-       - Verano (mayo, junio, julio, agosto, septiembre): máximas diarias (temp_max)
-       - Resto de meses (marzo, abril, octubre): temperatura actual (temp) */
-    function obtenerParametroEstacionalPorDefecto() {
-      const mes = new Date().getMonth() + 1; // 1 = enero ... 12 = diciembre
-      if ([1, 2, 11, 12].includes(mes)) return "temp_min";
-      if ([5, 6, 7, 8, 9].includes(mes)) return "temp_max";
-      return "temp";
-    }
-
-    const REFRESH_SECONDS = 180;
-    let secondsLeft = REFRESH_SECONDS;
-    let appData = null;
-    let selectedId = "ISORBA2";
-    let selectedMetric = "temp";
-    let sortMetric = obtenerParametroEstacionalPorDefecto();
-    let rankingExpandido = false;
-    let chartInstance = null;
-    let activeTouchIndex = null;
-
-    let leafletMap = null;
-    let markersLayer = null;
-    let capasMapaBase = {};
-    let capaActivaKey = "relieve";
-    let mapBoundsFitted = false;
-    let compareSelectedIds = ["ISORBA2", "ISORBA7"];
-    let compareMetric = "temp";
-    let compareChartInstance = null;
-
-    const COMPARE_PALETTE = [
-      "#0f4c81", "#dc2626", "#16a34a", "#d97706",
-      "#7c3aed", "#0891b2", "#db2777", "#4f46e5"
+    const PARAMS = {
+      temp:              { icon:"🌡️", label:"Temperatura",       unit:"°",     asc:false },
+      temp_max:          { icon:"🔥", label:"Máxima hoy",        unit:"°",     asc:false },
+      temp_min:          { icon:"❄️", label:"Mínima hoy",        unit:"°",     asc:true  },
+      lluvia:            { icon:"☔", label:"Lluvia hoy",        unit:" mm",   asc:false },
+      intensidad_lluvia: { icon:"⚡", label:"Intensidad lluvia", unit:" mm/h", asc:false },
+      hum:               { icon:"💧", label:"Humedad",           unit:"%",     asc:false },
+      viento:            { icon:"🌬️", label:"Viento",            unit:" km/h", asc:false },
+      racha:             { icon:"💨", label:"Racha máx.",        unit:" km/h", asc:false },
+      altitud:           { icon:"⛰️", label:"Altitud",           unit:" m",    asc:false },
+      presion:           { icon:"🧭", label:"Presión",           unit:" hPa",  asc:false }
+    };
+    const CMP_METRICS = ["temp","hum","viento","racha","lluvia","intensidad_lluvia","presion"];
+    const DET_METRICS = [
+      { id:"temp", label:"Temperatura y Humedad" }, { id:"viento", label:"Viento" },
+      { id:"lluvia", label:"Lluvia" }, { id:"intensidad_lluvia", label:"Intensidad" }, { id:"presion", label:"Presión" }
     ];
+    const PALETTE = ["#0f4c81","#dc2626","#16a34a","#d97706","#7c3aed","#0891b2","#db2777","#4f46e5"];
+    const ICONOS_WMO = { 0:"☀️", 1:"🌤️", 2:"⛅", 3:"☁️", 45:"🌫️", 48:"🌫️", 51:"🌦️", 53:"🌦️", 55:"🌦️", 61:"🌧️", 63:"🌧️", 65:"🌧️", 71:"🌨️", 73:"🌨️", 75:"🌨️", 80:"🌦️", 81:"🌧️", 82:"⛈️", 95:"⛈️", 96:"⛈️", 99:"⛈️" };
 
-    const COUNTER_NS = "meteosorbas-observatorio-v1";
-    let localVisits = Number(localStorage.getItem("ms_visits") || "0");
-    let localInteractions = Number(localStorage.getItem("ms_interactions") || "0");
-    let interactionSyncTimer = null;
-    let pendingInteractions = 0;
+    // Estados independientes al arrancar: mapa y tarjetas en 'temp', ranking en estacional; al elegir parámetro se sincronizan
+    const mesActual = new Date().getMonth() + 1;
+    let mapMetric = "temp";
+    let cardMetric = "temp";
+    let rkMetric = [1,2,11,12].includes(mesActual) ? "temp_min" : ([5,6,7,8,9].includes(mesActual) ? "temp_max" : "temp");
+    let inicioAplicado = false;
 
-    function actualizarTextoTrafico(visitas, interacciones) {
-      const vEl = document.getElementById("visitCounter");
-      const iEl = document.getElementById("interactionCounter");
-      if (vEl && visitas !== null && visitas !== undefined) {
-        vEl.textContent = Number(visitas).toLocaleString("es-ES");
-      }
-      if (iEl && interacciones !== null && interacciones !== undefined) {
-        iEl.textContent = Number(interacciones).toLocaleString("es-ES");
-      }
+    let appData = { estaciones: [], historial: {} };
+    let rankingAll = false, selectedId = "ISORBA2", detMetric = "temp", touchIdx = null, detChart = null;
+    let map = null, markers = null, layers = {}, activeLayer = "relieve", mapFitted = false;
+    let cmpIds = ["ISORBA2", "ILUBRN5"], cmpMetric = "temp", cmpChart = null, sec = 180;
+
+    // Contadores de tráfico
+    const NS = "meteosorbas-observatorio-v1";
+    let visits = +localStorage.getItem("ms_visits") || 0, inter = +localStorage.getItem("ms_interactions") || 0;
+    function updTraffic() {
+      document.getElementById("vCount").textContent = visits.toLocaleString("es-ES");
+      document.getElementById("iCount").textContent = inter.toLocaleString("es-ES");
     }
-
-    async function inicializarContadoresTrafico() {
-      localVisits += 1;
-      localStorage.setItem("ms_visits", String(localVisits));
-      actualizarTextoTrafico(localVisits, localInteractions);
-
+    function hit() {
+      inter++; localStorage.setItem("ms_interactions", inter); updTraffic();
+      fetch(`https://api.counterapi.dev/v1/${NS}/interacciones/up`).catch(()=>{});
+    }
+    (async () => {
+      visits++; localStorage.setItem("ms_visits", visits); updTraffic();
       try {
-        const [resV, resI] = await Promise.all([
-          fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/visitas/up`),
-          fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/interacciones`)
+        const [rv, ri] = await Promise.all([
+          fetch(`https://api.counterapi.dev/v1/${NS}/visitas/up`).then(r=>r.json()),
+          fetch(`https://api.counterapi.dev/v1/${NS}/interacciones`).then(r=>r.json())
         ]);
-        if (resV.ok) {
-          const dataV = await resV.json();
-          if (typeof dataV.count === "number") {
-            localVisits = Math.max(localVisits, dataV.count);
-            localStorage.setItem("ms_visits", String(localVisits));
-          }
-        }
-        if (resI.ok) {
-          const dataI = await resI.json();
-          if (typeof dataI.count === "number") {
-            localInteractions = Math.max(localInteractions, dataI.count);
-            localStorage.setItem("ms_interactions", String(localInteractions));
-          }
-        }
-        actualizarTextoTrafico(localVisits, localInteractions);
-      } catch (e) {
-      }
+        if (rv.count) { visits = Math.max(visits, rv.count); localStorage.setItem("ms_visits", visits); }
+        if (ri.count) { inter = Math.max(inter, ri.count); localStorage.setItem("ms_interactions", inter); }
+        updTraffic();
+      } catch(e){}
+    })();
+
+    function seleccionarParametro(m) {
+      mapMetric = m;
+      cardMetric = m;
+      rkMetric = m;
+      render();
     }
 
-    function registrarInteraccion() {
-      localInteractions += 1;
-      pendingInteractions += 1;
-      localStorage.setItem("ms_interactions", String(localInteractions));
-      actualizarTextoTrafico(localVisits, localInteractions);
-
-      clearTimeout(interactionSyncTimer);
-      interactionSyncTimer = setTimeout(async () => {
-        const lote = pendingInteractions;
-        pendingInteractions = 0;
-        if (lote <= 0) return;
-        try {
-          let ultimoTotal = localInteractions;
-          for (let k = 0; k < Math.min(lote, 5); k++) {
-            const r = await fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/interacciones/up`);
-            if (r.ok) {
-              const j = await r.json();
-              if (typeof j.count === "number") ultimoTotal = Math.max(ultimoTotal, j.count);
-            }
-          }
-          localInteractions = ultimoTotal;
-          localStorage.setItem("ms_interactions", String(localInteractions));
-          actualizarTextoTrafico(localVisits, localInteractions);
-        } catch (e) {
-        }
-      }, 1200);
-    }
-
-    const FALLBACK_STATIONS = [
-      { id: "ISORBA2",     nombre: "Sorbas",                   zona: "Núcleo",   altitud: 409, lat: 37.099, lon: -2.132 },
-      { id: "ISORBAS2",    nombre: "El Puntal",                zona: "Pedanías", altitud: 395, lat: 37.163, lon: -2.130 },
-      { id: "ISORBA9",     nombre: "Los Andreses",             zona: "Pedanías", altitud: 430, lat: 37.149, lon: -2.082 },
-      { id: "ISORBA24",    nombre: "El Granadino",             zona: "Pedanías", altitud: 460, lat: 37.046, lon: -1.997 },
-      { id: "ISORBA23",    nombre: "Gacia Bajo",               zona: "Pedanías", altitud: 510, lat: 37.071, lon: -2.011 },
-      { id: "ISORBA18",    nombre: "Gafarillos",               zona: "Pedanías", altitud: 295, lat: 37.057, lon: -2.020 },
-      { id: "ISORBA16",    nombre: "La Herradura",             zona: "Pedanías", altitud: 360, lat: 37.056, lon: -2.004 },
-      { id: "ISORBA17",    nombre: "La Huelga",                zona: "Pedanías", altitud: 330, lat: 37.114, lon: -2.013 },
-      { id: "ISORBA15",    nombre: "La Mela",                  zona: "Pedanías", altitud: 485, lat: 37.165, lon: -2.110 },
-      { id: "ISORBA20",    nombre: "Los Castaños",             zona: "Pedanías", altitud: 540, lat: 37.147, lon: -2.049 },
-      { id: "ISORBA13",    nombre: "Los Feos",                 zona: "Pedanías", altitud: 415, lat: 37.016, lon: -2.029 },
-      { id: "ISORBA4",     nombre: "Los Guapos",               zona: "Pedanías", altitud: 420, lat: 37.095, lon: -2.157 },
-      { id: "ISORBA7",     nombre: "Los Llanos de Gacía Alto", zona: "Pedanías", altitud: 620, lat: 37.078, lon: -2.009 },
-      { id: "IANDALUC124", nombre: "Los Molinos de Río Aguas", zona: "Pedanías", altitud: 265, lat: 37.090, lon: -2.075 },
-      { id: "ISORBA19",    nombre: "Los Pérez",                zona: "Pedanías", altitud: 380, lat: 37.151, lon: -2.074 },
-      { id: "ISORBA26",    nombre: "Peñas Negras",             zona: "Pedanías", altitud: 490, lat: 37.049, lon: -2.041 },
-      { id: "ISORBA22",    nombre: "Rabía",                    zona: "Pedanías", altitud: 445, lat: 37.128, lon: -2.157 },
-      { id: "ILUBRN5",     nombre: "El Pilar",                 zona: "Pedanías", altitud: 606, lat: 37.188, lon: -2.099 }
-    ];
-
-    function obtenerIconoTiempo(code, size = 22) {
-      const c = Number(code ?? 0);
-      if (c === 0) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#F59E0B"/><g stroke="#F59E0B" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></g></svg>`;
-      }
-      if (c === 1 || c === 2) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="9" r="4" fill="#F59E0B"/><path d="M15.5 19H8a4.5 4.5 0 0 1-.4-8.98 5.5 5.5 0 0 1 10.6 1.53A3.8 3.8 0 0 1 15.5 19Z" fill="#94A3B8"/></svg>`;
-      }
-      if (c === 3) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><path d="M17.5 19H7a5 5 0 0 1-.45-9.98 6 6 0 0 1 11.6 1.65A4.2 4.2 0 0 1 17.5 19Z" fill="#64748B"/></svg>`;
-      }
-      if (c === 45 || c === 48) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></svg>`;
-      }
-      if (c >= 95) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><path d="M17.5 15H7a4.5 4.5 0 0 1-.4-8.98 5.5 5.5 0 0 1 10.6 1.53A3.8 3.8 0 0 1 17.5 15Z" fill="#475569"/><path d="M13 13l-3 5h3l-1 4 4-5h-3l0-4Z" fill="#F59E0B"/></svg>`;
-      }
-      if ((c >= 71 && c <= 77) || c === 85 || c === 86) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><path d="M17.5 15H7a4.5 4.5 0 0 1-.4-8.98 5.5 5.5 0 0 1 10.6 1.53A3.8 3.8 0 0 1 17.5 15Z" fill="#94A3B8"/><circle cx="9" cy="18.5" r="1.2" fill="#0284C7"/><circle cx="15" cy="18.5" r="1.2" fill="#0284C7"/><circle cx="12" cy="21" r="1.2" fill="#0284C7"/></svg>`;
-      }
-      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><path d="M17.5 15H7a4.5 4.5 0 0 1-.4-8.98 5.5 5.5 0 0 1 10.6 1.53A3.8 3.8 0 0 1 17.5 15Z" fill="#64748B"/><path d="M9 17.5l-1 3M13 17.5l-1 3M17 17.5l-1 3" stroke="#0284C7" stroke-width="2" stroke-linecap="round"/></svg>`;
-    }
-
-    function describirCodigoWMO(code) {
-      const c = Number(code ?? 0);
-      if (c === 0) return "Despejado";
-      if (c === 1 || c === 2) return "Poco nuboso";
-      if (c === 3) return "Nuboso";
-      if (c === 45 || c === 48) return "Niebla";
-      if (c >= 51 && c <= 57) return "Llovizna";
-      if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return "Lluvia";
-      if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "Nieve";
-      if (c >= 95) return "Tormenta";
-      return "Variable";
-    }
-
-    function interpolarEscala(valor, paradas) {
-      const p0 = paradas[0];
-      if (valor <= p0.v) return `rgb(${p0.c[0]}, ${p0.c[1]}, ${p0.c[2]})`;
-      const ult = paradas[paradas.length - 1];
-      if (valor >= ult.v) return `rgb(${ult.c[0]}, ${ult.c[1]}, ${ult.c[2]})`;
-
-      for (let i = 0; i < paradas.length - 1; i++) {
-        const p1 = paradas[i];
-        const p2 = paradas[i + 1];
-        if (valor >= p1.v && valor <= p2.v) {
-          const t = (valor - p1.v) / (p2.v - p1.v);
-          const r = (p1.c[0] + (p2.c[0] - p1.c[0]) * t).toFixed(2);
-          const g = (p1.c[1] + (p2.c[1] - p1.c[1]) * t).toFixed(2);
-          const b = (p1.c[2] + (p2.c[2] - p1.c[2]) * t).toFixed(2);
-          return `rgb(${r}, ${g}, ${b})`;
+    function lerpColor(v, stops) {
+      if (v <= stops[0][0]) return `rgb(${stops[0][1]})`;
+      const last = stops[stops.length - 1];
+      if (v >= last[0]) return `rgb(${last[1]})`;
+      for (let i = 0; i < stops.length - 1; i++) {
+        const [v1, c1] = stops[i], [v2, c2] = stops[i+1];
+        if (v >= v1 && v <= v2) {
+          const t = (v - v1) / (v2 - v1);
+          return `rgb(${c1.map((x,k) => Math.round(x + (c2[k] - x) * t)).join(",")})`;
         }
       }
       return "#cbd5e1";
     }
 
-    const ESCALA_LLUVIA_DIARIA = [
-      { v: 0,   c: [255, 255, 255] },
-      { v: 10,  c: [22, 163, 74] },
-      { v: 20,  c: [234, 179, 8] },
-      { v: 30,  c: [249, 115, 22] },
-      { v: 40,  c: [220, 38, 38] },
-      { v: 50,  c: [37, 99, 235] },
-      { v: 70,  c: [15, 23, 42] },
-      { v: 150, c: [0, 0, 0] }
-    ];
-
-    function esParametroTemperatura(metric) {
-      return ["temp", "temp_max", "temp_min"].includes(metric);
+    function getColor(val, m, lo, hi) {
+      if (val == null || isNaN(val)) return "#cbd5e1";
+      const span = hi > lo ? hi - lo : 1;
+      if (["temp","temp_max","temp_min"].includes(m))
+        return lerpColor(val, [[lo,[29,78,216]],[lo+span*.25,[6,182,212]],[lo+span*.5,[16,185,129]],[lo+span*.75,[249,115,22]],[hi,[220,38,38]]]);
+      if (m === "lluvia" || m === "intensidad_lluvia")
+        return lerpColor(Math.max(0, val), [[0,[255,255,255]],[10,[22,163,74]],[20,[234,179,8]],[30,[249,115,22]],[40,[220,38,38]],[50,[37,99,235]],[70,[15,23,42]]]);
+      if (m === "hum")
+        return lerpColor(val, [[lo,[224,242,254]],[lo+span*.5,[14,165,233]],[hi,[15,23,42]]]);
+      return lerpColor(val, [[lo,[22,163,74]],[lo+span*.5,[234,179,8]],[hi,[220,38,38]]]);
     }
 
-    function obtenerColorMarco(valor, metric, minDinamico, maxDinamico) {
-      if (valor === null || valor === undefined || isNaN(valor)) return "#cbd5e1";
-
-      const ini = minDinamico;
-      const fin = maxDinamico > minDinamico ? maxDinamico : minDinamico + 1;
-      const p20 = ini + (fin - ini) * 0.20;
-      const p40 = ini + (fin - ini) * 0.40;
-      const p60 = ini + (fin - ini) * 0.60;
-      const p80 = ini + (fin - ini) * 0.80;
-
-      if (esParametroTemperatura(metric)) {
-        return interpolarEscala(valor, [
-          { v: ini, c: [29, 78, 216] },
-          { v: p20, c: [6, 182, 212] },
-          { v: p40, c: [16, 185, 129] },
-          { v: p60, c: [234, 179, 8] },
-          { v: p80, c: [249, 115, 22] },
-          { v: fin, c: [220, 38, 38] }
-        ]);
-      }
-
-      if (metric === "lluvia" || metric === "intensidad_lluvia") {
-        return interpolarEscala(Math.max(0, valor), ESCALA_LLUVIA_DIARIA);
-      }
-
-      const p25 = ini + (fin - ini) * 0.25;
-      const p50 = ini + (fin - ini) * 0.50;
-      const p75 = ini + (fin - ini) * 0.75;
-
-      if (metric === "hum") {
-        return interpolarEscala(valor, [
-          { v: ini, c: [241, 245, 249] },
-          { v: p25, c: [125, 211, 252] },
-          { v: p50, c: [14, 165, 233] },
-          { v: p75, c: [3, 105, 161] },
-          { v: fin, c: [15, 23, 42] }
-        ]);
-      }
-
-      if (metric === "viento" || metric === "racha") {
-        return interpolarEscala(valor, [
-          { v: ini, c: [22, 163, 74] },
-          { v: p25, c: [132, 204, 22] },
-          { v: p50, c: [234, 179, 8] },
-          { v: p75, c: [249, 115, 22] },
-          { v: fin, c: [185, 28, 28] }
-        ]);
-      }
-
-      if (metric === "altitud") {
-        return interpolarEscala(valor, [
-          { v: ini, c: [22, 163, 74] },
-          { v: p50, c: [217, 119, 6] },
-          { v: fin, c: [120, 53, 15] }
-        ]);
-      }
-
-      return interpolarEscala(valor, [
-        { v: ini, c: [37, 99, 235] },
-        { v: p50, c: [147, 51, 234] },
-        { v: fin, c: [220, 38, 38] }
-      ]);
+    function fmt(v, m) {
+      if (v == null || isNaN(v)) return "--";
+      const dec = ["temp","temp_max","temp_min","lluvia","intensidad_lluvia"].includes(m) ? v.toFixed(1) : v;
+      return `${dec}${PARAMS[m]?.unit || ""}`;
     }
 
-    function actualizarLeyenda(metric, minDinamico, maxDinamico) {
-      const lMin = document.getElementById("legendMin");
-      const lMax = document.getElementById("legendMax");
-      const lBar = document.getElementById("legendBar");
-
-      if (esParametroTemperatura(metric)) {
-        lMin.textContent = `${Number(minDinamico.toFixed(1))} °C`;
-        lMax.textContent = `${Number(maxDinamico.toFixed(1))} °C`;
-        lBar.style.background = "linear-gradient(90deg, #1d4ed8 0%, #06b6d4 20%, #10b981 40%, #eab308 60%, #f97316 80%, #dc2626 100%)";
-        return;
-      }
-
-      if (metric === "lluvia" || metric === "intensidad_lluvia") {
-        const u = metric === "intensidad_lluvia" ? "mm/h" : "mm";
-        lMin.textContent = `0 ${u}`;
-        lMax.textContent = `70 ${u}`;
-        lBar.style.background = "linear-gradient(90deg, #ffffff 0%, #16a34a 14.3%, #eab308 28.6%, #f97316 42.8%, #dc2626 57.1%, #2563eb 71.4%, #0f172a 100%)";
-        return;
-      }
-
-      const unidades = {
-        altitud: "m",
-        hum: "%",
-        viento: "km/h",
-        racha: "km/h",
-        presion: "hPa"
-      };
-      const u = unidades[metric] || "";
-      lMin.textContent = `${Number(minDinamico.toFixed(1))} ${u}`;
-      lMax.textContent = `${Number(maxDinamico.toFixed(1))} ${u}`;
-
-      if (metric === "hum") {
-        lBar.style.background = "linear-gradient(90deg, #f1f5f9 0%, #7dd3fc 25%, #0ea5e9 50%, #0369a1 75%, #0f172a 100%)";
-      } else if (metric === "viento" || metric === "racha") {
-        lBar.style.background = "linear-gradient(90deg, #16a34a 0%, #84cc16 25%, #eab308 50%, #f97316 75%, #b91c1c 100%)";
-      } else if (metric === "altitud") {
-        lBar.style.background = "linear-gradient(90deg, #16a34a 0%, #d97706 50%, #78350f 100%)";
-      } else {
-        lBar.style.background = "linear-gradient(90deg, #2563eb 0%, #9333ea 50%, #dc2626 100%)";
-      }
+    function rangoDe(estaciones, m) {
+      const vals = estaciones.map(e => e[m]).filter(v => v != null && !isNaN(v));
+      return { lo: vals.length ? Math.min(...vals) : 0, hi: vals.length ? Math.max(...vals) : 100 };
     }
 
-    function cambiarVista(vista) {
-      registrarInteraccion();
-      document.getElementById("btnCards").classList.toggle("active", vista === "cards");
-      document.getElementById("btnTable").classList.toggle("active", vista === "table");
-      document.getElementById("stationsGrid").style.display = vista === "cards" ? "grid" : "none";
-      document.getElementById("tableWrap").classList.toggle("visible", vista === "table");
-    }
-
-    function alternarRankingCompleto() {
-      registrarInteraccion();
-      rankingExpandido = !rankingExpandido;
-      renderizarEstaciones();
-    }
-
-    function seleccionarParametroDesdeTablaTop(metric) {
-      registrarInteraccion();
-      sortMetric = metric;
-      actualizarChipActivo(metric);
-      renderizarEstaciones();
-      document.getElementById("rankingSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function actualizarChipActivo(metric) {
-      document.querySelectorAll(".sort-chip").forEach(c => {
-        c.classList.toggle("active", c.dataset.sort === metric);
-      });
-    }
-
-    function construirPrediccionSimulada(baseTemp, i) {
-      const code = i % 4 === 0 ? 1 : i % 4 === 1 ? 0 : i % 4 === 2 ? 2 : 3;
-      const tramos = [];
-      for (let h = 0; h < 24; h += 3) {
-        const hora = `${String((new Date().getHours() + h) % 24).padStart(2, "0")}:00`;
-        const delta = Math.sin((h - 6) / 24 * Math.PI * 2) * 3.8;
-        tramos.push({
-          hora,
-          temp: Number((baseTemp + delta).toFixed(1)),
-          prob: code >= 3 ? 15 : 0,
-          code
-        });
-      }
-      return {
-        code,
-        texto: describirCodigoWMO(code),
-        temp_min: Number((baseTemp - 3.5).toFixed(1)),
-        temp_max: Number((baseTemp + 4.2).toFixed(1)),
-        prob_lluvia: code >= 3 ? 15 : 0,
-        tramos
-      };
-    }
-
-    function generarSimulacion() {
-      const ahora = new Date();
-      const horaTxt = ahora.toTimeString().slice(0, 5);
-      const estaciones = FALLBACK_STATIONS.map((s, i) => {
-        const baseTemp = 10.5 + (i % 5) * 0.8 - (i * 0.15);
-        return {
-          ...s,
-          online: true,
-          temp: Number(baseTemp.toFixed(1)),
-          temp_max: Number((baseTemp + 4.3).toFixed(1)),
-          hora_temp_max: "15:10",
-          temp_min: Number((baseTemp - 3.6).toFixed(1)),
-          hora_temp_min: "07:25",
-          hum: 56 + (i * 4) % 28,
-          viento: Number((5 + (i * 2.3) % 15).toFixed(1)),
-          racha: Number((12 + (i * 3.1) % 24).toFixed(1)),
-          hora_racha_max: "14:40",
-          lluvia: 0.0,
-          intensidad_lluvia: 0.0,
-          hora_intensidad_max: "--:--",
-          presion: Number((1018.8 - i * 0.6).toFixed(1)),
-          prediccion_24h: construirPrediccionSimulada(baseTemp, i)
-        };
-      });
-
-      const historial = {};
-      estaciones.forEach((s, idx) => {
-        historial[s.id] = [];
-        for (let h = 23; h >= 0; h--) {
-          const d = new Date(ahora.getTime() - h * 3600 * 1000);
-          const hora = d.toTimeString().slice(0, 5);
-          const curva = Math.sin((d.getHours() - 6) / 24 * Math.PI * 2) * 4.2;
-          historial[s.id].push({
-            t: hora,
-            temp: Number((s.temp + curva).toFixed(1)),
-            hum: Math.min(98, Math.max(25, Math.round(s.hum - curva * 3))),
-            viento: Number(Math.max(0, s.viento + (idx % 3)).toFixed(1)),
-            racha: Number(Math.max(0, s.racha + (idx % 4)).toFixed(1)),
-            lluvia: 0,
-            intensidad_lluvia: 0,
-            presion: s.presion
-          });
-        }
-      });
-
-      return {
-        simulado: true,
-        actualizado_texto: horaTxt,
-        estaciones,
-        historial
-      };
-    }
-
-    async function completarPrediccionesEnVivo(estaciones) {
-      const faltan = estaciones.some(e => !e.prediccion_24h);
-      if (!faltan) return;
-
-      try {
-        const res = await fetch(
-          "https://api.open-meteo.com/v1/forecast?latitude=37.0976&longitude=-2.1235&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Europe%2FMadrid&forecast_days=2"
-        );
-        if (!res.ok) return;
-        const data = await res.json();
-        const h = data.hourly || {};
-        const times = h.time || [];
-        const temps = h.temperature_2m || [];
-        const probs = h.precipitation_probability || [];
-        const codes = h.weather_code || [];
-
-        const nowIso = new Date().toISOString().slice(0, 13) + ":00";
-        let idx0 = times.findIndex(t => t >= nowIso);
-        if (idx0 < 0) idx0 = 0;
-
-        const sliceT = times.slice(idx0, idx0 + 24);
-        const sliceTemp = temps.slice(idx0, idx0 + 24).filter(v => v !== null);
-        const sliceProb = probs.slice(idx0, idx0 + 24).filter(v => v !== null);
-        const sliceCode = codes.slice(idx0, idx0 + 24).filter(v => v !== null);
-
-        const baseMin = Math.min(...sliceTemp);
-        const baseMax = Math.max(...sliceTemp);
-        const maxProb = sliceProb.length ? Math.max(...sliceProb) : 0;
-        const domCode = sliceCode.length ? Math.max(...sliceCode) : 0;
-
-        const tramosBase = [];
-        for (let k = 0; k < Math.min(24, sliceT.length); k += 3) {
-          tramosBase.push({
-            hora: sliceT[k].slice(-5),
-            temp: temps[idx0 + k],
-            prob: probs[idx0 + k] || 0,
-            code: codes[idx0 + k] || 0
-          });
-        }
-
-        estaciones.forEach(e => {
-          if (e.prediccion_24h) return;
-          const diffAlt = (e.altitud ?? 409) - 409;
-          const ajuste = Number((-diffAlt * 0.0065).toFixed(1));
-          e.prediccion_24h = {
-            code: domCode,
-            texto: describirCodigoWMO(domCode),
-            temp_min: Number((baseMin + ajuste).toFixed(1)),
-            temp_max: Number((baseMax + ajuste).toFixed(1)),
-            prob_lluvia: maxProb,
-            tramos: tramosBase.map(tr => ({
-              ...tr,
-              temp: tr.temp !== null ? Number((tr.temp + ajuste).toFixed(1)) : null
-            }))
-          };
-        });
-      } catch (err) {
-      }
-    }
-
-    function sanearLecturas(datos) {
-      const horaDef = datos.actualizado_texto || "--:--";
-      (datos.estaciones || []).forEach(e => {
-        ["temp", "temp_max", "temp_min"].forEach(k => {
-          if (typeof e[k] === "number" && (e[k] < -20 || e[k] > 52)) {
-            e[k] = null;
-          }
-        });
-        if (e.intensidad_lluvia === undefined || e.intensidad_lluvia === null) {
-          e.intensidad_lluvia = 0.0;
-        }
-        if (!e.hora_temp_max) e.hora_temp_max = horaDef;
-        if (!e.hora_temp_min) e.hora_temp_min = horaDef;
-        if (!e.hora_racha_max) e.hora_racha_max = horaDef;
-        if (!e.hora_intensidad_max) e.hora_intensidad_max = (e.intensidad_lluvia > 0 ? horaDef : "--:--");
-      });
-      if (datos.historial) {
-        Object.keys(datos.historial).forEach(eid => {
-          datos.historial[eid] = (datos.historial[eid] || []).filter(
-            p => p.temp === null || p.temp === undefined || (p.temp >= -20 && p.temp <= 52)
-          );
-        });
-      }
-    }
-
-    async function cargarDatos() {
-      let simulado = false;
-      try {
-        const res = await fetch(`datos.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("Sin datos.json");
-        const json = await res.json();
-        sanearLecturas(json);
-
-        const activas = (json.estaciones || []).filter(e => e.online && e.temp !== null);
-        if (activas.length === 0) throw new Error("Estaciones sin lectura");
-
-        const diffMin = (Date.now() - new Date(json.actualizado_iso).getTime()) / 60000;
-        if (diffMin > 45) simulado = true;
-
-        appData = { ...json, simulado };
-        await completarPrediccionesEnVivo(appData.estaciones || []);
-      } catch (e) {
-        appData = generarSimulacion();
-      }
-
-      document.getElementById("simBadge").classList.toggle("visible", Boolean(appData.simulado));
-      document.getElementById("lastUpdate").textContent = appData.actualizado_texto || "--:--";
-      document.getElementById("detailUpdate").textContent = `Actualizado ${appData.actualizado_texto || "--:--"}`;
-      actualizarChipActivo(sortMetric);
-      renderizarTodo();
-    }
-
-    /* Tabla con los 5 Datos Top del Día */
-    function renderizarTablaTopDia(estaciones) {
-      const validas = estaciones.filter(e => e.temp !== null && e.temp !== undefined);
-      if (!validas.length) return;
-
-      const maxT = validas.reduce((a, b) => ((b.temp_max ?? b.temp) > (a.temp_max ?? a.temp) ? b : a));
-      const minT = validas.reduce((a, b) => ((b.temp_min ?? b.temp) < (a.temp_min ?? a.temp) ? b : a));
-      const maxV = validas.reduce((a, b) => ((b.racha_max_dia ?? b.racha ?? b.viento ?? 0) > (a.racha_max_dia ?? a.racha ?? a.viento ?? 0) ? b : a));
-      const maxLluvia = validas.reduce((a, b) => ((b.lluvia ?? 0) > (a.lluvia ?? 0) ? b : a));
-      const maxInt = validas.reduce((a, b) => ((b.intensidad_max_dia ?? b.intensidad_lluvia ?? 0) > (a.intensidad_max_dia ?? a.intensidad_lluvia ?? 0) ? b : a));
-
-      const valMaxT = (maxT.temp_max ?? maxT.temp).toFixed(1) + " °C";
-      const valMinT = (minT.temp_min ?? minT.temp).toFixed(1) + " °C";
-      const valRacha = (maxV.racha_max_dia ?? maxV.racha ?? maxV.viento ?? 0).toFixed(1) + " km/h";
-      const lluviaNum = maxLluvia.lluvia ?? 0;
-      const valLluvia = lluviaNum.toFixed(1) + " mm";
-      const intNum = maxInt.intensidad_max_dia ?? maxInt.intensidad_lluvia ?? 0;
-      const valInt = intNum.toFixed(1) + " mm/h";
-
-      const filas = [
-        {
-          metric: "temp_max",
-          nombre: "Máxima",
-          color: "var(--warm)",
-          bg: "var(--warm-bg)",
-          svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>`,
-          estacion: maxT.nombre,
-          valor: valMaxT,
-          hora: maxT.hora_temp_max || "--:--"
-        },
-        {
-          metric: "temp_min",
-          nombre: "Mínima",
-          color: "var(--cold)",
-          bg: "var(--cold-bg)",
-          svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>`,
-          estacion: minT.nombre,
-          valor: valMinT,
-          hora: minT.hora_temp_min || "--:--"
-        },
-        {
-          metric: "racha",
-          nombre: "Racha",
-          color: "#6d28d9",
-          bg: "#f5f3ff",
-          svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>`,
-          estacion: maxV.nombre,
-          valor: valRacha,
-          hora: maxV.hora_racha_max || "--:--"
-        },
-        {
-          metric: "lluvia",
-          nombre: "Lluvia",
-          color: "var(--rain)",
-          bg: "var(--rain-bg)",
-          svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></svg>`,
-          estacion: lluviaNum > 0 ? maxLluvia.nombre : "Sin lluvia",
-          valor: valLluvia,
-          hora: "—"
-        },
-        {
-          metric: "intensidad_lluvia",
-          nombre: "Intensidad",
-          color: "#0284c7",
-          bg: "#e0f2fe",
-          svg: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
-          estacion: intNum > 0 ? maxInt.nombre : "Sin lluvia",
-          valor: valInt,
-          hora: intNum > 0 ? (maxInt.hora_intensidad_max || "--:--") : "--:--"
-        }
-      ];
-
-      document.getElementById("topDayTableBody").innerHTML = filas.map(f => `
-        <tr onclick="seleccionarParametroDesdeTablaTop('${f.metric}')">
-          <td>
-            <span class="param-cell">
-              <span class="param-ico" style="background:${f.bg}; color:${f.color}">${f.svg}</span>
-              <span>${f.nombre}</span>
-            </span>
-          </td>
-          <td class="top-station-cell">${f.estacion}</td>
-          <td class="num top-val-cell" style="color:${f.color}">${f.valor}</td>
-          <td class="num"><span class="top-hour-pill">${f.hora}</span></td>
-        </tr>
-      `).join("");
-    }
-
-    function obtenerListaOrdenada() {
-      const filtro = document.getElementById("searchInput").value.toLowerCase().trim();
-      const filtradas = (appData.estaciones || []).filter(e =>
-        e.nombre.toLowerCase().includes(filtro)
-      );
-
-      const esAscendente = sortMetric === "temp_min";
-
-      return [...filtradas].sort((a, b) => {
-        const valA = a[sortMetric];
-        const valB = b[sortMetric];
-        if (valA === null || valA === undefined) return 1;
-        if (valB === null || valB === undefined) return -1;
-        return esAscendente ? valA - valB : valB - valA;
-      });
-    }
-
-    function obtenerMetaParametro(metric) {
-      const esAsc = metric === "temp_min";
-      const nombres = {
-        temp: "Temperatura actual",
-        temp_max: "Temperatura máxima hoy",
-        temp_min: "Temperatura mínima hoy",
-        lluvia: "Lluvia acumulada hoy",
-        intensidad_lluvia: "Intensidad de lluvia",
-        altitud: "Altitud sobre el nivel del mar",
-        hum: "Humedad relativa",
-        viento: "Velocidad del viento",
-        racha: "Racha máxima de viento",
-        presion: "Presión atmosférica"
-      };
-      return {
-        titulo: nombres[metric] || "Ranking diario",
-        subtitulo: esAsc ? "Ordenado de menor a mayor valor" : "Ordenado de mayor a menor valor",
-        esAscendente: esAsc
-      };
-    }
-
-    function formatearValorCorto(val, metric) {
-      if (val === null || val === undefined || isNaN(val)) return "--";
-      switch (metric) {
-        case "temp":
-        case "temp_max":
-        case "temp_min":
-          return `${val.toFixed(1)}°`;
-        case "lluvia":
-          return `${val.toFixed(1)} mm`;
-        case "intensidad_lluvia":
-          return `${val.toFixed(1)} mm/h`;
-        case "altitud":
-          return `${val} m`;
-        case "hum":
-          return `${val}%`;
-        case "viento":
-        case "racha":
-          return `${val} km/h`;
-        case "presion":
-          return `${val} hPa`;
-        default:
-          return `${val}`;
-      }
-    }
-
-    function formatearDatoPrincipal(e) {
-      const val = e[sortMetric];
-      const nulo = val === null || val === undefined;
-
-      switch (sortMetric) {
-        case "temp":
-          return { etiqueta: "", html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--text-main)" };
-        case "temp_max":
-          return { etiqueta: "Máxima hoy", html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--warm)" };
-        case "temp_min":
-          return { etiqueta: "Mínima hoy", html: nulo ? "--" : `${val.toFixed(1)}°`, color: "var(--cold)" };
-        case "lluvia":
-          return { etiqueta: "Lluvia hoy", html: `${(nulo ? 0 : val).toFixed(1)}<small>mm</small>`, color: "var(--rain)" };
-        case "intensidad_lluvia":
-          return { etiqueta: "Intensidad", html: `${(nulo ? 0 : val).toFixed(1)}<small>mm/h</small>`, color: "var(--rain)" };
-        case "altitud":
-          return { etiqueta: "Altitud", html: nulo ? "--" : `${val}<small>m</small>`, color: "var(--brand)" };
-        case "hum":
-          return { etiqueta: "Humedad", html: nulo ? "--" : `${val}<small>%</small>`, color: "var(--brand)" };
-        case "viento":
-          return { etiqueta: "Viento", html: nulo ? "--" : `${val}<small>km/h</small>`, color: "var(--text-main)" };
-        case "racha":
-          return { etiqueta: "Racha máx.", html: nulo ? "--" : `${val}<small>km/h</small>`, color: "var(--text-main)" };
-        case "presion":
-          return { etiqueta: "Presión", html: nulo ? "--" : `${val}<small>hPa</small>`, color: "var(--text-main)" };
-        default:
-          return { etiqueta: "", html: nulo ? "--" : `${val}`, color: "var(--text-main)" };
-      }
-    }
-
-    function renderizarRanking(lista, minDinamico, maxDinamico) {
-      const meta = obtenerMetaParametro(sortMetric);
-      document.getElementById("rankingTitle").textContent = `Ranking · ${meta.titulo}`;
-      document.getElementById("rankingSubtitle").textContent = meta.subtitulo;
-
-      const validas = lista.filter(e => e[sortMetric] !== null && e[sortMetric] !== undefined && !isNaN(e[sortMetric]));
-      const btnToggle = document.getElementById("btnToggleRanking");
-
-      if (validas.length <= 5) {
-        btnToggle.style.display = "none";
-      } else {
-        btnToggle.style.display = "inline-block";
-        btnToggle.textContent = rankingExpandido ? "Mostrar Top 5" : `Ver todas (${validas.length})`;
-      }
-
-      const visibles = rankingExpandido ? validas : validas.slice(0, 5);
-      const rkList = document.getElementById("rankingList");
-
-      if (!visibles.length) {
-        rkList.innerHTML = `<div style="font-size:0.82rem; color:var(--text-muted); padding:6px 2px;">Sin lecturas disponibles para este parámetro.</div>`;
-        return;
-      }
-
-      const rango = maxDinamico > minDinamico ? (maxDinamico - minDinamico) : 1;
-
-      rkList.innerHTML = visibles.map((e, idx) => {
-        const val = e[sortMetric];
-        const color = obtenerColorMarco(val, sortMetric, minDinamico, maxDinamico);
-        const pct = Math.min(100, Math.max(12, Math.round(((val - minDinamico) / rango) * 88 + 12)));
-
-        return `
-          <div class="rk-row" style="--rk-color: ${color}" onclick="abrirDetalleEstacion('${e.id}')">
-            <span class="rk-pos">${idx + 1}</span>
-            <span class="rk-name">${e.nombre}</span>
-            <div class="rk-bar-wrap">
-              <div class="rk-bar-fill" style="width:${pct}%"></div>
-            </div>
-            <span class="rk-val">${formatearValorCorto(val, sortMetric)}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    /* Mapa interactivo del término municipal de Sorbas con capas intercambiables */
-    function obtenerCoordenadasEstacion(e) {
-      if (typeof e.lat === "number" && typeof e.lon === "number") {
-        return { lat: e.lat, lon: e.lon };
-      }
-      return null;
-    }
-
-    function cambiarCapaMapa(key) {
-      if (!leafletMap || !capasMapaBase[key] || capaActivaKey === key) return;
-      registrarInteraccion();
-      leafletMap.removeLayer(capasMapaBase[capaActivaKey]);
-      capasMapaBase[key].addTo(leafletMap);
-      capaActivaKey = key;
-      document.querySelectorAll("#mapLayerButtons [data-layer]").forEach(btn => {
-        btn.classList.toggle("active-layer", btn.dataset.layer === key);
-      });
-    }
-
-    function centrarMapaSorbas() {
-      if (!leafletMap) return;
-      const puntos = (appData?.estaciones || [])
-        .map(obtenerCoordenadasEstacion)
-        .filter(Boolean)
-        .map(c => [c.lat, c.lon]);
-
-      if (puntos.length >= 2) {
-        leafletMap.fitBounds(L.latLngBounds(puntos), { padding: [30, 30], maxZoom: 13 });
-      } else if (puntos.length === 1) {
-        leafletMap.setView(puntos[0], 13);
-      } else {
-        leafletMap.setView([37.099, -2.132], 12);
-      }
-    }
-
-    function renderizarMapaSorbas(lista, minDinamico, maxDinamico) {
-      const meta = obtenerMetaParametro(sortMetric);
-      document.getElementById("mapSubtitle").textContent = `Visualizando ${meta.titulo} · Toca un marcador para abrir su gráfica`;
-
-      if (!window.L) return;
-
-      if (!leafletMap) {
-        capasMapaBase = {
-          relieve: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
-            maxZoom: 17,
-            attribution: "OpenTopoMap"
-          }),
-          satelite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-            maxZoom: 18,
-            attribution: "Esri Satélite"
-          }),
-          callejero: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 19,
-            attribution: "OpenStreetMap"
-          }),
-          claro: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-            maxZoom: 18,
-            attribution: "Carto"
-          })
-        };
-
-        leafletMap = L.map("sorbasMap", {
-          center: [37.099, -2.132],
-          zoom: 12,
-          layers: [capasMapaBase.relieve],
-          zoomControl: true,
-          scrollWheelZoom: false
-        });
-
-        markersLayer = L.layerGroup().addTo(leafletMap);
-
-        document.getElementById("mapLayerButtons").addEventListener("click", (ev) => {
-          const btn = ev.target.closest("[data-layer]");
-          if (btn) cambiarCapaMapa(btn.dataset.layer);
-        });
-      }
-
-      markersLayer.clearLayers();
-
-      lista.forEach(e => {
-        const coords = obtenerCoordenadasEstacion(e);
-        if (!coords) return;
-
-        const val = e[sortMetric];
-        const color = obtenerColorMarco(val, sortMetric, minDinamico, maxDinamico);
-        const valTxt = formatearValorCorto(val, sortMetric);
-
-        const iconHtml = `
-          <div class="meteo-map-pin" style="--pin-color: ${color}">
-            <span class="pin-pill">${valTxt}</span>
-            <span class="pin-name">${e.nombre}</span>
-          </div>
-        `;
-
-        const divIcon = L.divIcon({
-          html: iconHtml,
-          className: "",
-          iconSize: [0, 0],
-          iconAnchor: [0, 0]
-        });
-
-        const marker = L.marker([coords.lat, coords.lon], { icon: divIcon });
-        marker.on("click", () => abrirDetalleEstacion(e.id));
-        marker.addTo(markersLayer);
-      });
-
-      if (!mapBoundsFitted) {
-        mapBoundsFitted = true;
-        setTimeout(() => {
-          leafletMap.invalidateSize();
-          centrarMapaSorbas();
-        }, 150);
-      }
-    }
-
-    /* Comparador gráfico de 2 o más estaciones */
-    function renderizarChipsComparador() {
-      const estaciones = appData.estaciones || [];
-      const container = document.getElementById("compareStationChips");
-      container.innerHTML = estaciones.map(e => {
-        const idx = compareSelectedIds.indexOf(e.id);
-        const isSel = idx !== -1;
-        const color = isSel ? COMPARE_PALETTE[idx % COMPARE_PALETTE.length] : "#94a3b8";
-        return `
-          <button type="button" class="cmp-chip ${isSel ? "selected" : ""}" style="--chip-color: ${color}" onclick="alternarEstacionComparada('${e.id}')">
-            <span class="cmp-dot"></span>
-            <span>${e.nombre}</span>
-          </button>
-        `;
-      }).join("");
-    }
-
-    function alternarEstacionComparada(id) {
-      registrarInteraccion();
-      const idx = compareSelectedIds.indexOf(id);
-      if (idx !== -1) {
-        compareSelectedIds.splice(idx, 1);
-      } else {
-        if (compareSelectedIds.length >= 8) {
-          compareSelectedIds.shift();
-        }
-        compareSelectedIds.push(id);
-      }
-      renderizarChipsComparador();
-      renderizarGraficaComparativa();
-    }
-
-    function renderizarGraficaComparativa() {
-      const hintEl = document.getElementById("compareHint");
-      hintEl.classList.toggle("visible", compareSelectedIds.length < 2);
-
-      const canvas = document.getElementById("compareChart");
-      const ctx = canvas.getContext("2d");
-      if (compareChartInstance) compareChartInstance.destroy();
-
-      if (!compareSelectedIds.length) return;
-
-      const estacionesSel = compareSelectedIds
-        .map(id => (appData.estaciones || []).find(e => e.id === id))
-        .filter(Boolean);
-
-      const setTiempos = new Set();
-      estacionesSel.forEach(e => {
-        ((appData.historial && appData.historial[e.id]) || []).forEach(p => {
-          if (p.t) setTiempos.add(p.t);
-        });
-      });
-      const labels = Array.from(setTiempos);
-
-      const datasets = estacionesSel.map((est, idx) => {
-        const serie = (appData.historial && appData.historial[est.id]) || [];
-        const mapaPuntos = {};
-        serie.forEach(p => { mapaPuntos[p.t] = p[compareMetric]; });
-        const color = COMPARE_PALETTE[idx % COMPARE_PALETTE.length];
-
-        return {
-          label: est.nombre,
-          data: labels.map(t => (mapaPuntos[t] !== undefined ? mapaPuntos[t] : null)),
-          borderColor: color,
-          backgroundColor: color + "22",
-          borderWidth: 2.4,
-          tension: 0.35,
-          spanGaps: true,
-          pointRadius: 2,
-          pointHoverRadius: 5
-        };
-      });
-
-      compareChartInstance = new Chart(ctx, {
-        type: "line",
-        data: { labels, datasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: {
-              display: true,
-              position: "top",
-              labels: { boxWidth: 11, font: { family: "DM Sans", size: 11, weight: "600" } }
-            },
-            tooltip: {
-              enabled: true,
-              backgroundColor: "rgba(15, 23, 42, 0.92)",
-              titleFont: { family: "DM Sans", size: 11 },
-              bodyFont: { family: "DM Sans", size: 12 }
-            }
-          },
-          scales: {
-            x: {
-              ticks: { color: "#475569", maxTicksLimit: 7, font: { family: "DM Sans", size: 10 } },
-              grid: { color: "#e2e8f0" }
-            },
-            y: {
-              ticks: { color: "#475569", font: { family: "DM Sans", size: 10 } },
-              grid: { color: "#e2e8f0" }
-            }
-          }
-        }
-      });
-    }
-
-    function renderizarEstaciones() {
-      const lista = obtenerListaOrdenada();
-      document.getElementById("countInfo").textContent = `${lista.length} de ${appData.estaciones.length}`;
-
-      const valoresValidos = lista
-        .map(e => e[sortMetric])
-        .filter(v => v !== null && v !== undefined && !isNaN(v));
-      const minDinamico = valoresValidos.length ? Math.min(...valoresValidos) : 0;
-      const maxDinamico = valoresValidos.length ? Math.max(...valoresValidos) : 100;
-
-      actualizarLeyenda(sortMetric, minDinamico, maxDinamico);
-      renderizarMapaSorbas(lista, minDinamico, maxDinamico);
-      renderizarRanking(lista, minDinamico, maxDinamico);
-
-      const grid = document.getElementById("stationsGrid");
-      const tbody = document.getElementById("stationsTableBody");
-
-      grid.innerHTML = lista.map(e => {
-        const altTxt = e.altitud !== null && e.altitud !== undefined ? `${e.altitud} m s.n.m.` : "-- m";
-        const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)}°` : "--";
-        const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)}°` : "--";
-        const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
-        const humTxt = e.hum !== null && e.hum !== undefined ? `${e.hum}%` : "--";
-        const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento} km/h` : "--";
-        const rachaTxt = e.racha !== null && e.racha !== undefined ? `${e.racha} km/h` : "--";
-        const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia} mm` : "0 mm";
-        const intTxt = `${(e.intensidad_lluvia ?? 0).toFixed(1)} mm/h`;
-        const presionTxt = e.presion !== null && e.presion !== undefined ? `${e.presion} hPa` : "--";
-
-        const principal = formatearDatoPrincipal(e);
-        const colorMarco = obtenerColorMarco(e[sortMetric], sortMetric, minDinamico, maxDinamico);
-
-        const fc = e.prediccion_24h;
-        const bloquePrediccion = fc ? `
-          <div class="st-forecast-strip">
-            <div class="fc-left">
-              <div class="fc-icon">${obtenerIconoTiempo(fc.code, 22)}</div>
-              <div>
-                <span class="fc-tag">Próx. 24 h</span>
-                <div class="fc-desc">${fc.texto}</div>
-              </div>
-            </div>
-            <div class="fc-right">
-              ${fc.prob_lluvia >= 15 ? `<span class="fc-prob">☂ ${fc.prob_lluvia}%</span>` : ""}
-              <span class="fc-range">${fc.temp_min}° / ${fc.temp_max}°</span>
-            </div>
-          </div>
-        ` : "";
-
-        const primerDato = sortMetric === "temp"
-          ? `<div class="sub-box"><span class="sub-lbl">Humedad</span><span class="sub-val">${humTxt}</span></div>`
-          : `<div class="sub-box"><span class="sub-lbl">Actual</span><span class="sub-val">${tempTxt}</span></div>`;
-
-        return `
-          <article class="st-card" style="--card-frame: ${colorMarco}" onclick="abrirDetalleEstacion('${e.id}')">
-            <div class="st-main-row">
-              <div class="st-info">
-                <div class="st-name">${e.nombre}</div>
-                <span class="st-alt">Altitud: ${altTxt}</span>
-              </div>
-              <div class="st-temps">
-                <div class="st-hero-metric">
-                  ${principal.etiqueta ? `<span class="st-hero-label">${principal.etiqueta}</span>` : ""}
-                  <div class="st-now" style="color:${principal.color}">${principal.html}</div>
-                </div>
-                <div class="st-extremes">
-                  <span class="tag-max">▲ ${maxTxt}</span>
-                  <span class="tag-min">▼ ${minTxt}</span>
-                </div>
-              </div>
-            </div>
-            ${bloquePrediccion}
-            <div class="st-sub-grid">
-              ${primerDato}
-              <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${vientoTxt}</span></div>
-              <div class="sub-box"><span class="sub-lbl">Racha máx.</span><span class="sub-val">${rachaTxt}</span></div>
-              <div class="sub-box"><span class="sub-lbl">Lluvia hoy</span><span class="sub-val">${lluviaHoyTxt}</span></div>
-              <div class="sub-box"><span class="sub-lbl">Intensidad</span><span class="sub-val">${intTxt}</span></div>
-              <div class="sub-box"><span class="sub-lbl">Presión</span><span class="sub-val">${presionTxt}</span></div>
-            </div>
-            <div class="st-tap-hint">Ver gráfica detallada →</div>
-          </article>
-        `;
-      }).join("");
-
-      tbody.innerHTML = lista.map(e => {
-        const altTxt = e.altitud !== null && e.altitud !== undefined ? `${e.altitud} m` : "--";
-        const tempTxt = e.temp !== null && e.temp !== undefined ? `${e.temp.toFixed(1)}°` : "--";
-        const maxTxt = e.temp_max !== null && e.temp_max !== undefined ? `${e.temp_max.toFixed(1)}°` : "--";
-        const minTxt = e.temp_min !== null && e.temp_min !== undefined ? `${e.temp_min.toFixed(1)}°` : "--";
-        const humTxt = e.hum !== null && e.hum !== undefined ? `${e.hum}%` : "--";
-        const vientoTxt = e.viento !== null && e.viento !== undefined ? `${e.viento}` : "--";
-        const rachaTxt = e.racha !== null && e.racha !== undefined ? `${e.racha}` : "--";
-        const lluviaHoyTxt = e.lluvia !== null && e.lluvia !== undefined ? `${e.lluvia}` : "0";
-        const intTxt = `${(e.intensidad_lluvia ?? 0).toFixed(1)}`;
-        const colorMarco = obtenerColorMarco(e[sortMetric], sortMetric, minDinamico, maxDinamico);
-        const fcIcon = e.prediccion_24h ? obtenerIconoTiempo(e.prediccion_24h.code, 18) : "--";
-
-        return `
-          <tr style="border-left: 5px solid ${colorMarco}; cursor:pointer;" onclick="abrirDetalleEstacion('${e.id}')">
-            <td><strong>${e.nombre}</strong></td>
-            <td>${fcIcon}</td>
-            <td>${altTxt}</td>
-            <td><strong>${tempTxt}</strong></td>
-            <td style="color:var(--warm)">${maxTxt}</td>
-            <td style="color:var(--cold)">${minTxt}</td>
-            <td>${humTxt}</td>
-            <td>${vientoTxt}</td>
-            <td>${rachaTxt}</td>
-            <td>${lluviaHoyTxt}</td>
-            <td>${intTxt}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    /* Apertura y cierre de la página individual de gráfica */
-    function abrirDetalleEstacion(id, desdeHistorial = false) {
-      registrarInteraccion();
-      selectedId = id;
-      activeTouchIndex = null;
-      document.body.classList.add("station-view-mode");
-      window.scrollTo({ top: 0, behavior: "instant" });
-      if (!desdeHistorial && window.history && window.history.pushState) {
-        window.history.pushState({ stationId: id }, "", `#estacion-${id}`);
-      }
-      renderizarGrafica();
-    }
-
-    function cerrarDetalleEstacion(desdePopstate = false) {
-      registrarInteraccion();
-      document.body.classList.remove("station-view-mode");
-      if (!desdePopstate && window.location.hash.startsWith("#estacion-")) {
-        window.history.pushState({}, "", window.location.pathname + window.location.search);
-      }
-      if (leafletMap) {
-        setTimeout(() => leafletMap.invalidateSize(), 80);
-      }
-    }
-
-    window.addEventListener("popstate", () => {
-      if (window.location.hash.startsWith("#estacion-")) {
-        const id = window.location.hash.replace("#estacion-", "");
-        abrirDetalleEstacion(id, true);
-      } else if (document.body.classList.contains("station-view-mode")) {
-        cerrarDetalleEstacion(true);
-      }
-    });
-
-    function actualizarVisorTactil(serie, idx) {
-      const timeEl = document.getElementById("touchTime");
-      const valsEl = document.getElementById("touchValues");
-      if (!serie.length) {
-        timeEl.textContent = "Sin registros históricos aún";
-        valsEl.innerHTML = "";
-        return;
-      }
-      const pos = idx !== null && idx >= 0 && idx < serie.length ? idx : serie.length - 1;
-      const punto = serie[pos];
-      timeEl.textContent = `Registro: ${punto.t}`;
-
-      if (selectedMetric === "temp") {
-        const tStr = punto.temp !== null && punto.temp !== undefined ? `${punto.temp.toFixed(1)} °C` : "--";
-        const hStr = punto.hum !== null && punto.hum !== undefined ? `${punto.hum}% HR` : "--";
-        valsEl.innerHTML = `<span class="tv-primary">🌡 ${tStr}</span><span class="tv-secondary">💧 ${hStr}</span>`;
-      } else if (selectedMetric === "viento") {
-        const vStr = punto.viento !== null && punto.viento !== undefined ? `${punto.viento} km/h` : "--";
-        const rStr = punto.racha !== null && punto.racha !== undefined ? `Racha ${punto.racha} km/h` : "";
-        valsEl.innerHTML = `<span class="tv-primary">💨 ${vStr}</span>${rStr ? `<span class="tv-secondary">${rStr}</span>` : ""}`;
-      } else if (selectedMetric === "lluvia") {
-        valsEl.innerHTML = `<span class="tv-secondary">☂ ${(punto.lluvia ?? 0).toFixed(1)} mm</span>`;
-      } else if (selectedMetric === "intensidad_lluvia") {
-        valsEl.innerHTML = `<span class="tv-secondary">⚡ ${(punto.intensidad_lluvia ?? 0).toFixed(1)} mm/h</span>`;
-      } else if (selectedMetric === "presion") {
-        valsEl.innerHTML = `<span class="tv-primary">${punto.presion ?? "--"} hPa</span>`;
-      }
-    }
-
-    const lineaGuiaPlugin = {
-      id: "lineaGuiaTactil",
-      afterDatasetsDraw(chart) {
-        if (activeTouchIndex === null) return;
-        const meta = chart.getDatasetMeta(0);
-        if (!meta || !meta.data || !meta.data[activeTouchIndex]) return;
-        const x = meta.data[activeTouchIndex].x;
-        const { top, bottom } = chart.chartArea;
-        const ctx = chart.ctx;
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(x, top);
-        ctx.lineTo(x, bottom);
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.45)";
-        ctx.setLineDash([4, 4]);
-        ctx.stroke();
-        ctx.restore();
-      }
+    // Inicializar botones
+    document.getElementById("sortChips").innerHTML = Object.entries(PARAMS).map(([k,v]) =>
+      `<button type="button" class="btn-pill ${k===cardMetric?"active":""}" data-s="${k}">${v.icon} ${v.label}</button>`).join("");
+    document.getElementById("sortChips").onclick = e => {
+      const btn = e.target.closest("[data-s]");
+      if (!btn) return;
+      hit(); seleccionarParametro(btn.dataset.s);
     };
 
-    function enlazarGestosGrafica(canvas, serie) {
-      const manejarPosicion = (clientX) => {
-        if (!chartInstance || !serie.length) return;
-        const rect = canvas.getBoundingClientRect();
-        const x = clientX - rect.left;
-        const area = chartInstance.chartArea;
-        if (!area) return;
-        const ratio = Math.max(0, Math.min(1, (x - area.left) / (area.right - area.left)));
-        const idx = Math.round(ratio * (serie.length - 1));
-        if (idx !== activeTouchIndex) {
-          activeTouchIndex = idx;
-          actualizarVisorTactil(serie, idx);
-          chartInstance.draw();
-        }
-      };
+    document.getElementById("cmpTabs").innerHTML = CMP_METRICS.map(k =>
+      `<button type="button" class="btn-pill ${k===cmpMetric?"active":""}" data-cm="${k}">${PARAMS[k].label}</button>`).join("");
+    document.getElementById("cmpTabs").onclick = e => {
+      if (!e.target.dataset.cm) return;
+      hit(); cmpMetric = e.target.dataset.cm;
+      document.querySelectorAll("#cmpTabs .btn-pill").forEach(b => b.classList.toggle("active", b.dataset.cm === cmpMetric));
+      renderCompare();
+    };
 
-      canvas.ontouchstart = (ev) => {
-        if (ev.touches && ev.touches[0]) manejarPosicion(ev.touches[0].clientX);
-      };
-      canvas.ontouchmove = (ev) => {
-        if (ev.touches && ev.touches[0]) manejarPosicion(ev.touches[0].clientX);
-      };
-      canvas.onmousemove = (ev) => {
-        manejarPosicion(ev.clientX);
-      };
+    document.getElementById("detTabs").innerHTML = DET_METRICS.map(t =>
+      `<button type="button" class="btn-pill ${t.id===detMetric?"active":""}" data-dm="${t.id}">${t.label}</button>`).join("");
+    document.getElementById("detTabs").onclick = e => {
+      if (!e.target.dataset.dm) return;
+      hit(); detMetric = e.target.dataset.dm;
+      document.querySelectorAll("#detTabs .btn-pill").forEach(b => b.classList.toggle("active", b.dataset.dm === detMetric));
+      renderDetailChart();
+    };
+
+    function setVista(v) {
+      hit();
+      document.getElementById("btnCards").classList.toggle("active", v === "cards");
+      document.getElementById("btnTable").classList.toggle("active", v === "table");
+      document.getElementById("cardsGrid").style.display = v === "cards" ? "grid" : "none";
+      document.getElementById("tableWrap").classList.toggle("visible", v === "table");
     }
 
-    function renderizarGrafica() {
-      const est = (appData.estaciones || []).find(e => e.id === selectedId) || appData.estaciones[0];
-      if (!est) return;
-      selectedId = est.id;
+    function centrarMapa() {
+      if (!map) return;
+      const pts = appData.estaciones.filter(e => e.lat && e.lon).map(e => [e.lat, e.lon]);
+      if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [28, 28], maxZoom: 13 });
+    }
 
-      document.getElementById("detailStationName").textContent = est.nombre;
-      document.getElementById("detailStationMeta").textContent = `Altitud: ${est.altitud ? est.altitud + " m s.n.m." : "--"} · Máx. hoy: ${est.temp_max !== null ? est.temp_max.toFixed(1) + "°" : "--"} · Mín. hoy: ${est.temp_min !== null ? est.temp_min.toFixed(1) + "°" : "--"}`;
-      document.getElementById("detailCurrentVal").textContent = est.temp !== null && est.temp !== undefined ? `${est.temp.toFixed(1)}°` : "--";
+    function renderMap(lista) {
+      const meta = PARAMS[mapMetric];
+      document.getElementById("mapTitle").textContent = `Mapa · ${meta.label}`;
+      document.getElementById("mapBadge").textContent = `${meta.icon} ${meta.label}`;
+      if (!window.L) return;
 
-      const strip = document.getElementById("hourlyForecastStrip");
-      const tramos = (est.prediccion_24h && est.prediccion_24h.tramos) || [];
-      if (tramos.length) {
-        strip.style.display = "flex";
-        strip.innerHTML = tramos.map(tr => `
-          <div class="h-slot">
-            <div class="h-time">${tr.hora}</div>
-            <div class="h-icon">${obtenerIconoTiempo(tr.code, 22)}</div>
-            <div class="h-temp">${tr.temp !== null ? tr.temp + "°" : "--"}</div>
-            ${tr.prob >= 15 ? `<div class="h-prob">☂ ${tr.prob}%</div>` : ""}
+      const { lo, hi } = rangoDe(lista, mapMetric);
+      if (!map) {
+        layers = {
+          relieve: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17 }),
+          satelite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18 }),
+          callejero: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }),
+          claro: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 18 })
+        };
+        map = L.map("sorbasMap", { center: [37.099, -2.132], zoom: 12, layers: [layers.relieve], scrollWheelZoom: false });
+        markers = L.layerGroup().addTo(map);
+        document.getElementById("mapLayers").onclick = e => {
+          const k = e.target.dataset.layer;
+          if (!k || k === activeLayer) return;
+          hit(); map.removeLayer(layers[activeLayer]); layers[k].addTo(map); activeLayer = k;
+          document.querySelectorAll("#mapLayers [data-layer]").forEach(b => b.classList.toggle("active", b.dataset.layer === k));
+        };
+      }
+      markers.clearLayers();
+      lista.forEach(e => {
+        if (e.lat == null || e.lon == null) return;
+        const c = getColor(e[mapMetric], mapMetric, lo, hi);
+        const icon = L.divIcon({
+          html: `<div class="meteo-map-pin" style="--c:${c}"><span class="pin-pill">${fmt(e[mapMetric], mapMetric)}</span><span class="pin-name">${e.nombre}</span></div>`,
+          className: "", iconSize: [0, 0], iconAnchor: [0, 0]
+        });
+        L.marker([e.lat, e.lon], { icon }).on("click", () => abrirDetalle(e.id)).addTo(markers);
+      });
+      if (!mapFitted && lista.length) { mapFitted = true; setTimeout(() => { map.invalidateSize(); centrarMapa(); }, 150); }
+    }
+
+    function renderTopDay(est) {
+      const val = est.filter(e => e.temp != null);
+      if (!val.length) return;
+      const top = (fn, asc=false) => val.reduce((a,b) => asc ? (fn(b)<fn(a)?b:a) : (fn(b)>fn(a)?b:a));
+      const mT = top(e => e.temp_max ?? e.temp), nT = top(e => e.temp_min ?? e.temp, true);
+      const mR = top(e => e.racha_max_dia ?? e.racha ?? e.viento ?? 0);
+      const mL = top(e => e.lluvia ?? 0), mI = top(e => e.intensidad_max_dia ?? e.intensidad_lluvia ?? 0);
+      const rows = [
+        ["temp_max", "🌡️ Máxima", "var(--warm)", mT.nombre, `${(mT.temp_max??mT.temp).toFixed(1)} °C`, mT.hora_temp_max || "--:--"],
+        ["temp_min", "❄️ Mínima", "var(--cold)", nT.nombre, `${(nT.temp_min??nT.temp).toFixed(1)} °C`, nT.hora_temp_min || "--:--"],
+        ["racha",    "💨 Racha",  "#6d28d9",     mR.nombre, `${(mR.racha_max_dia??mR.racha??mR.viento??0).toFixed(1)} km/h`, mR.hora_racha_max || "--:--"],
+        ["lluvia",   "☔ Lluvia", "var(--rain)", (mL.lluvia??0)>0 ? mL.nombre : "Sin lluvia", `${(mL.lluvia??0).toFixed(1)} mm`, "—"],
+        ["intensidad_lluvia", "⚡ Intensidad", "#0284c7", (mI.intensidad_max_dia??0)>0 ? mI.nombre : "Sin lluvia", `${(mI.intensidad_max_dia??0).toFixed(1)} mm/h`, (mI.intensidad_max_dia??0)>0 ? (mI.hora_intensidad_max||"--:--") : "--:--"]
+      ];
+      document.getElementById("topDayBody").innerHTML = rows.map(r =>
+        `<tr style="cursor:pointer" onclick="hit();seleccionarParametro('${r[0]}');document.getElementById('rankingSection').scrollIntoView({behavior:'smooth'})">
+          <td><strong>${r[1]}</strong></td><td>${r[3]}</td>
+          <td class="num" style="color:${r[2]};font-weight:700">${r[4]}</td>
+          <td class="num"><span class="hour-pill">${r[5]}</span></td>
+        </tr>`).join("");
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filtradas = appData.estaciones.filter(e => e.nombre.toLowerCase().includes(q));
+
+      // 1. Mapa
+      renderMap(filtradas);
+
+      // 2. Ranking Top 5 (usa rkMetric)
+      const rkAsc = PARAMS[rkMetric].asc;
+      const rkSorted = [...filtradas].filter(e => e[rkMetric] != null).sort((a,b) => rkAsc ? a[rkMetric]-b[rkMetric] : b[rkMetric]-a[rkMetric]);
+      const { lo: rkLo, hi: rkHi } = rangoDe(rkSorted, rkMetric);
+      const rkSpan = rkHi > rkLo ? rkHi - rkLo : 1;
+      document.getElementById("rkTitle").textContent = `Ranking · ${PARAMS[rkMetric].label}`;
+      document.getElementById("rkSub").textContent = rkAsc ? "De menor a mayor" : "De mayor a menor";
+      const btnRk = document.getElementById("btnToggleRk");
+      btnRk.style.display = rkSorted.length > 5 ? "inline-block" : "none";
+      btnRk.textContent = rankingAll ? "Mostrar Top 5" : `Ver todas (${rkSorted.length})`;
+      document.getElementById("rkList").innerHTML = (rankingAll ? rkSorted : rkSorted.slice(0,5)).map((e, i) => {
+        const c = getColor(e[rkMetric], rkMetric, rkLo, rkHi);
+        const pct = Math.min(100, Math.max(12, Math.round(((e[rkMetric] - rkLo) / rkSpan) * 88 + 12)));
+        return `<div class="rk-row" style="--c:${c}" onclick="abrirDetalle('${e.id}')">
+          <span class="rk-pos">${i+1}</span><span class="rk-name">${e.nombre}</span>
+          <div class="rk-bar"><div class="rk-fill" style="width:${pct}%"></div></div>
+          <span class="rk-val">${fmt(e[rkMetric], rkMetric)}</span>
+        </div>`;
+      }).join("");
+
+      // 3. Tarjetas y Tabla (usa cardMetric: inicia en Temperatura actual o Lluvia si llueve en >= 2 estaciones)
+      document.querySelectorAll("#sortChips .btn-pill").forEach(b => b.classList.toggle("active", b.dataset.s === cardMetric));
+      const cAsc = PARAMS[cardMetric].asc;
+      const cardsList = [...filtradas].sort((a,b) => {
+        if (a[cardMetric] == null) return 1; if (b[cardMetric] == null) return -1;
+        return cAsc ? a[cardMetric] - b[cardMetric] : b[cardMetric] - a[cardMetric];
+      });
+      const { lo, hi } = rangoDe(cardsList, cardMetric);
+
+      document.getElementById("legMin").textContent = fmt(lo, cardMetric);
+      document.getElementById("legMax").textContent = fmt(hi, cardMetric);
+      document.getElementById("legBar").style.background = ["temp","temp_max","temp_min"].includes(cardMetric)
+        ? "linear-gradient(90deg,#1d4ed8,#06b6d4,#10b981,#f97316,#dc2626)"
+        : (cardMetric.includes("lluvia") ? "linear-gradient(90deg,#fff,#16a34a,#eab308,#dc2626,#2563eb,#0f172a)" : "linear-gradient(90deg,#16a34a,#eab308,#dc2626)");
+
+      document.getElementById("cardsGrid").innerHTML = cardsList.map(e => {
+        const c = getColor(e[cardMetric], cardMetric, lo, hi);
+        const fc = e.prediccion_24h;
+        return `<article class="st-card" style="--c:${c}" onclick="abrirDetalle('${e.id}')">
+          <div class="st-top">
+            <div><div class="st-name">${e.nombre}</div><div class="st-alt">${e.altitud ?? "--"} m s.n.m.</div></div>
+            <div class="st-right">
+              <div class="st-now">${fmt(e[cardMetric], cardMetric)}</div>
+              <div class="ext"><span class="tmax">▲ ${fmt(e.temp_max,"temp")}</span><span class="tmin">▼ ${fmt(e.temp_min,"temp")}</span></div>
+            </div>
           </div>
-        `).join("");
-      } else {
-        strip.style.display = "none";
-      }
+          ${fc ? `<div class="fc-strip"><span>${ICONOS_WMO[fc.code]||"⛅"} Próx. 24h: ${fc.texto}</span><span>${fc.prob_lluvia>=15?`☂ ${fc.prob_lluvia}% · `:""}${fc.temp_min}°/${fc.temp_max}°</span></div>` : ""}
+          <div class="sub-grid">
+            <div class="sub-box"><span class="sub-lbl">${cardMetric==="temp"?"Humedad":"Actual"}</span><span class="sub-val">${cardMetric==="temp"?fmt(e.hum,"hum"):fmt(e.temp,"temp")}</span></div>
+            <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${fmt(e.viento,"viento")}</span></div>
+            <div class="sub-box"><span class="sub-lbl">Racha</span><span class="sub-val">${fmt(e.racha,"racha")}</span></div>
+            <div class="sub-box"><span class="sub-lbl">Lluvia hoy</span><span class="sub-val">${fmt(e.lluvia??0,"lluvia")}</span></div>
+            <div class="sub-box"><span class="sub-lbl">Intensidad</span><span class="sub-val">${fmt(e.intensidad_lluvia??0,"intensidad_lluvia")}</span></div>
+            <div class="sub-box"><span class="sub-lbl">Presión</span><span class="sub-val">${fmt(e.presion,"presion")}</span></div>
+          </div>
+        </article>`;
+      }).join("");
 
-      const serie = (appData.historial && appData.historial[est.id]) || [];
-      const labels = serie.map(p => p.t);
-      actualizarVisorTactil(serie, activeTouchIndex);
+      document.getElementById("tableBody").innerHTML = cardsList.map(e =>
+        `<tr style="border-left:5px solid ${getColor(e[cardMetric],cardMetric,lo,hi)};cursor:pointer" onclick="abrirDetalle('${e.id}')">
+          <td><strong>${e.nombre}</strong></td><td>${e.prediccion_24h ? (ICONOS_WMO[e.prediccion_24h.code]||"⛅") : "--"}</td>
+          <td>${e.altitud??"--"}m</td><td><strong>${fmt(e.temp,"temp")}</strong></td>
+          <td style="color:var(--warm)">${fmt(e.temp_max,"temp")}</td><td style="color:var(--cold)">${fmt(e.temp_min,"temp")}</td>
+          <td>${fmt(e.hum,"hum")}</td><td>${e.viento??"--"}</td><td>${e.racha??"--"}</td>
+          <td>${e.lluvia??0}</td><td>${(e.intensidad_lluvia??0).toFixed(1)}</td>
+        </tr>`).join("");
+    }
 
-      const canvas = document.getElementById("meteoChart");
-      const ctx = canvas.getContext("2d");
-      if (chartInstance) chartInstance.destroy();
+    // Comparador multi-estación
+    function renderCompare() {
+      document.getElementById("cmpChips").innerHTML = appData.estaciones.map(e => {
+        const idx = cmpIds.indexOf(e.id), sel = idx !== -1;
+        const c = sel ? PALETTE[idx % PALETTE.length] : "#94a3b8";
+        return `<button type="button" class="cmp-chip ${sel?"sel":""}" style="--c:${c}" onclick="toggleCmp('${e.id}')"><span class="cmp-dot"></span>${e.nombre}</button>`;
+      }).join("");
 
-      let datasets = [];
-      let scales = {
-        x: {
-          ticks: { color: "#475569", maxTicksLimit: 7, font: { family: "DM Sans", size: 10 } },
-          grid: { color: "#e2e8f0" }
-        },
-        y: {
-          ticks: { color: "#475569", font: { family: "DM Sans", size: 10 } },
-          grid: { color: "#e2e8f0" }
-        }
-      };
+      if (cmpChart) cmpChart.destroy();
+      const selEst = cmpIds.map(id => appData.estaciones.find(e => e.id === id)).filter(Boolean);
+      if (!selEst.length) return;
+      const labels = [...new Set(selEst.flatMap(e => (appData.historial[e.id] || []).map(p => p.t)))];
+      const datasets = selEst.map((e, idx) => {
+        const byT = Object.fromEntries((appData.historial[e.id] || []).map(p => [p.t, p[cmpMetric]]));
+        const c = PALETTE[idx % PALETTE.length];
+        return { label: e.nombre, data: labels.map(t => byT[t] ?? null), borderColor: c, backgroundColor: c+"22", borderWidth: 2.3, tension: .35, spanGaps: true, pointRadius: 2 };
+      });
+      cmpChart = new Chart(document.getElementById("cmpChart"), {
+        type: "line", data: { labels, datasets },
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, scales: { x: { ticks: { maxTicksLimit: 7 } } } }
+      });
+    }
+    function toggleCmp(id) {
+      hit();
+      const i = cmpIds.indexOf(id);
+      if (i !== -1) cmpIds.splice(i, 1); else { if (cmpIds.length >= 8) cmpIds.shift(); cmpIds.push(id); }
+      renderCompare();
+    }
 
-      if (selectedMetric === "temp") {
-        datasets = [
-          {
-            label: "Temperatura (°C)",
-            data: serie.map(p => p.temp),
-            yAxisID: "y",
-            borderColor: "#c2410c",
-            backgroundColor: "rgba(194, 65, 12, 0.12)",
-            borderWidth: 2.5,
-            tension: 0.35,
-            fill: true,
-            pointRadius: 2
-          },
-          {
-            label: "Humedad (%)",
-            data: serie.map(p => p.hum),
-            yAxisID: "y1",
-            borderColor: "#0284c7",
-            backgroundColor: "transparent",
-            borderWidth: 2,
-            borderDash: [4, 3],
-            tension: 0.35,
-            fill: false,
-            pointRadius: 1.5
+    // Vista individual táctil
+    function abrirDetalle(id, fromPop = false) {
+      hit(); selectedId = id; touchIdx = null;
+      document.body.classList.add("station-view-mode");
+      window.scrollTo(0, 0);
+      if (!fromPop) history.pushState({ id }, "", `#estacion-${id}`);
+      renderDetailChart();
+    }
+    function cerrarDetalle(fromPop = false) {
+      hit(); document.body.classList.remove("station-view-mode");
+      if (!fromPop && location.hash.startsWith("#estacion-")) history.pushState({}, "", location.pathname + location.search);
+      if (map) setTimeout(() => map.invalidateSize(), 80);
+    }
+    window.onpopstate = () => location.hash.startsWith("#estacion-") ? abrirDetalle(location.hash.slice(10), true) : cerrarDetalle(true);
+
+    function updTouch(serie, i) {
+      if (!serie.length) return;
+      const p = serie[i ?? serie.length - 1];
+      document.getElementById("tTime").textContent = `Registro: ${p.t}`;
+      document.getElementById("tVals").innerHTML = detMetric === "temp"
+        ? `<span style="color:var(--warm)">🌡 ${fmt(p.temp,"temp")}</span> · <span style="color:#0284c7">💧 ${fmt(p.hum,"hum")}</span>`
+        : `<span style="color:var(--brand)">${fmt(p[detMetric], detMetric)}</span>`;
+    }
+
+    function renderDetailChart() {
+      const est = appData.estaciones.find(e => e.id === selectedId) || appData.estaciones[0];
+      if (!est) return;
+      document.getElementById("detName").textContent = est.nombre;
+      document.getElementById("detMeta").textContent = `${est.altitud ?? "--"} m · Máx ${fmt(est.temp_max,"temp")} · Mín ${fmt(est.temp_min,"temp")}`;
+      document.getElementById("detTemp").textContent = fmt(est.temp, "temp");
+      const tr = est.prediccion_24h?.tramos || [];
+      document.getElementById("detForecast").innerHTML = tr.map(x => `<div class="h-slot"><div>${x.hora}</div><div style="font-size:1.1rem">${ICONOS_WMO[x.code]||"⛅"}</div><div>${x.temp??"--"}°</div></div>`).join("");
+
+      const serie = appData.historial[est.id] || [];
+      updTouch(serie, touchIdx);
+      const canvas = document.getElementById("detChart");
+      if (detChart) detChart.destroy();
+
+      const isTemp = detMetric === "temp";
+      const isBar = detMetric.includes("lluvia");
+      const datasets = isTemp ? [
+        { label: "Temperatura (°C)", data: serie.map(p => p.temp), yAxisID: "y", borderColor: "#c2410c", backgroundColor: "rgba(194,65,12,.12)", borderWidth: 2.5, tension: .35, fill: true, pointRadius: 2 },
+        { label: "Humedad (%)", data: serie.map(p => p.hum), yAxisID: "y1", borderColor: "#0284c7", borderWidth: 2, borderDash: [4,3], tension: .35, pointRadius: 1.5 }
+      ] : [{ label: PARAMS[detMetric].label, data: serie.map(p => p[detMetric]), borderColor: "#0f4c81", backgroundColor: "rgba(15,76,129,.25)", borderWidth: 2.5, tension: .35, fill: !isBar, pointRadius: 2 }];
+
+      const scales = isTemp
+        ? { y: { position: "left", ticks: { color: "#c2410c" } }, y1: { position: "right", min: 0, max: 100, ticks: { color: "#0284c7" }, grid: { drawOnChartArea: false } } }
+        : {};
+
+      detChart = new Chart(canvas, {
+        type: isBar ? "bar" : "line",
+        data: { labels: serie.map(p => p.t), datasets },
+        plugins: [{
+          id: "guide",
+          afterDatasetsDraw(ch) {
+            if (touchIdx == null || !ch.getDatasetMeta(0).data[touchIdx]) return;
+            const x = ch.getDatasetMeta(0).data[touchIdx].x, { top, bottom } = ch.chartArea, ctx = ch.ctx;
+            ctx.save(); ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom);
+            ctx.strokeStyle = "rgba(15,23,42,.45)"; ctx.setLineDash([4,4]); ctx.stroke(); ctx.restore();
           }
-        ];
-        scales.y = {
-          type: "linear",
-          position: "left",
-          ticks: { color: "#c2410c", font: { family: "DM Sans", size: 10 }, callback: v => v + "°" },
-          grid: { color: "#e2e8f0" }
-        };
-        scales.y1 = {
-          type: "linear",
-          position: "right",
-          min: 0,
-          max: 100,
-          ticks: { color: "#0284c7", font: { family: "DM Sans", size: 10 }, callback: v => v + "%" },
-          grid: { drawOnChartArea: false }
-        };
-      } else {
-        const colores = {
-          viento: "#6d28d9",
-          lluvia: "#0f766e",
-          intensidad_lluvia: "#0284c7",
-          presion: "#be185d"
-        };
-        const nombres = {
-          viento: "Viento (km/h)",
-          lluvia: "Lluvia hoy (mm)",
-          intensidad_lluvia: "Intensidad (mm/h)",
-          presion: "Presión (hPa)"
-        };
-        const esBarra = selectedMetric === "lluvia" || selectedMetric === "intensidad_lluvia";
-        datasets = [{
-          label: nombres[selectedMetric] || est.nombre,
-          data: serie.map(p => p[selectedMetric]),
-          borderColor: colores[selectedMetric] || "#0f4c81",
-          backgroundColor: (colores[selectedMetric] || "#0f4c81") + (esBarra ? "88" : "1f"),
-          borderWidth: 2.5,
-          tension: 0.35,
-          fill: !esBarra,
-          pointRadius: 2
-        }];
-      }
-
-      chartInstance = new Chart(ctx, {
-        type: (selectedMetric === "lluvia" || selectedMetric === "intensidad_lluvia") ? "bar" : "line",
-        data: { labels, datasets },
-        plugins: [lineaGuiaPlugin],
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          plugins: {
-            legend: {
-              display: selectedMetric === "temp",
-              labels: { boxWidth: 12, font: { family: "DM Sans", size: 11 } }
-            },
-            tooltip: { enabled: false }
-          },
-          scales
-        }
+        }],
+        options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: isTemp }, tooltip: { enabled: false } }, scales }
       });
 
-      enlazarGestosGrafica(canvas, serie);
+      const move = cx => {
+        if (!detChart || !serie.length) return;
+        const r = canvas.getBoundingClientRect(), a = detChart.chartArea;
+        const idx = Math.round(Math.max(0, Math.min(1, (cx - r.left - a.left) / (a.right - a.left))) * (serie.length - 1));
+        if (idx !== touchIdx) { touchIdx = idx; updTouch(serie, idx); detChart.draw(); }
+      };
+      canvas.ontouchstart = canvas.ontouchmove = e => e.touches[0] && move(e.touches[0].clientX);
+      canvas.onmousemove = e => move(e.clientX);
     }
 
-    function renderizarTodo() {
-      renderizarEstaciones();
-      renderizarTablaTopDia(appData.estaciones || []);
-      renderizarChipsComparador();
-      renderizarGraficaComparativa();
-      if (document.body.classList.contains("station-view-mode")) {
-        renderizarGrafica();
-      }
+    async function cargar() {
+      try {
+        const res = await fetch(`datos.json?t=${Date.now()}`, { cache: "no-store" });
+        appData = await res.json();
+
+        // Si 2 o más estaciones registran lluvia hoy, arrancar mapa, tarjetas y ranking en 'lluvia'
+        if (!inicioAplicado) {
+          inicioAplicado = true;
+          const conLluvia = (appData.estaciones || []).filter(e => (e.lluvia ?? 0) > 0).length;
+          if (conLluvia >= 2) {
+            mapMetric = "lluvia";
+            cardMetric = "lluvia";
+            rkMetric = "lluvia";
+          }
+        }
+
+        document.getElementById("lastUpdate").textContent = appData.actualizado_texto || "--:--";
+        document.getElementById("detTime").textContent = `Actualizado ${appData.actualizado_texto || "--:--"}`;
+        renderTopDay(appData.estaciones || []);
+        render();
+        renderCompare();
+        if (document.body.classList.contains("station-view-mode")) renderDetailChart();
+      } catch (e) {}
     }
-
-    document.getElementById("searchInput").addEventListener("input", () => {
-      registrarInteraccion();
-      renderizarEstaciones();
-    });
-
-    document.getElementById("sortChips").addEventListener("click", (ev) => {
-      if (!ev.target.classList.contains("sort-chip")) return;
-      registrarInteraccion();
-      sortMetric = ev.target.dataset.sort;
-      actualizarChipActivo(sortMetric);
-      renderizarEstaciones();
-    });
-
-    document.getElementById("compareMetricTabs").addEventListener("click", (ev) => {
-      if (!ev.target.classList.contains("c-tab")) return;
-      registrarInteraccion();
-      document.querySelectorAll("#compareMetricTabs .c-tab").forEach(t => t.classList.remove("active"));
-      ev.target.classList.add("active");
-      compareMetric = ev.target.dataset.cmetric;
-      renderizarGraficaComparativa();
-    });
-
-    document.getElementById("metricTabs").addEventListener("click", (ev) => {
-      if (!ev.target.classList.contains("c-tab")) return;
-      registrarInteraccion();
-      document.querySelectorAll("#metricTabs .c-tab").forEach(t => t.classList.remove("active"));
-      ev.target.classList.add("active");
-      selectedMetric = ev.target.dataset.metric;
-      renderizarGrafica();
-    });
 
     setInterval(() => {
-      secondsLeft--;
-      if (secondsLeft <= 0) {
-        secondsLeft = REFRESH_SECONDS;
-        cargarDatos();
-      }
-      const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-      const s = String(secondsLeft % 60).padStart(2, "0");
-      document.getElementById("countdown").textContent = `${m}:${s}`;
+      if (--sec <= 0) { sec = 180; cargar(); }
+      document.getElementById("countdown").textContent = `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
     }, 1000);
 
-    inicializarContadoresTrafico();
-    cargarDatos().then(() => {
-      if (window.location.hash.startsWith("#estacion-")) {
-        const id = window.location.hash.replace("#estacion-", "");
-        abrirDetalleEstacion(id, true);
-      }
-    });
+    cargar().then(() => { if (location.hash.startsWith("#estacion-")) abrirDetalle(location.hash.slice(10), true); });
   </script>
 </body>
 </html>
