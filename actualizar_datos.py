@@ -45,6 +45,30 @@ def prediccion_24h(alt):
     except Exception:
         return None
 
+def extraer_viento_y_racha(html):
+    # Extraer todos los valores en km/h de la cabecera de viento de AMETSE (ej: "18.5 km/h OSO 32.0 km/h")
+    vals_kmh = [
+        float(x.replace(",", "."))
+        for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*km/h', html, re.I)
+        if 0.0 <= float(x.replace(",", ".")) <= 300.0
+    ]
+    racha_etq = num(html, [r'(?:Racha|R[aá]faga|M[aá]x\.?\s*viento)[^0-9]{0,35}([0-9.,]+)\s*km/h'], lo=0, hi=300)
+    viento_etq = num(html, [r'(?:Viento\s*medio|Viento)[^0-9]{0,35}([0-9.,]+)\s*km/h'], lo=0, hi=250)
+
+    if len(vals_kmh) >= 2:
+        viento = min(vals_kmh[0], vals_kmh[1])
+        racha = max(vals_kmh[0], vals_kmh[1])
+    elif len(vals_kmh) == 1:
+        viento = vals_kmh[0]
+        racha = racha_etq if racha_etq is not None else vals_kmh[0]
+    else:
+        viento = viento_etq
+        racha = racha_etq if racha_etq is not None else viento_etq
+
+    if racha_etq is not None and (racha is None or racha_etq > racha):
+        racha = racha_etq
+    return viento, racha
+
 def leer_estacion(est):
     eid = est["id"]
     ultimo_err = ""
@@ -59,8 +83,7 @@ def leer_estacion(est):
             tmax = num(html, [r'class=["\']thmax["\'][^>]*>[^0-9\-]*([\-0-9.,]+)', r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)C\s*/\s*[0-9.,]+\s*%\s+[\-0-9.,]+\s*(?:°|º)C'], lo=-20, hi=52)
             tmin = num(html, [r'class=["\']thmin["\'][^>]*>[^0-9\-]*([\-0-9.,]+)', r'[\-0-9.,]+\s*(?:°|º)C\s*/\s*[0-9.,]+\s*%\s+([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)C'], lo=-20, hi=52)
             hum = num(html, [r'class=["\']Humedad["\'][^>]*>\s*([0-9.,]+)', r'(?:°|º)C\s+([0-9.,]+)\s*%'], lo=0, hi=100)
-            viento = num(html, [r'([0-9.,]+)\s*km/h\s+[A-Z]{1,3}\b', r'Viento[^0-9]{0,40}([0-9.,]+)\s*km/h'], lo=0, hi=250)
-            racha = num(html, [r'km/h\s+[A-Z]{1,3}\s+([0-9.,]+)\s*km/h', r'Racha[^0-9]{0,40}([0-9.,]+)\s*km/h'], lo=0, hi=300)
+            viento, racha = extraer_viento_y_racha(html)
             lluvia = num(html, [r'([0-9.,]+)\s*mm\s*Diaria', r'([0-9.,]+)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
             intensidad = num(html, [r'(?:Intensidad|Tasa|Rate)[^0-9]{0,35}([0-9.,]+)\s*(?:mm/h|l/m)', r'([0-9.,]+)\s*mm/h'], 0.0, lo=0, hi=400)
             presion = num(html, [r'([0-9.,]+)\s*hPa'], lo=850, hi=1080)
@@ -129,7 +152,14 @@ def main():
         c_rac = [(p.get("racha") if p.get("racha") is not None else p.get("viento"), p["t"][-5:]) for p in p_hoy if (p.get("racha") is not None or p.get("viento") is not None)]
         rac_act = r.get("racha") if r.get("racha") is not None else r.get("viento")
         if rac_act is not None: c_rac.append((rac_act, hora))
-        r["racha_max_dia"], r["hora_racha_max"] = max(c_rac, key=lambda x: x[0]) if c_rac else (None, None)
+        if c_rac:
+            best_r = max(c_rac, key=lambda x: x[0])
+            r["racha_max_dia"], r["hora_racha_max"] = best_r[0], best_r[1]
+            # Si la racha actual era menor que el máximo registrado hoy, conservar el máximo diario en 'racha'
+            if r["racha"] is None or best_r[0] > r["racha"]:
+                r["racha"] = best_r[0]
+        else:
+            r["racha_max_dia"], r["hora_racha_max"] = None, None
 
         c_int = [(p.get("intensidad_lluvia", 0.0), p["t"][-5:]) for p in p_hoy] + [(intens, hora)]
         best_i = max(c_int, key=lambda x: x[0])
