@@ -1,10 +1,10 @@
 {
-  "actualizado_iso": "2026-12-13T00:01:33.418922+00:00",
-  "actualizado_texto": "01:01",
+  "actualizado_iso": "2026-12-13T00:05:47.026366+00:00",
+  "actualizado_texto": "01:05",
   "anio_natural": "2026",
   "foto_fecha": "2026-12-13",
   "foto_fondo": "https://conociendosorbas.com/wp-content/uploads/2026/03/LG8_3245.webp",
-  "debug_ametse": "URLS:['https://fonts.googleapis.com/css?family=Open+Sans|Roboto+Condensed', ', Open Sans, Trebuchet MS, Verdana;\\n  font-size:0.6em;\\n  color: coral;\\n  font-weight: italic;\\n}\\n.estacionuno {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tmin-width: 400px;\\n\\tfont-size: 30px;\\n\\tcolor: white;\\n\\tborder: 0px;\\n\\ttext-shadow: 2px 2px 4px #000000;\\n}\\n\\n.Temperatura {\\n\\tfont-size: 70px;\\n}\\n.Humedad {\\n\\tfont-size: 55px;\\n}\\n.thmax {\\n\\tcolor: Crimson;\\n}\\n.thmin {\\n\\tcolor: MediumTurquoise;\\n}\\n\\n.hrdivisor {\\n\\twidth :80%;\\n\\tborder: 1px solid black;\\n\\topacity: 0.2;\\n}\\n\\n.ffecha {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tcolor :gray;\\n\\tfont-size: 10px;\\n\\tposition: absolute;\\n\\tright: 2px;\\n\\ttop:0px;\\n\\tdisplay: inline-block;\\n\\ttext-align: right;\\n\\tz-index: 100;\\n}\\n.divoverflow {\\nheight :400px;\\nwidth: 800px;\\noverflow-y :scroll;\\n}\\n\\n.infolluvia {\\n\\tfont-size:10px;\\n\\tcolor:lightgray;\\n\\tdisplay:block;\\n}\\n\\t.outerrotated {\\n\\t\\tdisplay: table;\\n\\t\\t width: 30%;\\n\\t\\t height: 30%;\\n\\t}\\n\\t.image_std {\\n\\t\\tbackground: url(img/wdir.png) no-repeat;\\n\\t\\twidth:32px; height:32px;\\n\\t\\tdisplay: table-cell;\\n\\t\\ttext-align: center;\\n\\t\\tvertical-align: middle;\\n\\t}\\n\\t\\n.tablainfo {\\n\\tfont-family: Roboto Condensed;\\n\\tbackground-color:white;\\n\\tborder-radius: 10px;\\n\\tfont-size:15px;\\n\\tborder-color:white;\\n\\twidth: 100%;\\n\\tmax-width: 900px;\\n\\t!margin-bottom: 5px;\\n    margin-top: 15px;\\n}\\n.tablainfo th {\\n\\tborder:0px;\\n\\tfont-size:20px;\\n    padding-top: 7px;\\n\\tpadding-bottom: 10px;\\n\\tborder-bottom: 2px solid black;\\n\\tbackground-color:white;\\n}\\n.tablainfo .campo {\\n\\ttext-align: right !important;\\n\\tbackground-color: WhiteSmoke;\\n\\tfont-weight: bold;\\n\\tborder-radius: 3px;\\n}\\n.tablainfo .dato {\\n\\ttext-align: left;\\n\\tfont-size:18px;\\n\\tbackground-color:white;\\n}\\n\\n#tabladedatos {\\n\\tfont-family: Roboto Condensed;\\n\\tmargin-bottom: 10px;\\n    margin-top: 10px;\\n\\tfont-size: 1.2em;\\n\\twidth: 100%;\\n\\tmax-width: 900px;\\n}\\n@media only screen and (min-width: 900px) {\\n\\n\\tcanvas {\\n\\tpadding: 10px;\\n\\t}\\n\\t\\n\\t.mapa {\\n\\theight: 500px;\\n\\t}\\n\\t\\n\\t.estacionuno {\\n\\tfont-family:  Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n\\tmin-width: 400px;\\n\\tfont-size: 20px;\\n\\tcolor: white;\\n\\tborder: 0px;\\n\\ttext-shadow: 2px 2px 4px #000000;\\n}\\n\\n.Temperatura {\\n\\tfont-size: 50px;\\n}\\n.Humedad {\\n\\tfont-size: 40px;\\n}\\n\\n}\\n\\nmain {\\n  width: 800px;\\n  padding: 5px;\\n  box-sizing: border-box;\\n  margin: 0 auto;\\n  background-color: #eee;\\n}\\n\\n.btn {\\n  display: inline-block;\\n  background-color: firebrick;\\n  padding: 6px 12px;\\n  color: #fff;\\n  border-radius: 18px;\\n  text-decoration: none;\\n  transition: 0.3s;\\n}\\n\\n.btn:hover {\\n  filter: brightness(1.1);\\n}\\n\\n.hes-gallery {\\n  display: grid;\\n  grid-template-columns: 1fr 1fr 1fr 1fr;\\n  grid-gap: 10px;\\n  padding: 10px;\\n  columns: 4;\\n}\\n\\n.hes-gallery img {\\n  width: 100%;\\n  object-fit: cover;\\n  transition: 0.3s;\\n  cursor: pointer;\\n}\\n\\n.hes-gallery img:hover {\\n  transform: scale(1.04);\\n  box-shadow: 2px 2px 6px #555;\\n}\\n\\nh2 {\\n  margin-top: 30px;\\n  margin-bottom: 5px;\\n  font-variant: small-caps;\\n  text-align: center;\\n  color: #481212;\\n}\\n.elink {\\ncolor:orange!important;\\nvisited:orange;\\nfont: 15px!important;\\n}\\n\\np {\\n  margin: 0;\\n}\\n\\n@media (max-width: 800px) {\\n  main {\\n    width: 100%;\\n  }\\n  header img {\\n    width: 80%;\\n    object-fit: contain;\\n  }\\n  .hes-gallery {\\n    grid-template-columns: 1fr 1fr 1fr;\\n  }\\n}\\n\\n@media (max-width: 500px) {\\n  .hes-gallery {\\n    grid-template-columns: 1fr 1fr;\\n  }\\n}\\n\\n\\n#hg-subtext {\\n\\tfont-family:   Roboto Condensed, Open Sans,  Trebuchet MS, Verdana;\\n}\\n\\n.boton\\n{\\nborder: 15px solid #202f4c;\\nbackground-color: #202f4c;\\ntext-align: center;\\nfont-family: ', 'Datos entre 13/12/2026 00:00 y 13/12/2026 01:01', 'Lluvia anual', 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js', ' class=mapa src=mapa.php?estacion=ISORBA2&dia=></iframe>\\n<div >\\n<center>\\n<a href=', './estacion.php?eid=ISORBA2&dia=&cd=24h', './estacion.php?eid=ISORBA2&dia=&cd=dia'] || JS:  \nChart.defaults.global.defaultFontColor = 'black';\nChart.defaults.global.defaultFontFamily = \"'Roboto Condensed','Open Sans', 'Verdana'\";\n\nvar TempHum = document.getElementById('grafico1');\nvar timeFormat = 'DD/MM/YYYY || EXTRA:[('./estacion.php?eid=ISORBA2&dia=&cd=24h', \"\\n<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />\\n<head>\\n<meta http-equiv='refresh' content='300'>\\n<meta name='vie\"), ('./estacion.php?eid=ISORBA2&dia=&cd=dia', \"\\n<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />\\n<head>\\n<meta http-equiv='refresh' content='300'>\\n<meta name='vie\")]",
+  "debug_ametse": "Sorbas MeteoSorbas // 5.0 ºC 1.0 % | 5.5 ºC / 1.0 % 4.9 ºC / 1.0 % // 0 km/h OSO 0 0 km/h // 1023.3 hPa | 0 mm Diaria | 142.9 mm Anual // 13/12/2026 01:02 // Información de la estación // 13/12/2026 00:02 | 5.5 | 1.0 | 0.0 | OSO | 1023.5 | 0.0 // 13/12/2026 00:07 | 5.3 | 1.0 | 0.0 | OSO | 1023.5 | 0.0 // 13/12/2026 00:12 | 5.5 | 1.0 | 0.0 | OSO | 1023.5 | 0.0 // 13/12/2026 00:17 | 5.4 | 1.0 | 0.0 | SO | 1023.6 | 0.0 // 13/12/2026 00:22 | 5.4 | 1.0 | 0.0 | OSO | 1023.5 | 0.0 // 13/12/2026 00:27 | 5.4 | 1.0 | 0.0 | SSO | 1023.5 | 0.0 // 13/12/2026 00:32 | 5.2 | 1.0 | 0.0 | OSO | 1023.5 | 0.0 // 13/12/2026 00:37 | 4.9 | 1.0 | 0.0 | OSO | 1023.5 | 0.0 // 13/12/2026 00:42 | 5.2 | 1.0 | 0.0 | OSO ",
   "acumulado_anual": {
     "ISORBA2": {
       "total": 0.0,
@@ -78,7 +78,7 @@
   "extremos_anuales": {
     "ISORBA2": {
       "max": 42.9,
-      "min": 1.0
+      "min": 0.0
     },
     "ISORBAS2": {
       "max": 24.0,
@@ -86,63 +86,63 @@
     },
     "ISORBA9": {
       "max": 8.8,
-      "min": 1.4
+      "min": 0.0
     },
     "ISORBA24": {
       "max": 19.7,
-      "min": 6.1
+      "min": 0.0
     },
     "ISORBA23": {
       "max": 22.9,
-      "min": 0.7
+      "min": 0.0
     },
     "ISORBA18": {
-      "max": 20.8,
-      "min": 1.4
+      "max": 24.4,
+      "min": 0.0
     },
     "ISORBA16": {
       "max": 20.6,
-      "min": 0.4
+      "min": 0.0
     },
     "ISORBA17": {
       "max": 20.8,
-      "min": 3.6
+      "min": 0.0
     },
     "ISORBA15": {
       "max": 20.8,
-      "min": 2.2
+      "min": 0.0
     },
     "ISORBA20": {
-      "max": 15.8,
-      "min": 4.2
+      "max": 38.9,
+      "min": 0.0
     },
     "ISORBA13": {
       "max": 19.3,
-      "min": 1.4
+      "min": 0.0
     },
     "ISORBA4": {
       "max": 21.6,
-      "min": 2.7
+      "min": 0.0
     },
     "ISORBA7": {
       "max": 20.1,
-      "min": 7.9
+      "min": 0.0
     },
     "IANDALUC124": {
       "max": 24.4,
-      "min": 5.7
+      "min": 0.0
     },
     "ISORBA19": {
       "max": 40.9,
-      "min": 5.4
+      "min": 0.0
     },
     "ISORBA26": {
-      "max": 19.6,
-      "min": 1.2
+      "max": 22.6,
+      "min": 0.0
     },
     "ISORBA22": {
-      "max": 20.7,
-      "min": 4.2
+      "max": 36.4,
+      "min": 0.0
     }
   },
   "estaciones": [
@@ -151,13 +151,13 @@
       "nombre": "Sorbas",
       "zona": "Núcleo",
       "altitud": 450,
-      "online": true,
-      "temp": 5.1,
+      "online": false,
+      "temp": null,
       "hum": 1.0,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1023.3,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -217,11 +217,11 @@
           }
         ]
       },
-      "lluvia_anual": 142.9,
-      "temp_max": 42.9,
+      "lluvia_anual": 0.0,
+      "temp_max": 5.1,
       "temp_min": 5.1,
       "temp_max_anual": 42.9,
-      "temp_min_anual": 1.0
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBAS2",
@@ -294,9 +294,9 @@
           }
         ]
       },
-      "lluvia_anual": 82.0,
-      "temp_max": 21.2,
-      "temp_min": 10.6,
+      "lluvia_anual": 0.0,
+      "temp_max": null,
+      "temp_min": null,
       "temp_max_anual": 24.0,
       "temp_min_anual": 1.4
     },
@@ -305,13 +305,13 @@
       "nombre": "Los Andreses",
       "zona": "Pedanías",
       "altitud": 436,
-      "online": true,
-      "temp": 8.2,
+      "online": false,
+      "temp": null,
       "hum": 87.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1007.7,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -371,24 +371,24 @@
           }
         ]
       },
-      "lluvia_anual": 103.2,
+      "lluvia_anual": 0.0,
       "temp_max": 8.4,
-      "temp_min": 3.2,
+      "temp_min": 8.2,
       "temp_max_anual": 8.8,
-      "temp_min_anual": 1.4
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA24",
       "nombre": "El Granadino",
       "zona": "Pedanías",
       "altitud": 357,
-      "online": true,
-      "temp": 8.4,
-      "hum": 91.0,
+      "online": false,
+      "temp": null,
+      "hum": 90.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1018.3,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -448,24 +448,24 @@
           }
         ]
       },
-      "lluvia_anual": 54.6,
-      "temp_max": 19.7,
-      "temp_min": 6.1,
+      "lluvia_anual": 0.0,
+      "temp_max": 8.6,
+      "temp_min": 8.4,
       "temp_max_anual": 19.7,
-      "temp_min_anual": 6.1
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA23",
       "nombre": "Gacia Bajo",
       "zona": "Pedanías",
       "altitud": 434,
-      "online": true,
-      "temp": 8.9,
+      "online": false,
+      "temp": null,
       "hum": 94.0,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1017.5,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -525,24 +525,24 @@
           }
         ]
       },
-      "lluvia_anual": 177.0,
-      "temp_max": 22.9,
-      "temp_min": 6.9,
+      "lluvia_anual": 0.0,
+      "temp_max": 9.1,
+      "temp_min": 8.9,
       "temp_max_anual": 22.9,
-      "temp_min_anual": 0.7
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA18",
       "nombre": "Gafarillos",
       "zona": "Pedanías",
       "altitud": 355,
-      "online": true,
-      "temp": 7.0,
+      "online": false,
+      "temp": null,
       "hum": 95.0,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1024.4,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -602,24 +602,24 @@
           }
         ]
       },
-      "lluvia_anual": 179.8,
-      "temp_max": 20.8,
-      "temp_min": 4.2,
-      "temp_max_anual": 20.8,
-      "temp_min_anual": 1.4
+      "lluvia_anual": 0.0,
+      "temp_max": 7.2,
+      "temp_min": 7.0,
+      "temp_max_anual": 24.4,
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA16",
       "nombre": "La Herradura",
       "zona": "Pedanías",
       "altitud": 380,
-      "online": true,
-      "temp": 8.0,
+      "online": false,
+      "temp": null,
       "hum": 94.0,
-      "viento": null,
+      "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1017.4,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -679,24 +679,24 @@
           }
         ]
       },
-      "lluvia_anual": 167.4,
-      "temp_max": 20.6,
+      "lluvia_anual": 0.0,
+      "temp_max": 8.2,
       "temp_min": 8.0,
       "temp_max_anual": 20.6,
-      "temp_min_anual": 0.4
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA17",
       "nombre": "La Huelga",
       "zona": "Pedanías",
       "altitud": 174,
-      "online": true,
-      "temp": 8.6,
+      "online": false,
+      "temp": null,
       "hum": 86.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1007.8,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -756,24 +756,24 @@
           }
         ]
       },
-      "lluvia_anual": 193.9,
-      "temp_max": 20.8,
-      "temp_min": 6.7,
+      "lluvia_anual": 0.0,
+      "temp_max": 8.6,
+      "temp_min": 8.5,
       "temp_max_anual": 20.8,
-      "temp_min_anual": 3.6
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA15",
       "nombre": "La Mela",
       "zona": "Pedanías",
       "altitud": 545,
-      "online": true,
-      "temp": 6.4,
-      "hum": 83.0,
+      "online": false,
+      "temp": null,
+      "hum": 85.0,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1019.9,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -833,24 +833,24 @@
           }
         ]
       },
-      "lluvia_anual": 186.7,
-      "temp_max": 20.8,
-      "temp_min": 3.1,
+      "lluvia_anual": 0.0,
+      "temp_max": 6.9,
+      "temp_min": 6.4,
       "temp_max_anual": 20.8,
-      "temp_min_anual": 2.2
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA20",
       "nombre": "Los Castaños",
       "zona": "Pedanías",
       "altitud": 350,
-      "online": true,
-      "temp": 6.4,
+      "online": false,
+      "temp": null,
       "hum": 87.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1038.9,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -910,24 +910,24 @@
           }
         ]
       },
-      "lluvia_anual": 156.8,
-      "temp_max": 15.8,
-      "temp_min": 4.2,
-      "temp_max_anual": 15.8,
-      "temp_min_anual": 4.2
+      "lluvia_anual": 0.0,
+      "temp_max": 6.4,
+      "temp_min": 6.4,
+      "temp_max_anual": 38.9,
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA13",
       "nombre": "Los Feos",
       "zona": "Pedanías",
       "altitud": 207,
-      "online": true,
-      "temp": 8.5,
-      "hum": 90.0,
+      "online": false,
+      "temp": null,
+      "hum": 91.0,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 995.2,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -987,24 +987,24 @@
           }
         ]
       },
-      "lluvia_anual": 161.4,
-      "temp_max": 19.3,
-      "temp_min": 4.5,
+      "lluvia_anual": 0.0,
+      "temp_max": 8.5,
+      "temp_min": 8.2,
       "temp_max_anual": 19.3,
-      "temp_min_anual": 1.4
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA4",
       "nombre": "Los Guapos",
       "zona": "Pedanías",
       "altitud": 460,
-      "online": true,
-      "temp": 5.4,
+      "online": false,
+      "temp": null,
       "hum": 89.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1015.4,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -1064,24 +1064,24 @@
           }
         ]
       },
-      "lluvia_anual": 156.6,
-      "temp_max": 21.6,
-      "temp_min": 2.7,
+      "lluvia_anual": 0.0,
+      "temp_max": 6.1,
+      "temp_min": 5.4,
       "temp_max_anual": 21.6,
-      "temp_min_anual": 2.7
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA7",
       "nombre": "Los Llanos de Gacía Alto",
       "zona": "Pedanías",
       "altitud": 457,
-      "online": true,
-      "temp": 9.5,
+      "online": false,
+      "temp": null,
       "hum": 91.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1019.7,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -1141,24 +1141,24 @@
           }
         ]
       },
-      "lluvia_anual": 161.9,
-      "temp_max": 20.1,
-      "temp_min": 7.9,
+      "lluvia_anual": 0.0,
+      "temp_max": 9.5,
+      "temp_min": 9.3,
       "temp_max_anual": 20.1,
-      "temp_min_anual": 7.9
+      "temp_min_anual": 0.0
     },
     {
       "id": "IANDALUC124",
       "nombre": "Los Molinos de Río Aguas",
       "zona": "Pedanías",
       "altitud": 304,
-      "online": true,
-      "temp": 5.7,
-      "hum": 87.0,
+      "online": false,
+      "temp": null,
+      "hum": 88.0,
       "viento": 0.0,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1024.4,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -1218,24 +1218,24 @@
           }
         ]
       },
-      "lluvia_anual": 123.4,
-      "temp_max": 24.4,
+      "lluvia_anual": 0.0,
+      "temp_max": 5.7,
       "temp_min": 5.7,
       "temp_max_anual": 24.4,
-      "temp_min_anual": 5.7
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA19",
       "nombre": "Los Pérez",
       "zona": "Pedanías",
       "altitud": 495,
-      "online": true,
-      "temp": 9.8,
+      "online": false,
+      "temp": null,
       "hum": 86.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1029.2,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -1295,24 +1295,24 @@
           }
         ]
       },
-      "lluvia_anual": 140.9,
-      "temp_max": 40.9,
+      "lluvia_anual": 0.0,
+      "temp_max": 9.8,
       "temp_min": 9.3,
       "temp_max_anual": 40.9,
-      "temp_min_anual": 5.4
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA26",
       "nombre": "Peñas Negras",
       "zona": "Pedanías",
       "altitud": 278,
-      "online": true,
-      "temp": 4.7,
-      "hum": 97.0,
+      "online": false,
+      "temp": null,
+      "hum": 96.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1022.6,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -1372,24 +1372,24 @@
           }
         ]
       },
-      "lluvia_anual": 55.1,
-      "temp_max": 19.6,
-      "temp_min": 1.2,
-      "temp_max_anual": 19.6,
-      "temp_min_anual": 1.2
+      "lluvia_anual": 0.0,
+      "temp_max": 4.7,
+      "temp_min": 4.6,
+      "temp_max_anual": 22.6,
+      "temp_min_anual": 0.0
     },
     {
       "id": "ISORBA22",
       "nombre": "Rabía",
       "zona": "Pedanías",
       "altitud": 510,
-      "online": true,
-      "temp": 6.0,
+      "online": false,
+      "temp": null,
       "hum": 82.0,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
-      "presion": null,
+      "presion": 1036.4,
       "radiacion": null,
       "uv": null,
       "prediccion_24h": {
@@ -1449,11 +1449,11 @@
           }
         ]
       },
-      "lluvia_anual": 193.4,
-      "temp_max": 20.7,
-      "temp_min": 4.2,
-      "temp_max_anual": 20.7,
-      "temp_min_anual": 4.2
+      "lluvia_anual": 0.0,
+      "temp_max": 6.1,
+      "temp_min": 6.0,
+      "temp_max_anual": 36.4,
+      "temp_min_anual": 0.0
     }
   ],
   "historial": {
