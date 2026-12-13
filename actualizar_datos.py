@@ -40,43 +40,55 @@ def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_
     h_prev_ok = hora_prev.strip() if hora_valida(hora_prev) else None
     h_web_ok = hora_web.strip() if hora_valida(hora_web) else None
 
-    cands = []
-    # 1. Registros reales capturados en el historial minutal de hoy (hora real de la estación)
+    # 1. Buscar el extremo en los registros reales del historial minutal de hoy
+    cands_hist = []
     for p in p_hoy:
         v = p.get(campo)
         hr = p.get("t", "")[-5:].strip()
         if v is not None and hora_valida(hr) and (not solo_positivo or v > 0):
-            cands.append((v, hr))
+            cands_hist.append((v, hr))
 
-    # 2. Lectura instantánea actual en la hora oficial de reporte de la estación
-    if val_act is not None and h_act_ok and (not solo_positivo or val_act > 0):
-        cands.append((val_act, h_act_ok))
+    # 2. Evaluar valor web de AMETSE y valor previo guardado
+    best_val = None
+    for v in (val_act, val_web, val_prev):
+        if v is not None and (not solo_positivo or v > 0):
+            if best_val is None:
+                best_val = v
+            elif modo == "max" and v > best_val:
+                best_val = v
+            elif modo == "min" and v < best_val:
+                best_val = v
+    for v, _ in cands_hist:
+        if best_val is None or (modo == "max" and v > best_val) or (modo == "min" and v < best_val):
+            best_val = v
 
-    # 3. Extremo publicado por AMETSE: SOLO se le asigna hora si AMETSE la publica explícitamente (h_web_ok)
-    #    o si ya existía en el historial/previo con una hora distinta de la lectura actual.
-    #    NUNCA se le pega h_act_ok (hora de lectura del bot).
-    if val_web is not None and (not solo_positivo or val_web > 0):
-        if h_web_ok:
-            cands.append((val_web, h_web_ok))
-        elif val_prev is not None and abs(val_prev - val_web) < 0.01 and h_prev_ok and h_prev_ok != h_act_ok:
-            cands.append((val_web, h_prev_ok))
-        else:
-            cands.append((val_web, "--:--"))
-
-    if not cands:
+    if best_val is None:
         return (0.0, "--:--") if solo_positivo else (None, "--:--")
 
-    best_val = max(x[0] for x in cands) if modo == "max" else min(x[0] for x in cands)
+    # Prioridad 1: Hora explícita publicada por AMETSE para ese extremo
+    if val_web is not None and abs(best_val - val_web) < 0.01 and h_web_ok:
+        return best_val, h_web_ok
 
-    # Si ya teníamos este mismo extremo hoy con una hora válida (y no era una hora falsa de lectura), mantenerla
-    if val_prev is not None and abs(best_val - val_prev) < 0.01 and h_prev_ok and h_prev_ok != h_act_ok and not h_web_ok:
+    # Prioridad 2: Hora más temprana en que se registró ese valor en nuestro historial minutal
+    en_hist = [hr for v, hr in cands_hist if abs(v - best_val) < 0.01]
+    if en_hist:
+        return best_val, min(en_hist, key=hora_a_min)
+
+    # Prioridad 3: Hora previamente congelada hoy (siempre que no fuera una hora falsa de lectura sin historial)
+    if val_prev is not None and abs(best_val - val_prev) < 0.01 and h_prev_ok:
         return best_val, h_prev_ok
 
-    mejores = [x for x in cands if abs(x[0] - best_val) < 0.01 and hora_valida(x[1])]
-    if mejores:
-        best = min(mejores, key=lambda x: hora_a_min(x[1]))
-        return best[0], best[1]
+    # Prioridad 4: Solo si el valor actual SUPERÓ estrictamente al extremo web/previo en este preciso reporte
+    supera_previo = (
+        val_act is not None
+        and abs(best_val - val_act) < 0.01
+        and (val_web is None or (modo == "max" and val_act > val_web) or (modo == "min" and val_act < val_web))
+        and (val_prev is None or (modo == "max" and val_act > val_prev) or (modo == "min" and val_act < val_prev))
+    )
+    if supera_previo and h_act_ok:
+        return best_val, h_act_ok
 
+    # Si el extremo ocurrió antes de que el bot leyera y AMETSE no envía hora, NO inventar hora de lectura
     return best_val, "--:--"
 
 def extraer_imagen_estacion(html, eid):
@@ -149,7 +161,10 @@ def leer_estacion(est):
             m_hr_est = re.search(r'\d{2}/\d{2}/\d{4}\s+([0-2]\d:[0-5]\d)', txt)
             hora_est = m_hr_est.group(1) if m_hr_est else None
 
-            # 1. Extraer temperaturas y humedades actuales sin borrar texto
+            # Fragmento HTML crudo alrededor de los extremos para diagnóstico
+            m_dbg = re.search(r'.{0,180}(?:thmax|ºC\s*/).{0,260}', sin_js, re.I | re.S)
+            dbg_html = re.sub(r'\s+', ' ', m_dbg.group(0)).strip() if m_dbg else ""
+
             todas_temps = [to_f(x) for x in re.findall(r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C', txt, re.I) if valido(to_f(x))]
             todos_pcts = [to_f(x) for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*%', txt, re.I) if to_f(x) is not None and 0.0 <= to_f(x) <= 100.0]
 
@@ -161,7 +176,6 @@ def leer_estacion(est):
             if hum is None and todos_pcts:
                 hum = todos_pcts[0]
 
-            # Buscar hora específica en bloques thmax/thmin o en atributos title cercanos a cada extremo
             def hora_en_bloque_html(patron_bloque):
                 m_b = re.search(patron_bloque, sin_js, re.I | re.S)
                 if m_b:
@@ -170,7 +184,6 @@ def leer_estacion(est):
                             return h_cand
                 return None
 
-            # 2. Máximas y mínimas ("12.5 ºC / 65.0 %  3.7 ºC / 40.0 %")
             tmax, h_tmax, tmin, h_tmin, hmax, h_hmax, hmin, h_hmin = None, None, None, None, None, None, None, None
             pares_ext = re.findall(
                 r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
@@ -187,7 +200,6 @@ def leer_estacion(est):
                 if valido(v_t): tmin, h_tmin = v_t, hr
                 if v_h is not None and 0 <= v_h <= 100: hmin, h_hmin = v_h, hr
 
-            # 3. Viento y racha
             viento, racha, h_racha = None, None, None
             m_vr = re.search(
                 r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[A-Z]{1,3}\s+(?:[0-9.,]+\s*\|\s*)?([0-9]+(?:[.,][0-9]+)?)\s*km/h(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
@@ -239,7 +251,8 @@ def leer_estacion(est):
                 "lluvia": round(lluvia, 1),
                 "lluvia_anual": round(lluvia_anual, 1),
                 "intensidad_lluvia": round(intensidad, 1),
-                "presion": round(presion, 1) if presion is not None else None
+                "presion": round(presion, 1) if presion is not None else None,
+                "_debug_html_ext": dbg_html
             }
         except Exception as e:
             ultimo_err = str(e)
@@ -269,7 +282,9 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as pool:
         preds = dict(zip({r.get("altitud") for r in res}, pool.map(prediccion_24h, {r.get("altitud") for r in res})))
 
-    for r in res:
+    for idx, r in enumerate(res):
+        if idx > 0:
+            r.pop("_debug_html_ext", None)
         eid = r["id"]
         ant_raw = prev_est.get(eid, {})
         ant = ant_raw if es_mismo_dia else {}
@@ -290,16 +305,8 @@ def main():
             intens = round((ll - hist[-1]["lluvia"]) * 4.0, 1)
         r["intensidad_lluvia"] = intens
 
-        if r.get("online"):
-            punto = {"t": marca, "temp": r["temp"], "hum": r["hum"], "viento": r["viento"],
-                     "racha": r["racha"], "lluvia": r["lluvia"], "intensidad_lluvia": intens, "presion": r["presion"]}
-            if hist and hist[-1].get("t") == marca:
-                hist[-1] = punto
-            else:
-                hist.append(punto)
-            hist = hist[-2016:]
-        historial[eid] = hist
-
+        # Importante: calcular extremos ANTES de añadir la lectura actual a p_hoy
+        # para distinguir si este minuto realmente bate el máximo/mínimo anterior
         p_hoy = [p for p in hist if p.get("t", "").startswith(hoy)]
 
         tmax_w, htmax_w = web.get("tmax", (None, None))
@@ -345,6 +352,16 @@ def main():
         r["presion_min"], r["hora_presion_min"] = calcular_extremo(
             p_hoy, "presion", "min", r.get("presion"), hora_reg, None, None, ant.get("presion_min"), ant.get("hora_presion_min")
         )
+
+        if r.get("online"):
+            punto = {"t": marca, "temp": r["temp"], "hum": r["hum"], "viento": r["viento"],
+                     "racha": r["racha"], "lluvia": r["lluvia"], "intensidad_lluvia": intens, "presion": r["presion"]}
+            if hist and hist[-1].get("t") == marca:
+                hist[-1] = punto
+            else:
+                hist.append(punto)
+            hist = hist[-2016:]
+        historial[eid] = hist
 
     json.dump({"fecha_dia": hoy, "actualizado_iso": utc.isoformat(), "actualizado_texto": hora_bot, "estaciones": res, "historial": historial},
               open("datos.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
