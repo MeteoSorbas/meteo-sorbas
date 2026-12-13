@@ -49,7 +49,7 @@
 
     .hero {
       position: relative;
-      background-color: #0f172a;
+      background: linear-gradient(135deg, #0f172a 0%, #0f4c81 60%, #1e3a5f 100%);
       color: #ffffff;
       padding: 16px 14px 32px;
       overflow: hidden;
@@ -64,7 +64,6 @@
       object-position: center;
       z-index: 0;
       opacity: 0.72;
-      transition: opacity 0.4s ease;
     }
 
     .hero-overlay {
@@ -162,18 +161,6 @@
       margin-top: 2px;
     }
 
-    .photo-btn {
-      font-size: 0.72rem;
-      color: #f8fafc;
-      background: rgba(15, 23, 42, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 6px 10px;
-      border-radius: 8px;
-      text-decoration: none;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
     .main {
       max-width: 1180px;
       margin: -16px auto 0;
@@ -182,7 +169,101 @@
       z-index: 3;
     }
 
-    /* 1. Tabla compacta de Datos Top del Día (5 filas) */
+    /* 1. Mapa multicapa del término municipal de Sorbas (primero en pantalla) */
+    .map-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 14px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .section-head p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .map-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .map-reset-btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--brand);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .map-reset-btn.active-layer {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+    .map-container {
+      width: 100%;
+      height: 350px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      position: relative;
+      z-index: 1;
+    }
+    .meteo-map-pin {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+    }
+    .pin-pill {
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+      border: 3px solid var(--pin-color, #0f4c81);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .pin-name {
+      margin-top: 2px;
+      background: rgba(15, 23, 42, 0.84);
+      color: #ffffff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      max-width: 98px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 2. Tabla compacta de Datos Top del Día (5 filas) */
     .top-day-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -279,7 +360,7 @@
       white-space: nowrap;
     }
 
-    /* 2. Top 5 Ranking Diario */
+    /* 3. Top 5 Ranking Diario */
     .ranking-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -378,7 +459,7 @@
       min-width: 62px;
     }
 
-    /* 3. Pastilla de elección de ranking y buscador */
+    /* 4. Pastilla de elección de ranking y buscador */
     .controls-box {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -501,7 +582,7 @@
       border: 1px solid rgba(15, 23, 42, 0.15);
     }
 
-    /* 4. Tarjetas de estaciones */
+    /* 5. Tarjetas de estaciones */
     .cards-list {
       display: grid;
       grid-template-columns: 1fr;
@@ -715,100 +796,6 @@
       padding: 10px 10px;
       border-bottom: 1px solid #f1f5f9;
       white-space: nowrap;
-    }
-
-    /* 5. Mapa interactivo del término municipal de Sorbas con selector de capas */
-    .map-section {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 16px;
-    }
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .section-head h2 {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.12rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .section-head p {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-    .map-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .map-reset-btn {
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      color: var(--brand);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .map-reset-btn.active-layer {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #ffffff;
-    }
-    .map-container {
-      width: 100%;
-      height: 380px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #e2e8f0;
-      position: relative;
-      z-index: 1;
-    }
-    .meteo-map-pin {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      transform: translate(-50%, -50%);
-      cursor: pointer;
-    }
-    .pin-pill {
-      padding: 3px 7px;
-      border-radius: 999px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #0f172a;
-      background: #ffffff;
-      border: 3px solid var(--pin-color, #0f4c81);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
-      white-space: nowrap;
-      line-height: 1.1;
-    }
-    .pin-name {
-      margin-top: 2px;
-      background: rgba(15, 23, 42, 0.84);
-      color: #ffffff;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.62rem;
-      font-weight: 600;
-      padding: 1px 5px;
-      border-radius: 4px;
-      white-space: nowrap;
-      max-width: 98px;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     /* 6. Comparador gráfico de 2 o más estaciones */
@@ -1072,7 +1059,6 @@
       box-shadow: var(--shadow-sm);
     }
     .ametse-pill img { height: 18px; width: auto; display: block; }
-    footer a.ext-link { color: var(--brand); font-weight: 600; text-decoration: none; }
 
     .traffic-bar {
       display: flex;
@@ -1098,7 +1084,7 @@
       .hero { padding: 20px 24px 36px; }
       .main { padding: 0 24px 48px; }
       .cards-list { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-      .map-container { height: 450px; }
+      .map-container { height: 430px; }
       footer { flex-direction: row; justify-content: space-between; align-items: center; }
     }
     @media (min-width: 1060px) {
@@ -1110,7 +1096,7 @@
   <!-- VISTA INICIAL (PORTADA) -->
   <div id="homeView">
     <header class="hero">
-      <img id="heroBgImg" class="hero-bg" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sorbas_-_Casas_colgadas.jpg/1280px-Sorbas_-_Casas_colgadas.jpg" alt="Paisaje de Sorbas" />
+      <img id="heroBgImg" class="hero-bg" src="cabecera-sorbas.jpg" alt="Cabecera MeteoSorbas" onerror="this.style.display='none';" />
       <div class="hero-overlay"></div>
       <div class="hero-inner">
         <div class="status-strip">
@@ -1119,9 +1105,6 @@
             <div class="status-pill"><span class="dot-live"></span> <strong id="lastUpdate">--:--</strong></div>
             <div class="status-pill">↻ <strong id="countdown">03:00</strong></div>
           </div>
-          <a id="photoLink" class="photo-btn" href="https://conociendosorbas.com" target="_blank" rel="noopener">
-            Paisaje · Conociendo Sorbas ↗
-          </a>
         </div>
 
         <div class="brand-row">
@@ -1145,7 +1128,25 @@
     </header>
 
     <main class="main">
-      <!-- 1. Tabla compacta de Datos Top del Día (5 parámetros: Máxima, Mínima, Racha, Lluvia, Intensidad) -->
+      <!-- 1. Mapa multicapa del término municipal de Sorbas (primero en pantalla principal) -->
+      <section class="map-section" id="mapSection">
+        <div class="section-head">
+          <div>
+            <h2>Mapa · Término Municipal de Sorbas</h2>
+            <p id="mapSubtitle">Visualizando parámetro · Toca un marcador para abrir su gráfica</p>
+          </div>
+          <div class="map-actions" id="mapLayerButtons">
+            <button type="button" class="map-reset-btn active-layer" data-layer="relieve">Relieve</button>
+            <button type="button" class="map-reset-btn" data-layer="satelite">Satélite</button>
+            <button type="button" class="map-reset-btn" data-layer="callejero">Callejero</button>
+            <button type="button" class="map-reset-btn" data-layer="claro">Claro</button>
+            <button type="button" class="map-reset-btn" onclick="centrarMapaSorbas()">Centrar</button>
+          </div>
+        </div>
+        <div id="sorbasMap" class="map-container"></div>
+      </section>
+
+      <!-- 2. Tabla compacta de Datos Top del Día -->
       <section class="top-day-card" aria-label="Extremos registrados hoy">
         <div class="top-day-title">
           <strong>Datos Top del Día</strong>
@@ -1164,21 +1165,21 @@
         </table>
       </section>
 
-      <!-- 2. Top 5 Ranking Diario -->
+      <!-- 3. Top 5 Ranking Diario -->
       <section class="ranking-card" id="rankingSection">
         <div class="ranking-head">
           <div>
-            <h2 class="ranking-title" id="rankingTitle">Ranking · Temperatura actual</h2>
-            <div class="ranking-sub" id="rankingSubtitle">Ordenado de mayor a menor valor</div>
+            <h2 class="ranking-title" id="rankingTitle">Ranking</h2>
+            <div class="ranking-sub" id="rankingSubtitle">Ordenado por valor</div>
           </div>
           <button type="button" class="ranking-toggle-btn" id="btnToggleRanking" onclick="alternarRankingCompleto()">
-            Ver todas (17)
+            Ver todas
           </button>
         </div>
         <div class="ranking-list" id="rankingList"></div>
       </section>
 
-      <!-- 3. Pastilla de elección de ranking y buscador -->
+      <!-- 4. Pastilla de elección de ranking y buscador -->
       <section class="controls-box">
         <div class="search-row">
           <div class="search-wrap">
@@ -1195,10 +1196,10 @@
 
         <div class="sort-label">
           <span>Elegir parámetro del ranking:</span>
-          <span id="countInfo">17 estaciones</span>
+          <span id="countInfo">18 estaciones</span>
         </div>
         <div class="chips-scroll" id="sortChips">
-          <button type="button" class="sort-chip active" data-sort="temp">Temperatura</button>
+          <button type="button" class="sort-chip" data-sort="temp">Temperatura</button>
           <button type="button" class="sort-chip" data-sort="temp_max">Máxima hoy</button>
           <button type="button" class="sort-chip" data-sort="temp_min">Mínima hoy</button>
           <button type="button" class="sort-chip" data-sort="lluvia">Lluvia hoy</button>
@@ -1217,7 +1218,7 @@
         </div>
       </section>
 
-      <!-- 4. Tarjetas de estaciones -->
+      <!-- 5. Tarjetas de estaciones -->
       <section class="cards-list" id="stationsGrid"></section>
 
       <section class="table-box" id="tableWrap">
@@ -1239,24 +1240,6 @@
           </thead>
           <tbody id="stationsTableBody"></tbody>
         </table>
-      </section>
-
-      <!-- 5. Mapa multicapa del término municipal de Sorbas -->
-      <section class="map-section" id="mapSection">
-        <div class="section-head">
-          <div>
-            <h2>Mapa · Término Municipal de Sorbas</h2>
-            <p id="mapSubtitle">Visualizando Temperatura actual · Cambia el mapa de fondo con los botones</p>
-          </div>
-          <div class="map-actions" id="mapLayerButtons">
-            <button type="button" class="map-reset-btn active-layer" data-layer="relieve">Relieve</button>
-            <button type="button" class="map-reset-btn" data-layer="satelite">Satélite</button>
-            <button type="button" class="map-reset-btn" data-layer="callejero">Callejero</button>
-            <button type="button" class="map-reset-btn" data-layer="claro">Claro</button>
-            <button type="button" class="map-reset-btn" onclick="centrarMapaSorbas()">Centrar</button>
-          </div>
-        </div>
-        <div id="sorbasMap" class="map-container"></div>
       </section>
 
       <!-- 6. Comparador gráfico de 2 o más estaciones -->
@@ -1310,7 +1293,6 @@
           <span class="traffic-pill" title="Consultas de estaciones, filtros y gráficas">
             ⚡ Interacciones: <strong id="interactionCounter">--</strong>
           </span>
-          <span>· Paisajes: <a class="ext-link" href="https://conociendosorbas.com" target="_blank" rel="noopener">conociendosorbas.com</a></span>
         </div>
       </footer>
     </main>
@@ -1361,12 +1343,23 @@
       document.body.classList.add("embed-mode");
     }
 
+    /* Selección automática del parámetro inicial según el mes del año:
+       - Invierno (enero, febrero, noviembre, diciembre): mínimas diarias (temp_min)
+       - Verano (mayo, junio, julio, agosto, septiembre): máximas diarias (temp_max)
+       - Resto de meses (marzo, abril, octubre): temperatura actual (temp) */
+    function obtenerParametroEstacionalPorDefecto() {
+      const mes = new Date().getMonth() + 1; // 1 = enero ... 12 = diciembre
+      if ([1, 2, 11, 12].includes(mes)) return "temp_min";
+      if ([5, 6, 7, 8, 9].includes(mes)) return "temp_max";
+      return "temp";
+    }
+
     const REFRESH_SECONDS = 180;
     let secondsLeft = REFRESH_SECONDS;
     let appData = null;
     let selectedId = "ISORBA2";
     let selectedMetric = "temp";
-    let sortMetric = "temp";
+    let sortMetric = obtenerParametroEstacionalPorDefecto();
     let rankingExpandido = false;
     let chartInstance = null;
     let activeTouchIndex = null;
@@ -1459,26 +1452,25 @@
       }, 1200);
     }
 
-    const DEFAULT_BG = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sorbas_-_Casas_colgadas.jpg/1280px-Sorbas_-_Casas_colgadas.jpg";
-
     const FALLBACK_STATIONS = [
-      { id: "ISORBA2",     nombre: "Sorbas",                   zona: "Núcleo",   altitud: 409 },
-      { id: "ISORBAS2",    nombre: "El Puntal",                zona: "Pedanías", altitud: 395 },
-      { id: "ISORBA9",     nombre: "Los Andreses",             zona: "Pedanías", altitud: 430 },
-      { id: "ISORBA24",    nombre: "El Granadino",             zona: "Pedanías", altitud: 460 },
-      { id: "ISORBA23",    nombre: "Gacia Bajo",               zona: "Pedanías", altitud: 510 },
-      { id: "ISORBA18",    nombre: "Gafarillos",               zona: "Pedanías", altitud: 295 },
-      { id: "ISORBA16",    nombre: "La Herradura",             zona: "Pedanías", altitud: 360 },
-      { id: "ISORBA17",    nombre: "La Huelga",                zona: "Pedanías", altitud: 330 },
-      { id: "ISORBA15",    nombre: "La Mela",                  zona: "Pedanías", altitud: 485 },
-      { id: "ISORBA20",    nombre: "Los Castaños",             zona: "Pedanías", altitud: 540 },
-      { id: "ISORBA13",    nombre: "Los Feos",                 zona: "Pedanías", altitud: 415 },
-      { id: "ISORBA4",     nombre: "Los Guapos",               zona: "Pedanías", altitud: 420 },
-      { id: "ISORBA7",     nombre: "Los Llanos de Gacía Alto", zona: "Pedanías", altitud: 620 },
-      { id: "IANDALUC124", nombre: "Los Molinos de Río Aguas", zona: "Pedanías", altitud: 265 },
-      { id: "ISORBA19",    nombre: "Los Pérez",                zona: "Pedanías", altitud: 380 },
-      { id: "ISORBA26",    nombre: "Peñas Negras",             zona: "Pedanías", altitud: 490 },
-      { id: "ISORBA22",    nombre: "Rabía",                    zona: "Pedanías", altitud: 445 }
+      { id: "ISORBA2",     nombre: "Sorbas",                   zona: "Núcleo",   altitud: 409, lat: 37.099, lon: -2.132 },
+      { id: "ISORBAS2",    nombre: "El Puntal",                zona: "Pedanías", altitud: 395, lat: 37.163, lon: -2.130 },
+      { id: "ISORBA9",     nombre: "Los Andreses",             zona: "Pedanías", altitud: 430, lat: 37.149, lon: -2.082 },
+      { id: "ISORBA24",    nombre: "El Granadino",             zona: "Pedanías", altitud: 460, lat: 37.046, lon: -1.997 },
+      { id: "ISORBA23",    nombre: "Gacia Bajo",               zona: "Pedanías", altitud: 510, lat: 37.071, lon: -2.011 },
+      { id: "ISORBA18",    nombre: "Gafarillos",               zona: "Pedanías", altitud: 295, lat: 37.057, lon: -2.020 },
+      { id: "ISORBA16",    nombre: "La Herradura",             zona: "Pedanías", altitud: 360, lat: 37.056, lon: -2.004 },
+      { id: "ISORBA17",    nombre: "La Huelga",                zona: "Pedanías", altitud: 330, lat: 37.114, lon: -2.013 },
+      { id: "ISORBA15",    nombre: "La Mela",                  zona: "Pedanías", altitud: 485, lat: 37.165, lon: -2.110 },
+      { id: "ISORBA20",    nombre: "Los Castaños",             zona: "Pedanías", altitud: 540, lat: 37.147, lon: -2.049 },
+      { id: "ISORBA13",    nombre: "Los Feos",                 zona: "Pedanías", altitud: 415, lat: 37.016, lon: -2.029 },
+      { id: "ISORBA4",     nombre: "Los Guapos",               zona: "Pedanías", altitud: 420, lat: 37.095, lon: -2.157 },
+      { id: "ISORBA7",     nombre: "Los Llanos de Gacía Alto", zona: "Pedanías", altitud: 620, lat: 37.078, lon: -2.009 },
+      { id: "IANDALUC124", nombre: "Los Molinos de Río Aguas", zona: "Pedanías", altitud: 265, lat: 37.090, lon: -2.075 },
+      { id: "ISORBA19",    nombre: "Los Pérez",                zona: "Pedanías", altitud: 380, lat: 37.151, lon: -2.074 },
+      { id: "ISORBA26",    nombre: "Peñas Negras",             zona: "Pedanías", altitud: 490, lat: 37.049, lon: -2.041 },
+      { id: "ISORBA22",    nombre: "Rabía",                    zona: "Pedanías", altitud: 445, lat: 37.128, lon: -2.157 },
+      { id: "ILUBRN5",     nombre: "El Pilar",                 zona: "Pedanías", altitud: 606, lat: 37.188, lon: -2.099 }
     ];
 
     function obtenerIconoTiempo(code, size = 22) {
@@ -1658,20 +1650,6 @@
       }
     }
 
-    function aplicarFondo(urlFoto) {
-      const imgEl = document.getElementById("heroBgImg");
-      const link = document.getElementById("photoLink");
-      const foto = urlFoto || DEFAULT_BG;
-
-      imgEl.onerror = () => {
-        if (imgEl.src !== DEFAULT_BG) {
-          imgEl.src = DEFAULT_BG;
-        }
-      };
-      imgEl.src = foto;
-      if (link) link.href = foto.includes("conociendosorbas.com") ? foto : "https://conociendosorbas.com";
-    }
-
     function cambiarVista(vista) {
       registrarInteraccion();
       document.getElementById("btnCards").classList.toggle("active", vista === "cards");
@@ -1770,7 +1748,6 @@
 
       return {
         simulado: true,
-        foto_fondo: DEFAULT_BG,
         actualizado_texto: horaTxt,
         estaciones,
         historial
@@ -1882,14 +1859,14 @@
         appData = generarSimulacion();
       }
 
-      aplicarFondo(appData.foto_fondo);
       document.getElementById("simBadge").classList.toggle("visible", Boolean(appData.simulado));
       document.getElementById("lastUpdate").textContent = appData.actualizado_texto || "--:--";
       document.getElementById("detailUpdate").textContent = `Actualizado ${appData.actualizado_texto || "--:--"}`;
+      actualizarChipActivo(sortMetric);
       renderizarTodo();
     }
 
-    /* 1. Tabla con los 5 Datos Top del Día: Máxima, Mínima, Racha, Lluvia (sin hora, día completo) e Intensidad */
+    /* Tabla con los 5 Datos Top del Día */
     function renderizarTablaTopDia(estaciones) {
       const validas = estaciones.filter(e => e.temp !== null && e.temp !== undefined);
       if (!validas.length) return;
@@ -2112,7 +2089,7 @@
       }).join("");
     }
 
-    /* 5. Mapa interactivo del término municipal de Sorbas con capas intercambiables */
+    /* Mapa interactivo del término municipal de Sorbas con capas intercambiables */
     function obtenerCoordenadasEstacion(e) {
       if (typeof e.lat === "number" && typeof e.lon === "number") {
         return { lat: e.lat, lon: e.lon };
@@ -2143,7 +2120,7 @@
       } else if (puntos.length === 1) {
         leafletMap.setView(puntos[0], 13);
       } else {
-        leafletMap.setView([37.0977, -2.1235], 12);
+        leafletMap.setView([37.099, -2.132], 12);
       }
     }
 
@@ -2174,7 +2151,7 @@
         };
 
         leafletMap = L.map("sorbasMap", {
-          center: [37.0977, -2.1235],
+          center: [37.099, -2.132],
           zoom: 12,
           layers: [capasMapaBase.relieve],
           zoomControl: true,
@@ -2227,7 +2204,7 @@
       }
     }
 
-    /* 6. Comparador gráfico de 2 o más estaciones */
+    /* Comparador gráfico de 2 o más estaciones */
     function renderizarChipsComparador() {
       const estaciones = appData.estaciones || [];
       const container = document.getElementById("compareStationChips");
@@ -2345,8 +2322,8 @@
       const maxDinamico = valoresValidos.length ? Math.max(...valoresValidos) : 100;
 
       actualizarLeyenda(sortMetric, minDinamico, maxDinamico);
-      renderizarRanking(lista, minDinamico, maxDinamico);
       renderizarMapaSorbas(lista, minDinamico, maxDinamico);
+      renderizarRanking(lista, minDinamico, maxDinamico);
 
       const grid = document.getElementById("stationsGrid");
       const tbody = document.getElementById("stationsTableBody");
@@ -2694,8 +2671,8 @@
     }
 
     function renderizarTodo() {
-      renderizarTablaTopDia(appData.estaciones || []);
       renderizarEstaciones();
+      renderizarTablaTopDia(appData.estaciones || []);
       renderizarChipsComparador();
       renderizarGraficaComparativa();
       if (document.body.classList.contains("station-view-mode")) {
