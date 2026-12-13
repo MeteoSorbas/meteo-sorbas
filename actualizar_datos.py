@@ -58,7 +58,6 @@ def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_
 
     if modo == "max":
         best_val = max(x[0] for x in cands)
-        # Si el máximo sigue siendo el mismo que ya teníamos guardado hoy, respetar su hora original
         if val_prev is not None and abs(best_val - val_prev) < 0.01 and hora_prev and hora_prev != "--:--" and not hora_web:
             return best_val, hora_prev
         mejores = [x for x in cands if abs(x[0] - best_val) < 0.01]
@@ -73,17 +72,30 @@ def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_
     return best[0], (best[1] or "--:--")
 
 def extraer_imagen_estacion(html, eid):
-    descartar = ("logo", "icono", "icon", "banner", "bandera", "flag", "header", "cabecera", "sprite", "wunder", "aemet", "ametse", "tiempo/", "weather/")
+    descartar = ("logo", "icono", "icon", "banner", "bandera", "flag", "header", "cabecera", "sprite", "wunder", "aemet", "tiempo/", "weather/", "favicon", "boton", "button")
+    rutas = []
+    # Buscar en <img src>, <a href> y estilos background-image: url(...)
+    rutas += re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', html, re.I)
+    rutas += re.findall(r'<a[^>]+href=["\']([^"\']+\.(?:jpg|jpeg|png|webp)(?:\?[^"\']*)?)["\']', html, re.I)
+    rutas += re.findall(r'url\(["\']?([^"\'\)]+\.(?:jpg|jpeg|png|webp)(?:\?[^"\'\)]*)?)["\']?\)', html, re.I)
+
     candidatas = []
-    for src in re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', html, re.I):
-        low = src.lower()
+    for src in rutas:
+        low = src.lower().split("?")[0]
         if not any(low.endswith(ext) for ext in (".jpg", ".jpeg", ".png", ".webp")):
             continue
         if any(bad in low for bad in descartar):
             continue
         url_abs = urllib.parse.urljoin("https://redmeteo.ametse.org/", src)
-        peso = 2 if (eid.lower() in low or "foto" in low or "estacion" in low or "img_est" in low) else 1
+        if url_abs.startswith("http://"):
+            url_abs = "https://" + url_abs[7:]
+        peso = 1
+        if eid.lower() in low:
+            peso += 3
+        if any(k in low for k in ("foto", "estacion", "img_est", "galeria", "imagenes")):
+            peso += 2
         candidatas.append((peso, url_abs))
+
     if not candidatas:
         return None
     candidatas.sort(key=lambda x: x[0], reverse=True)
@@ -146,7 +158,6 @@ def leer_estacion(est):
             if hum is None:
                 hum = num(html, [r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)'], lo=0, hi=100)
 
-            # Buscar horas explícitas en clases thmax / thmin de AMETSE (en texto, span o atributo title)
             def hora_en_clase(cls):
                 m_c = re.search(rf'class=["\']?{cls}["\']?([^>]*>.*?</(?:td|div|span)>)', html, re.I | re.S)
                 if m_c:
@@ -238,8 +249,6 @@ def main():
     utc = datetime.now(timezone.utc)
     es = utc + timedelta(hours=1)
     hoy, hora_bot = es.strftime("%d/%m"), es.strftime("%H:%M")
-
-    # Solo reutilizar prev_est si corresponde al mismo día
     es_mismo_dia = prev.get("fecha_dia") == hoy
 
     with ThreadPoolExecutor(max_workers=4) as pool:
