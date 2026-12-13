@@ -41,20 +41,17 @@ def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_
     h_web_ok = hora_web.strip() if hora_valida(hora_web) else None
 
     cands = []
-    # 1. Registros reales del historial minutal de hoy
     for p in p_hoy:
         v = p.get(campo)
         hr = p.get("t", "")[-5:].strip()
         if v is not None and hora_valida(hr) and (not solo_positivo or v > 0):
             cands.append((v, hr))
 
-    # 2. Lectura instantánea actual
     if val_act is not None and (not solo_positivo or val_act > 0):
         h_a = h_prev_ok if (val_prev is not None and abs(val_prev - val_act) < 0.01 and h_prev_ok) else h_act_ok
         if h_a:
             cands.append((val_act, h_a))
 
-    # 3. Extremo publicado por AMETSE
     if val_web is not None and (not solo_positivo or val_web > 0):
         h_w = h_web_ok or (h_prev_ok if (val_prev is not None and abs(val_prev - val_web) < 0.01 and h_prev_ok) else h_act_ok)
         if h_w:
@@ -65,7 +62,6 @@ def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_
 
     best_val = max(x[0] for x in cands) if modo == "max" else min(x[0] for x in cands)
 
-    # Si el extremo coincide con el guardado hoy y ya tiene hora válida, congelar esa hora
     if val_prev is not None and abs(best_val - val_prev) < 0.01 and h_prev_ok and not h_web_ok:
         return best_val, h_prev_ok
 
@@ -145,14 +141,17 @@ def leer_estacion(est):
             m_hr_est = re.search(r'\d{2}/\d{2}/\d{4}\s+([0-2]\d:[0-5]\d)', txt)
             hora_est = m_hr_est.group(1) if m_hr_est else None
 
-            temp = num(sin_js, [r'class=["\']?Temperatura["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
-            hum = num(sin_js, [r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)'], lo=0, hi=100)
+            # 1. Extraer todas las temperaturas (ºC) y porcentajes (%) en orden de aparición sin borrar nada
+            todas_temps = [to_f(x) for x in re.findall(r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C', txt, re.I) if valido(to_f(x))]
+            todos_pcts = [to_f(x) for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*%', txt, re.I) if to_f(x) is not None and 0.0 <= to_f(x) <= 100.0]
 
-            txt_sin_pares = re.sub(r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%', ' ', txt, flags=re.I)
-            if temp is None:
-                temp = num(txt_sin_pares, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C'], lo=-20, hi=52)
-            if hum is None:
-                hum = num(txt_sin_pares, [r'\b([0-9]+(?:[.,][0-9]+)?)\s*%'], lo=0, hi=100)
+            temp = num(sin_js, [r'class=["\']?Temperatura["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
+            if temp is None and todas_temps:
+                temp = todas_temps[0]
+
+            hum = num(sin_js, [r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)'], lo=0, hi=100)
+            if hum is None and todos_pcts:
+                hum = todos_pcts[0]
 
             def hora_celda(cls):
                 m_c = re.search(rf'class=["\']?{cls}["\']?[^>]*>(.*?)</(?:td|div|span|tr)>', sin_js, re.I | re.S)
@@ -162,6 +161,7 @@ def leer_estacion(est):
                         return m_h.group(1)
                 return None
 
+            # 2. Máximas y mínimas ("12.5 ºC / 65.0 %  3.7 ºC / 40.0 %")
             tmax, h_tmax, tmin, h_tmin, hmax, h_hmax, hmin, h_hmin = None, None, None, None, None, None, None, None
             pares_ext = re.findall(
                 r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
@@ -178,6 +178,7 @@ def leer_estacion(est):
                 if valido(v_t): tmin, h_tmin = v_t, hr
                 if v_h is not None and 0 <= v_h <= 100: hmin, h_hmin = v_h, hr
 
+            # 3. Viento y racha ("0 km/h SO 0.3 | 9.3 km/h" o "12.5 km/h SO 24.0 km/h" o sueltos)
             viento, racha, h_racha = None, None, None
             m_vr = re.search(
                 r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[A-Z]{1,3}\s+(?:[0-9.,]+\s*\|\s*)?([0-9]+(?:[.,][0-9]+)?)\s*km/h(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
@@ -189,8 +190,10 @@ def leer_estacion(est):
                 h_racha = m_vr.group(3) if (m_vr.group(3) and m_vr.group(3) != hora_est) else None
             else:
                 kmh = [to_f(x) for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*km/h', txt, re.I) if to_f(x) is not None]
-                if kmh:
+                if len(kmh) >= 2:
                     viento, racha = kmh[0], max(kmh)
+                elif len(kmh) == 1:
+                    viento, racha = kmh[0], kmh[0]
 
             lluvia = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Diaria', r'([0-9]+(?:[.,][0-9]+)?)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
             lluvia_anual = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Anual', r'(?:Anual|A[ñn]o)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*mm'], 0.0, lo=0, hi=5000)
@@ -203,7 +206,7 @@ def leer_estacion(est):
                     intensidad = iv
                     h_int = m_int.group(2) if (m_int.group(2) and m_int.group(2) != hora_est) else None
 
-            presion = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*hPa'], lo=850, hi=1080)
+            presion = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*hPa', r'([0-9]+(?:[.,][0-9]+)?)\s*mb\b'], lo=850, hi=1080)
             alt = est.get("altitud") or num(txt, [r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*m\b'], lo=0, hi=3000)
 
             online = valido(temp)
