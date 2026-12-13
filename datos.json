@@ -1,7 +1,7 @@
 {
   "fecha_dia": "13/12",
-  "actualizado_iso": "2026-12-13T11:54:09.990322+00:00",
-  "actualizado_texto": "12:54",
+  "actualizado_iso": "2026-12-13T11:57:18.985500+00:00",
+  "actualizado_texto": "12:57",
   "estaciones": [
     {
       "id": "ISORBA2",
@@ -1309,7 +1309,7 @@
       "intensidad_max_dia": 0.0,
       "hora_intensidad_max": "--:--",
       "hum_max": 88.0,
-      "hora_hum_max": "12:45",
+      "hora_hum_max": "--:--",
       "hum_min": 46.0,
       "hora_hum_min": "12:30",
       "viento_max": 0.0,
