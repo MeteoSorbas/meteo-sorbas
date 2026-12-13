@@ -22,21 +22,22 @@
     body.station-view-mode #homeView { display:none; }
     body.station-view-mode #stationDetailView { display:block; }
 
-    .hero { position:relative; background:linear-gradient(135deg,#0f172a 0%,#0f4c81 60%,#1e3a5f 100%); color:#fff; padding:16px 14px 32px; overflow:hidden; }
-    .hero-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; opacity:.72; }
-    .hero-overlay { position:absolute; inset:0; background:linear-gradient(180deg,rgba(15,23,42,.35),rgba(15,23,42,.85)); z-index:1; }
-    .hero-inner, .main { position:relative; max-width:1180px; margin:0 auto; z-index:2; }
-    .main { margin-top:-16px; padding:0 12px 36px; z-index:3; }
+    /* Cabecera ampliada para que la imagen sea mucho más visible */
+    .hero { position:relative; background:linear-gradient(135deg,#0f172a 0%,#0f4c81 60%,#1e3a5f 100%); color:#fff; padding:24px 16px 76px; min-height:190px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }
+    .hero-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:0; opacity:.9; }
+    .hero-overlay { position:absolute; inset:0; background:linear-gradient(180deg,rgba(15,23,42,.22) 0%,rgba(15,23,42,.72) 100%); z-index:1; }
+    .hero-inner, .main { position:relative; max-width:1180px; width:100%; margin:0 auto; z-index:2; }
+    .main { margin-top:-20px; padding:0 12px 36px; z-index:3; }
 
-    .status-strip { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
-    .pill { background:rgba(15,23,42,.65); border:1px solid rgba(255,255,255,.22); padding:4px 10px; border-radius:999px; font-size:.74rem; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px; }
+    .status-strip { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:28px; }
+    .pill { background:rgba(15,23,42,.62); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.25); padding:4px 10px; border-radius:999px; font-size:.74rem; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px; }
     .dot-live { width:7px; height:7px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 3px rgba(74,222,128,.25); }
-    .brand-row { display:flex; align-items:center; gap:12px; }
-    .logo-box { width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.32); display:grid; place-items:center; overflow:hidden; flex-shrink:0; }
+    .brand-row { display:flex; align-items:center; gap:13px; }
+    .logo-box { width:50px; height:50px; border-radius:13px; background:rgba(255,255,255,.18); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.35); display:grid; place-items:center; overflow:hidden; flex-shrink:0; }
     .logo-box img { width:100%; height:100%; object-fit:cover; }
     h1, h2, .st-now { font-family:'Fraunces',Georgia,serif; font-weight:700; }
-    h1 { font-size:1.6rem; line-height:1.1; }
-    .brand-row p { font-size:.8rem; color:#e2e8f0; }
+    h1 { font-size:1.75rem; line-height:1.1; text-shadow:0 2px 10px rgba(0,0,0,.45); }
+    .brand-row p { font-size:.84rem; color:#f1f5f9; text-shadow:0 1px 6px rgba(0,0,0,.45); }
 
     .box { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:13px; box-shadow:0 2px 6px rgba(15,23,42,.06); margin-bottom:14px; }
     .head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
@@ -119,6 +120,7 @@
     .f-pill { display:inline-flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--bd); padding:4px 10px; border-radius:999px; text-decoration:none; color:var(--txt); font-weight:700; }
 
     @media (min-width:720px) {
+      .hero { padding:30px 24px 96px; min-height:230px; }
       .cards.visible { grid-template-columns:repeat(2,1fr); gap:14px; }
       .map-wrap { height:430px; }
     }
@@ -205,7 +207,7 @@
       <!-- 5. Tabla por defecto / Tarjetas -->
       <section class="box table-box visible" id="tableWrap">
         <table>
-          <thead><tr><th>Estación</th><th>24h</th><th>Alt.</th><th>Actual</th><th>Máx</th><th>Mín</th><th>Hum.</th><th>Viento</th><th>Racha</th><th>Lluvia</th><th>Int.</th></tr></thead>
+          <thead><tr><th>Estación</th><th>24h</th><th>Alt.</th><th>Actual</th><th>Máx</th><th>Mín</th><th>Hum.</th><th>Viento</th><th>Racha</th><th>Lluvia</th><th>Int.</th><th>Anual</th></tr></thead>
           <tbody id="tableBody"></tbody>
         </table>
       </section>
@@ -242,10 +244,8 @@
       <span class="pill" style="background:var(--card);color:var(--mut);border-color:var(--bd);" id="detTime">--:--</span>
     </div>
 
-    <!-- Tarjeta completa de la estación seleccionada -->
     <div id="detCardBox" style="margin-bottom:14px;"></div>
 
-    <!-- Gráfica detallada -->
     <div class="box">
       <div class="hourly-strip" id="detForecast"></div>
       <div class="chips" id="detTabs"></div>
@@ -262,6 +262,7 @@
       temp_max:          { icon:"🔥", label:"Máxima hoy",        unit:"°",     asc:false },
       temp_min:          { icon:"❄️", label:"Mínima hoy",        unit:"°",     asc:true  },
       lluvia:            { icon:"☔", label:"Lluvia hoy",        unit:" mm",   asc:false },
+      lluvia_anual:      { icon:"🌧️", label:"Lluvia anual",      unit:" mm",   asc:false },
       intensidad_lluvia: { icon:"⚡", label:"Intensidad lluvia", unit:" mm/h", asc:false },
       hum:               { icon:"💧", label:"Humedad",           unit:"%",     asc:false },
       viento:            { icon:"🌬️", label:"Viento",            unit:" km/h", asc:false },
@@ -338,6 +339,8 @@
         return lerpColor(val, [[lo,[29,78,216]],[lo+span*.25,[6,182,212]],[lo+span*.5,[16,185,129]],[lo+span*.75,[249,115,22]],[hi,[220,38,38]]]);
       if (m === "lluvia" || m === "intensidad_lluvia")
         return lerpColor(Math.max(0, val), [[0,[255,255,255]],[10,[22,163,74]],[20,[234,179,8]],[30,[249,115,22]],[40,[220,38,38]],[50,[37,99,235]],[70,[15,23,42]]]);
+      if (m === "lluvia_anual")
+        return lerpColor(Math.max(0, val), [[lo,[234,179,8]],[lo+span*.5,[22,163,74]],[hi,[3,105,161]]]);
       if (m === "hum")
         return lerpColor(val, [[lo,[224,242,254]],[lo+span*.5,[14,165,233]],[hi,[15,23,42]]]);
       return lerpColor(val, [[lo,[22,163,74]],[lo+span*.5,[234,179,8]],[hi,[220,38,38]]]);
@@ -345,12 +348,12 @@
 
     function fmt(v, m) {
       if (v == null || isNaN(v)) return "--";
-      const dec = ["temp","temp_max","temp_min","lluvia","intensidad_lluvia"].includes(m) ? v.toFixed(1) : v;
+      const dec = ["temp","temp_max","temp_min","lluvia","lluvia_anual","intensidad_lluvia"].includes(m) ? v.toFixed(1) : v;
       return `${dec}${PARAMS[m]?.unit || ""}`;
     }
 
     function horaRegistro(e, m) {
-      if (m === "lluvia") return "—";
+      if (m === "lluvia" || m === "lluvia_anual") return "—";
       if (m === "altitud") return null;
       if (m === "temp_max") return e.hora_temp_max || appData.actualizado_texto || "--:--";
       if (m === "temp_min") return e.hora_temp_min || appData.actualizado_texto || "--:--";
@@ -390,7 +393,8 @@
           <div class="sub-box"><span class="sub-lbl">Racha máx.</span><span class="sub-val">${fmt(e.racha,"racha")}</span></div>
           <div class="sub-box"><span class="sub-lbl">Lluvia hoy</span><span class="sub-val">${fmt(e.lluvia??0,"lluvia")}</span></div>
           <div class="sub-box"><span class="sub-lbl">Intensidad</span><span class="sub-val">${fmt(e.intensidad_lluvia??0,"intensidad_lluvia")}</span></div>
-          <div class="sub-box"><span class="sub-lbl">Presión</span><span class="sub-val">${fmt(e.presion,"presion")}</span></div>
+          <div class="sub-box"><span class="sub-lbl">Lluvia anual</span><span class="sub-val">${fmt(e.lluvia_anual??0,"lluvia_anual")}</span></div>
+          ${!clickable ? `<div class="sub-box" style="grid-column:span 3;"><span class="sub-lbl">Presión atmosférica</span><span class="sub-val">${fmt(e.presion,"presion")}</span></div>` : ""}
         </div>
       </article>`;
     }
@@ -544,7 +548,8 @@
           <td>${e.altitud??"--"}m</td><td><strong>${fmt(e.temp,"temp")}</strong></td>
           <td style="color:var(--warm)">${fmt(e.temp_max,"temp")}</td><td style="color:var(--cold)">${fmt(e.temp_min,"temp")}</td>
           <td>${fmt(e.hum,"hum")}</td><td>${e.viento??"--"}</td><td>${e.racha??"--"}</td>
-          <td>${e.lluvia??0}</td><td>${(e.intensidad_lluvia??0).toFixed(1)}</td>
+          <td>${(e.lluvia??0).toFixed(1)}</td><td>${(e.intensidad_lluvia??0).toFixed(1)}</td>
+          <td><strong>${(e.lluvia_anual??0).toFixed(1)}</strong></td>
         </tr>`).join("");
 
       document.getElementById("cardsGrid").innerHTML = cardsList.map(e => htmlTarjetaEstacion(e, cardMetric, lo, hi, true)).join("");
