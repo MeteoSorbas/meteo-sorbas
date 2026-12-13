@@ -11,30 +11,20 @@ WMO = {0:"Despejado",1:"Poco nuboso",2:"Poco nuboso",3:"Nuboso",45:"Niebla",48:"
 def valido(v):
     return v is not None and -20.0 <= v <= 52.0
 
+def to_f(s):
+    try:
+        return float(s.replace(",", "."))
+    except Exception:
+        return None
+
 def num(texto, patrones, default=None, lo=None, hi=None):
     for p in patrones:
         m = re.search(p, texto, re.I | re.S)
         if m:
-            try:
-                v = float(m.group(1).replace(",", "."))
-                if (lo is None or v >= lo) and (hi is None or v <= hi):
-                    return v
-            except ValueError:
-                pass
+            v = to_f(m.group(1))
+            if v is not None and (lo is None or v >= lo) and (hi is None or v <= hi):
+                return v
     return default
-
-def num_y_hora(texto, patrones, lo=None, hi=None):
-    for p in patrones:
-        m = re.search(p, texto, re.I | re.S)
-        if m:
-            try:
-                v = float(m.group(1).replace(",", "."))
-                if (lo is None or v >= lo) and (hi is None or v <= hi):
-                    hr = m.group(2) if m.lastindex and m.lastindex >= 2 else None
-                    return v, hr
-            except ValueError:
-                pass
-    return None, None
 
 def hora_a_min(h):
     if not h or ":" not in h:
@@ -109,43 +99,63 @@ def leer_estacion(est):
             m_hr_est = re.search(r'\d{2}/\d{2}/\d{4}\s+(\d{2}:\d{2})', txt)
             hora_est = m_hr_est.group(1) if m_hr_est else None
 
-            temp = num(html, [r'class=["\']?Temperatura["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
+            # 1. Temperatura y humedad actuales (en AMETSE van sin barra '/' entre ambas: "12.5 ºC 64.0 %")
+            temp, hum = None, None
+            m_act = re.search(r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s+([0-9]+(?:[.,][0-9]+)?)\s*%', txt, re.I)
+            if m_act:
+                t_cand, h_cand = to_f(m_act.group(1)), to_f(m_act.group(2))
+                if valido(t_cand):
+                    temp = t_cand
+                if h_cand is not None and 0.0 <= h_cand <= 100.0:
+                    hum = h_cand
+
+            if temp is None:
+                temp = num(html, [r'class=["\']?Temperatura["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
             if temp is None:
                 temp = num(txt, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C'], lo=-20, hi=52)
-
-            tmax, h_tmax = num_y_hora(html, [r'class=["\']?thmax["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)(?:[^0-9<]{0,25}(\d{2}:\d{2}))?'], lo=-20, hi=52)
-            if tmax is None:
-                tmax, h_tmax = num_y_hora(txt, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%(?:\s*\(?(\d{2}:\d{2})\)?)?\s+[\-0-9.,]+\s*(?:°|º)\s*C'], lo=-20, hi=52)
-
-            tmin, h_tmin = num_y_hora(html, [r'class=["\']?thmin["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)(?:[^0-9<]{0,25}(\d{2}:\d{2}))?'], lo=-20, hi=52)
-            if tmin is None:
-                tmin, h_tmin = num_y_hora(txt, [r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%\s+([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C(?:\s*\(?(\d{2}:\d{2})\)?)?'], lo=-20, hi=52)
-
-            hum = num(html, [r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)'], lo=0, hi=100)
             if hum is None:
-                hum = num(txt, [r'(?:°|º)\s*C\s+([0-9]+(?:[.,][0-9]+)?)\s*%'], lo=0, hi=100)
+                hum = num(html, [r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)'], lo=0, hi=100)
 
-            hmax, h_hmax = num_y_hora(txt, [r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?(\d{2}:\d{2})\)?)?\s+[\-0-9.,]+\s*(?:°|º)\s*C'], lo=0, hi=100)
-            hmin, h_hmin = num_y_hora(txt, [r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%\s+[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?(\d{2}:\d{2})\)?)?'], lo=0, hi=100)
+            # 2. Máximas y mínimas de temperatura y humedad (llevan barra '/': "12.5 ºC / 65.0 %  3.7 ºC / 40.0 %")
+            tmax, h_tmax, tmin, h_tmin, hmax, h_hmax, hmin, h_hmin = None, None, None, None, None, None, None, None
+            pares_ext = re.findall(
+                r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?(\d{2}:\d{2})\)?)?',
+                txt, re.I
+            )
+            if len(pares_ext) >= 1:
+                v_t, v_h, hr = to_f(pares_ext[0][0]), to_f(pares_ext[0][1]), pares_ext[0][2] or None
+                if valido(v_t): tmax, h_tmax = v_t, hr
+                if v_h is not None and 0 <= v_h <= 100: hmax, h_hmax = v_h, hr
+            if len(pares_ext) >= 2:
+                v_t, v_h, hr = to_f(pares_ext[1][0]), to_f(pares_ext[1][1]), pares_ext[1][2] or None
+                if valido(v_t): tmin, h_tmin = v_t, hr
+                if v_h is not None and 0 <= v_h <= 100: hmin, h_hmin = v_h, hr
 
+            # 3. Viento y racha ("0 km/h SO 0.3 | 9.3 km/h" o "12.5 km/h SO 24.0 km/h")
             viento, racha, h_racha = None, None, None
             m_vr = re.search(
                 r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[A-Z]{1,3}\s+(?:[0-9.,]+\s*\|\s*)?([0-9]+(?:[.,][0-9]+)?)\s*km/h(?:\s*\(?(\d{2}:\d{2})\)?)?',
                 txt, re.I
             )
             if m_vr:
-                viento = float(m_vr.group(1).replace(",", "."))
-                racha = float(m_vr.group(2).replace(",", "."))
-                h_racha = m_vr.group(3)
+                viento = to_f(m_vr.group(1))
+                racha = to_f(m_vr.group(2))
+                h_racha = m_vr.group(3) or None
             else:
-                kmh = [float(x.replace(",", ".")) for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*km/h', txt, re.I)]
+                kmh = [to_f(x) for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*km/h', txt, re.I) if to_f(x) is not None]
                 if kmh:
                     viento, racha = kmh[0], max(kmh)
 
             lluvia = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Diaria', r'([0-9]+(?:[.,][0-9]+)?)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
             lluvia_anual = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Anual', r'(?:Anual|A[ñn]o)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*mm'], 0.0, lo=0, hi=5000)
-            intensidad, h_int = num_y_hora(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm/h(?:\s*\(?(\d{2}:\d{2})\)?)?'], lo=0, hi=400)
-            intensidad = intensidad if intensidad is not None else 0.0
+
+            intensidad, h_int = 0.0, None
+            m_int = re.search(r'([0-9]+(?:[.,][0-9]+)?)\s*mm/h(?:\s*\(?(\d{2}:\d{2})\)?)?', txt, re.I)
+            if m_int:
+                iv = to_f(m_int.group(1))
+                if iv is not None and 0 <= iv <= 400:
+                    intensidad, h_int = iv, m_int.group(2) or None
+
             presion = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*hPa'], lo=850, hi=1080)
             alt = est.get("altitud") or num(txt, [r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*m\b'], lo=0, hi=3000)
 
@@ -157,7 +167,7 @@ def leer_estacion(est):
                 "altitud": int(round(alt)) if alt is not None else None,
                 "lat": est.get("lat"), "lon": est.get("lon"), "online": online,
                 "hora_estacion": hora_est,
-                "temp": temp if online else None,
+                "temp": round(temp, 1) if online else None,
                 "_web": {
                     "tmax": (tmax, h_tmax), "tmin": (tmin, h_tmin),
                     "hmax": (hmax, h_hmax), "hmin": (hmin, h_hmin),
@@ -223,7 +233,6 @@ def main():
 
         p_hoy = [p for p in hist if p.get("t", "").startswith(hoy)]
 
-        # Todos los máximos y mínimos conservan la hora exacta en que ocurrieron
         tmax_w, htmax_w = web.get("tmax", (None, None))
         r["temp_max"], r["hora_temp_max"] = calcular_extremo(
             p_hoy, "temp", "max", r.get("temp"), hora_reg, tmax_w, htmax_w, ant.get("temp_max"), ant.get("hora_temp_max")
