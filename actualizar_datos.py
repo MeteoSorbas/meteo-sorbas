@@ -57,7 +57,6 @@ def leer_estacion(est):
                 raw_html = r.read().decode("iso-8859-1", errors="ignore")
 
             html = htmllib.unescape(raw_html)
-            # Eliminar bloques script/style antes de sacar texto plano para no mezclar código JS
             sin_js = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', html, flags=re.I | re.S)
             txt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', sin_js)).strip()
 
@@ -73,54 +72,29 @@ def leer_estacion(est):
             if tmin is None:
                 tmin = num(txt, [r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%\s+([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C'], lo=-20, hi=52)
 
-            # Humedad: clase CSS, etiqueta o cualquier % entre 5% y 100% tras la temperatura
-            hum = num(html, [
-                r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)',
-                r'Humedad[^0-9]{0,50}([0-9]+(?:[.,][0-9]+)?)\s*%'
-            ], lo=5, hi=100)
+            hum = num(html, [r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)'], lo=0, hi=100)
             if hum is None:
-                # Buscar el primer porcentaje realista (>= 5%) después de la primera aparición de ºC
-                pos_c = re.search(r'(?:°|º)\s*C', txt)
-                sub_txt = txt[pos_c.end():] if pos_c else txt
-                hum = num(sub_txt, [r'\b([0-9]+(?:[.,][0-9]+)?)\s*%'], lo=5, hi=100)
+                hum = num(txt, [r'(?:°|º)\s*C\s+([0-9]+(?:[.,][0-9]+)?)\s*%'], lo=0, hi=100)
 
-            # Viento y Racha: buscar en texto limpio y en HTML
-            kmh_todos = [
-                float(x.replace(",", "."))
-                for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*(?:km/h|kmh|kph)', txt, re.I)
-                if 0.0 <= float(x.replace(",", ".")) <= 300.0
-            ]
-            viento_lbl = num(txt, [r'Viento[^0-9]{0,40}([0-9]+(?:[.,][0-9]+)?)\s*(?:km/h|kmh|kph)'], lo=0, hi=250)
-            racha_lbl = num(txt, [r'(?:Racha|R[aá]faga|M[aá]x\.?\s*viento|Gust)[^0-9]{0,40}([0-9]+(?:[.,][0-9]+)?)\s*(?:km/h|kmh|kph)'], lo=0, hi=300)
-
-            if len(kmh_todos) >= 2:
-                viento = viento_lbl if viento_lbl is not None else min(kmh_todos[0], kmh_todos[1])
-                racha = max(kmh_todos + ([racha_lbl] if racha_lbl is not None else []))
-            elif len(kmh_todos) == 1:
-                viento = viento_lbl if viento_lbl is not None else kmh_todos[0]
-                racha = racha_lbl if racha_lbl is not None else kmh_todos[0]
+            # Formato exacto AMETSE: "0 km/h SO 0.3 | 9.3 km/h" o "12.5 km/h OSO 24.0 km/h"
+            viento, racha = None, None
+            m_vr = re.search(
+                r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[A-Z]{1,3}\s+(?:[0-9.,]+\s*\|\s*)?([0-9]+(?:[.,][0-9]+)?)\s*km/h',
+                txt, re.I
+            )
+            if m_vr:
+                viento = float(m_vr.group(1).replace(",", "."))
+                racha = float(m_vr.group(2).replace(",", "."))
             else:
-                viento = viento_lbl
-                racha = racha_lbl if racha_lbl is not None else viento_lbl
+                kmh = [float(x.replace(",", ".")) for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*km/h', txt, re.I)]
+                if kmh:
+                    viento, racha = kmh[0], max(kmh)
 
-            lluvia = num(txt, [
-                r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Diaria',
-                r'(?:Lluvia\s*hoy|Diaria|Precipitaci[oó]n)[^0-9]{0,30}([0-9]+(?:[.,][0-9]+)?)\s*(?:mm|l/m)',
-                r'([0-9]+(?:[.,][0-9]+)?)\s*(?:mm|l/m)'
-            ], 0.0, lo=0, hi=500)
-
-            lluvia_anual = num(txt, [
-                r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Anual',
-                r'(?:Anual|A[ñn]o|Year)[^0-9]{0,35}([0-9]+(?:[.,][0-9]+)?)\s*(?:mm|l/m)'
-            ], 0.0, lo=0, hi=5000)
-
-            intensidad = num(txt, [
-                r'(?:Intensidad|Tasa|Rate)[^0-9]{0,30}([0-9]+(?:[.,][0-9]+)?)\s*mm/h',
-                r'([0-9]+(?:[.,][0-9]+)?)\s*mm/h'
-            ], 0.0, lo=0, hi=400)
-
+            lluvia = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Diaria', r'([0-9]+(?:[.,][0-9]+)?)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
+            lluvia_anual = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Anual', r'(?:Anual|A[ñn]o)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*mm'], 0.0, lo=0, hi=5000)
+            intensidad = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm/h'], 0.0, lo=0, hi=400)
             presion = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*hPa'], lo=850, hi=1080)
-            alt = est.get("altitud") or num(txt, [r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,30}([0-9]+(?:[.,][0-9]+)?)\s*m\b'], lo=0, hi=3000)
+            alt = est.get("altitud") or num(txt, [r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*m\b'], lo=0, hi=3000)
 
             online = valido(temp)
             if not online and intento == 0:
@@ -136,8 +110,7 @@ def leer_estacion(est):
                 "lluvia": round(lluvia, 1),
                 "lluvia_anual": round(lluvia_anual, 1),
                 "intensidad_lluvia": round(intensidad, 1),
-                "presion": round(presion, 1) if presion is not None else None,
-                "_muestra": txt[:320]
+                "presion": round(presion, 1) if presion is not None else None
             }
         except Exception as e:
             ultimo_err = str(e)
@@ -161,9 +134,7 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as pool:
         preds = dict(zip({r.get("altitud") for r in res}, pool.map(prediccion_24h, {r.get("altitud") for r in res})))
 
-    for idx, r in enumerate(res):
-        if idx > 0:
-            r.pop("_muestra", None)
+    for r in res:
         eid = r["id"]
         hist = [p for p in historial.get(eid, []) if valido(p.get("temp"))]
         r["prediccion_24h"] = preds.get(r.get("altitud"))
