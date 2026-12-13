@@ -61,16 +61,17 @@
     td { padding:8px; border-bottom:1px solid #f1f5f9; white-space:nowrap; }
     tr:last-child td { border-bottom:none; }
     .num { text-align:right; }
-    .hour-pill { background:var(--bg); color:var(--sec); font-size:.72rem; font-weight:700; padding:2px 6px; border-radius:6px; }
+    .hour-pill { background:var(--bg); color:var(--sec); font-size:.7rem; font-weight:700; padding:2px 6px; border-radius:6px; white-space:nowrap; }
 
     .rk-list { display:flex; flex-direction:column; gap:7px; }
-    .rk-row { display:grid; grid-template-columns:24px minmax(0,1.2fr) minmax(60px,1fr) auto; align-items:center; gap:8px; padding:7px 9px; border-radius:10px; background:#f8fafc; border-left:4px solid var(--c,#cbd5e1); cursor:pointer; }
+    .rk-row { display:grid; grid-template-columns:24px minmax(0,1.2fr) minmax(50px,1fr) auto; align-items:center; gap:8px; padding:7px 9px; border-radius:10px; background:#f8fafc; border-left:4px solid var(--c,#cbd5e1); cursor:pointer; }
     .rk-pos { font-size:.75rem; font-weight:700; color:var(--mut); text-align:center; }
     .rk-row:first-child .rk-pos { background:var(--txt); color:#fff; border-radius:6px; }
     .rk-name { font-size:.86rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .rk-bar { height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; }
     .rk-fill { height:100%; background:var(--c,#0f4c81); border-radius:999px; }
-    .rk-val { font-size:.86rem; font-weight:700; text-align:right; min-width:58px; }
+    .rk-val-wrap { display:inline-flex; align-items:center; gap:6px; justify-content:flex-end; white-space:nowrap; }
+    .rk-val { font-size:.86rem; font-weight:700; }
 
     .search-row { display:flex; gap:8px; margin-bottom:10px; }
     .search-input { flex:1; background:var(--bg); border:1px solid var(--bd); border-radius:10px; padding:9px 12px; font:400 .9rem 'DM Sans',sans-serif; }
@@ -159,7 +160,6 @@
             <button type="button" class="btn-pill active" data-layer="relieve">Relieve</button>
             <button type="button" class="btn-pill" data-layer="satelite">Satélite</button>
             <button type="button" class="btn-pill" data-layer="callejero">Callejero</button>
-            <button type="button" class="btn-pill" data-layer="claro">Claro</button>
             <button type="button" class="btn-pill" onclick="centrarMapa()">Centrar</button>
           </div>
         </div>
@@ -345,12 +345,23 @@
       return `${dec}${PARAMS[m]?.unit || ""}`;
     }
 
+    function horaRegistro(e, m) {
+      if (m === "lluvia") return "—";
+      if (m === "altitud") return null;
+      if (m === "temp_max") return e.hora_temp_max || appData.actualizado_texto || "--:--";
+      if (m === "temp_min") return e.hora_temp_min || appData.actualizado_texto || "--:--";
+      if (m === "racha") return e.hora_racha_max || appData.actualizado_texto || "--:--";
+      if (m === "intensidad_lluvia") return (e.intensidad_lluvia ?? 0) > 0 ? (e.hora_intensidad_max || appData.actualizado_texto || "--:--") : "--:--";
+      const hist = appData.historial?.[e.id];
+      if (hist && hist.length) return hist[hist.length - 1].t.slice(-5);
+      return appData.actualizado_texto || "--:--";
+    }
+
     function rangoDe(estaciones, m) {
       const vals = estaciones.map(e => e[m]).filter(v => v != null && !isNaN(v));
       return { lo: vals.length ? Math.min(...vals) : 0, hi: vals.length ? Math.max(...vals) : 100 };
     }
 
-    // Ordenación estacional: en invierno (ene, feb, nov, dic) la temperatura actual también ordena de menor a mayor
     function esOrdenAscendente(m) {
       if (m === "temp_min") return true;
       if (m === "temp" && esInvierno) return true;
@@ -411,8 +422,7 @@
         layers = {
           relieve: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17 }),
           satelite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18 }),
-          callejero: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }),
-          claro: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 18 })
+          callejero: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 })
         };
         map = L.map("sorbasMap", { center: [37.099, -2.132], zoom: 12, layers: [layers.relieve], scrollWheelZoom: false });
         markers = L.layerGroup().addTo(map);
@@ -476,10 +486,14 @@
       document.getElementById("rkList").innerHTML = (rankingAll ? rkSorted : rkSorted.slice(0,5)).map((e, i) => {
         const c = getColor(e[rkMetric], rkMetric, rkLo, rkHi);
         const pct = Math.min(100, Math.max(12, Math.round(((e[rkMetric] - rkLo) / rkSpan) * 88 + 12)));
+        const hr = horaRegistro(e, rkMetric);
         return `<div class="rk-row" style="--c:${c}" onclick="abrirDetalle('${e.id}')">
           <span class="rk-pos">${i+1}</span><span class="rk-name">${e.nombre}</span>
           <div class="rk-bar"><div class="rk-fill" style="width:${pct}%"></div></div>
-          <span class="rk-val">${fmt(e[rkMetric], rkMetric)}</span>
+          <span class="rk-val-wrap">
+            <span class="rk-val">${fmt(e[rkMetric], rkMetric)}</span>
+            ${hr ? `<span class="hour-pill">${hr}</span>` : ""}
+          </span>
         </div>`;
       }).join("");
 
