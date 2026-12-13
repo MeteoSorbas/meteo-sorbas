@@ -1,354 +1,134 @@
-import json
-import re
-import urllib.request
+import json, re, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 URL_BASE = "https://redmeteo.ametse.org/estacion.php?eid="
-LAT_SORBAS = 37.0976
-LON_SORBAS = -2.1235
-ARCHIVO_ESTACIONES = "estaciones.json"
-ARCHIVO_SALIDA = "datos.json"
-MAX_PUNTOS_HISTORIAL = 2016
+LAT, LON = 37.0976, -2.1235
+WMO = {0:"Despejado",1:"Poco nuboso",2:"Poco nuboso",3:"Nuboso",45:"Niebla",48:"Niebla",
+       51:"Llovizna",53:"Llovizna",55:"Llovizna",61:"Lluvia",63:"Lluvia",65:"Lluvia",
+       71:"Nieve",73:"Nieve",75:"Nieve",80:"Lluvia",81:"Lluvia",82:"Lluvia",95:"Tormenta",96:"Tormenta",99:"Tormenta"}
 
-TEMP_MIN_VALIDA = -20.0
-TEMP_MAX_VALIDA = 52.0
+def valido(v):
+    return v is not None and -20.0 <= v <= 52.0
 
+def num(html, patrones, default=None, lo=None, hi=None):
+    for p in patrones:
+        m = re.search(p, html, re.I | re.S)
+        if m:
+            try:
+                v = float(m.group(1).replace(",", "."))
+                if (lo is None or v >= lo) and (hi is None or v <= hi):
+                    return v
+            except ValueError:
+                pass
+    return default
 
-def es_temp_valida(val):
-    return val is not None and TEMP_MIN_VALIDA <= val <= TEMP_MAX_VALIDA
-
-
-def leer_html_ametse(url, headers, timeout=12):
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read()
-        return raw.decode("iso-8859-1", errors="ignore")
-
-
-def describir_codigo_wmo(code):
-    if code == 0:
-        return "Despejado"
-    if code in (1, 2):
-        return "Poco nuboso"
-    if code == 3:
-        return "Nuboso"
-    if code in (45, 48):
-        return "Niebla"
-    if code in (51, 53, 55, 56, 57):
-        return "Llovizna"
-    if code in (61, 63, 65, 66, 67, 80, 81, 82):
-        return "Lluvia"
-    if code in (71, 73, 75, 77, 85, 86):
-        return "Nieve"
-    if code in (95, 96, 99):
-        return "Tormenta"
-    return "Variable"
-
-
-def obtener_prediccion_24h(altitud):
-    elev_param = f"&elevation={int(altitud)}" if altitud is not None else ""
-    url = (
-        f"https://api.open-meteo.com/v1/forecast?latitude={LAT_SORBAS}&longitude={LON_SORBAS}"
-        f"&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Europe%2FMadrid"
-        f"&forecast_days=2{elev_param}"
-    )
+def prediccion_24h(alt):
+    elev = f"&elevation={int(alt)}" if alt is not None else ""
+    url = f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Europe%2FMadrid&forecast_days=2{elev}"
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "MeteoSorbasBot/1.0"})
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-
-        hourly = data.get("hourly", {})
-        times = hourly.get("time", [])
-        temps = hourly.get("temperature_2m", [])
-        probs = hourly.get("precipitation_probability", [])
-        codes = hourly.get("weather_code", [])
-
-        ahora_madrid = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%dT%H:00")
-        start_idx = 0
-        for i, t in enumerate(times):
-            if t >= ahora_madrid:
-                start_idx = i
-                break
-
-        slice_t = times[start_idx:start_idx + 24]
-        slice_temp = [x for x in temps[start_idx:start_idx + 24] if x is not None]
-        slice_prob = [x for x in probs[start_idx:start_idx + 24] if x is not None]
-        slice_code = [x for x in codes[start_idx:start_idx + 24] if x is not None]
-
-        if not slice_temp:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "MeteoSorbas/1.0"}), timeout=10) as r:
+            h = json.loads(r.read().decode()).get("hourly", {})
+        ahora = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%dT%H:00")
+        i0 = next((i for i, t in enumerate(h.get("time", [])) if t >= ahora), 0)
+        ts, tm, pr, cd = h["time"][i0:i0+24], h["temperature_2m"][i0:i0+24], h["precipitation_probability"][i0:i0+24], h["weather_code"][i0:i0+24]
+        temps = [x for x in tm if x is not None]
+        if not temps:
             return None
-
-        prioridad = {
-            95: 90, 96: 95, 99: 99, 71: 80, 73: 82, 75: 85, 85: 81, 86: 84,
-            65: 75, 82: 74, 63: 70, 81: 69, 61: 65, 80: 64, 51: 55, 53: 56,
-            55: 57, 45: 45, 48: 46, 3: 30, 2: 20, 1: 10, 0: 5
-        }
-        codigo_dominante = max(slice_code, key=lambda c: prioridad.get(c, 15)) if slice_code else 0
-
-        tramos = []
-        for idx in range(0, min(24, len(slice_t)), 3):
-            tramos.append({
-                "hora": slice_t[idx][-5:],
-                "temp": round(temps[start_idx + idx], 1) if temps[start_idx + idx] is not None else None,
-                "prob": probs[start_idx + idx] if probs[start_idx + idx] is not None else 0,
-                "code": codes[start_idx + idx] if codes[start_idx + idx] is not None else 0
-            })
-
+        code = max((c for c in cd if c is not None), default=0)
         return {
-            "code": codigo_dominante,
-            "texto": describir_codigo_wmo(codigo_dominante),
-            "temp_min": round(min(slice_temp), 1),
-            "temp_max": round(max(slice_temp), 1),
-            "prob_lluvia": max(slice_prob) if slice_prob else 0,
-            "tramos": tramos
+            "code": code,
+            "texto": WMO.get(code, "Variable"),
+            "temp_min": round(min(temps), 1),
+            "temp_max": round(max(temps), 1),
+            "prob_lluvia": max((p for p in pr if p is not None), default=0),
+            "tramos": [{"hora": ts[k][-5:], "temp": round(tm[k], 1) if tm[k] is not None else None, "prob": pr[k] or 0, "code": cd[k] or 0} for k in range(0, min(24, len(ts)), 3)]
         }
     except Exception:
         return None
 
-
-def extraer_valor(html, patrones, por_defecto=None, min_val=None, max_val=None):
-    for patron in patrones:
-        m = re.search(patron, html, re.IGNORECASE | re.DOTALL)
-        if m:
-            texto = m.group(1).replace(",", ".").strip()
-            try:
-                val = float(texto)
-                if min_val is not None and val < min_val:
-                    continue
-                if max_val is not None and val > max_val:
-                    continue
-                return val
-            except ValueError:
-                pass
-    return por_defecto
-
-
-def consultar_estacion(est):
+def leer_estacion(est):
     eid = est["id"]
-    url = f"{URL_BASE}{eid}"
-    headers = {"User-Agent": "Mozilla/5.0 (MeteoSorbasBot/1.0)"}
     try:
-        html = leer_html_ametse(url, headers, timeout=15)
-
-        temp = extraer_valor(html, [
-            r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)',
-            r'([\-0-9]+\.[0-9])\s*(?:°|º)?C'
-        ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
-
-        temp_max_dia_web = extraer_valor(html, [
-            r'class=["\']thmax["\'][^>]*>[^0-9\-]*([\-0-9.,]+)',
-            r'([\-0-9]+\.[0-9])\s*(?:°|º)C\s*/\s*[0-9.]+\s*%\s+[\-0-9.]+\s*(?:°|º)C'
-        ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
-
-        temp_min_dia_web = extraer_valor(html, [
-            r'class=["\']thmin["\'][^>]*>[^0-9\-]*([\-0-9.,]+)',
-            r'[\-0-9.]+\s*(?:°|º)C\s*/\s*[0-9.]+\s*%\s+([\-0-9]+\.[0-9])\s*(?:°|º)C'
-        ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
-
-        hum = extraer_valor(html, [
-            r'class=["\']Humedad["\'][^>]*>\s*([0-9.,]+)',
-            r'(?:°|º)C\s+([0-9.,]+)\s*%'
-        ], min_val=0.0, max_val=100.0)
-
-        viento = extraer_valor(html, [
-            r'([0-9.,]+)\s*km/h\s+[A-Z]{1,3}\b',
-            r'Viento[^0-9]{0,40}([0-9.,]+)\s*km/h'
-        ], min_val=0.0, max_val=250.0)
-
-        racha = extraer_valor(html, [
-            r'km/h\s+[A-Z]{1,3}\s+([0-9.,]+)\s*km/h',
-            r'Racha[^0-9]{0,40}([0-9.,]+)\s*km/h'
-        ], min_val=0.0, max_val=300.0)
-
-        lluvia = extraer_valor(html, [
-            r'([0-9.,]+)\s*mm\s*Diaria',
-            r'([0-9.,]+)\s*(?:mm|l/m)'
-        ], 0.0, min_val=0.0, max_val=500.0)
-
-        intensidad_lluvia = extraer_valor(html, [
-            r'(?:Intensidad|Tasa|Rate)[^0-9]{0,35}([0-9.,]+)\s*(?:mm/h|l/m)',
-            r'([0-9.,]+)\s*mm/h'
-        ], 0.0, min_val=0.0, max_val=400.0)
-
-        altitud_web = extraer_valor(html, [
-            r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,40}([0-9.,]+)\s*m\b'
-        ], min_val=0.0, max_val=3000.0)
-
-        presion = extraer_valor(html, [
-            r'([0-9.,]+)\s*hPa'
-        ], min_val=850.0, max_val=1080.0)
-
-        altitud_final = est.get("altitud")
-        if altitud_final is None and altitud_web is not None:
-            altitud_final = int(round(altitud_web))
-
-        online = es_temp_valida(temp)
+        with urllib.request.urlopen(urllib.request.Request(f"{URL_BASE}{eid}", headers={"User-Agent": "MeteoSorbas/1.0"}), timeout=12) as r:
+            html = r.read().decode("iso-8859-1", errors="ignore")
+        temp = num(html, [r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)', r'([\-0-9]+\.[0-9])\s*(?:°|º)?C'], lo=-20, hi=52)
+        tmax = num(html, [r'class=["\']thmax["\'][^>]*>[^0-9\-]*([\-0-9.,]+)', r'([\-0-9]+\.[0-9])\s*(?:°|º)C\s*/\s*[0-9.]+\s*%\s+[\-0-9.]+\s*(?:°|º)C'], lo=-20, hi=52)
+        tmin = num(html, [r'class=["\']thmin["\'][^>]*>[^0-9\-]*([\-0-9.,]+)', r'[\-0-9.]+\s*(?:°|º)C\s*/\s*[0-9.]+\s*%\s+([\-0-9]+\.[0-9])\s*(?:°|º)C'], lo=-20, hi=52)
+        hum = num(html, [r'class=["\']Humedad["\'][^>]*>\s*([0-9.,]+)', r'(?:°|º)C\s+([0-9.,]+)\s*%'], lo=0, hi=100)
+        viento = num(html, [r'([0-9.,]+)\s*km/h\s+[A-Z]{1,3}\b', r'Viento[^0-9]{0,40}([0-9.,]+)\s*km/h'], lo=0, hi=250)
+        racha = num(html, [r'km/h\s+[A-Z]{1,3}\s+([0-9.,]+)\s*km/h', r'Racha[^0-9]{0,40}([0-9.,]+)\s*km/h'], lo=0, hi=300)
+        lluvia = num(html, [r'([0-9.,]+)\s*mm\s*Diaria', r'([0-9.,]+)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
+        intensidad = num(html, [r'(?:Intensidad|Tasa|Rate)[^0-9]{0,35}([0-9.,]+)\s*(?:mm/h|l/m)', r'([0-9.,]+)\s*mm/h'], 0.0, lo=0, hi=400)
+        presion = num(html, [r'([0-9.,]+)\s*hPa'], lo=850, hi=1080)
+        alt = est.get("altitud") or num(html, [r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,40}([0-9.,]+)\s*m\b'], lo=0, hi=3000)
+        online = valido(temp)
         return {
-            "id": eid,
-            "nombre": est["nombre"],
-            "zona": est.get("zona", "Sorbas"),
-            "altitud": altitud_final,
-            "lat": est.get("lat"),
-            "lon": est.get("lon"),
-            "online": online,
-            "temp": temp if online else None,
-            "temp_max_dia_web": temp_max_dia_web,
-            "temp_min_dia_web": temp_min_dia_web,
-            "hum": hum,
-            "viento": viento,
-            "racha": racha,
-            "lluvia": lluvia,
-            "intensidad_lluvia": round(intensidad_lluvia, 1),
-            "presion": presion
+            "id": eid, "nombre": est["nombre"], "zona": est.get("zona", "Sorbas"),
+            "altitud": int(round(alt)) if alt is not None else None,
+            "lat": est.get("lat"), "lon": est.get("lon"), "online": online,
+            "temp": temp if online else None, "_tmax": tmax, "_tmin": tmin,
+            "hum": hum, "viento": viento, "racha": racha, "lluvia": lluvia,
+            "intensidad_lluvia": round(intensidad, 1), "presion": presion
         }
     except Exception as e:
-        return {
-            "id": eid,
-            "nombre": est["nombre"],
-            "zona": est.get("zona", "Sorbas"),
-            "altitud": est.get("altitud"),
-            "lat": est.get("lat"),
-            "lon": est.get("lon"),
-            "online": False,
-            "error": str(e)
-        }
-
+        return {"id": eid, "nombre": est["nombre"], "zona": est.get("zona", "Sorbas"),
+                "altitud": est.get("altitud"), "lat": est.get("lat"), "lon": est.get("lon"),
+                "online": False, "error": str(e)}
 
 def main():
-    with open(ARCHIVO_ESTACIONES, "r", encoding="utf-8") as f:
-        estaciones = json.load(f)
-
+    estaciones = json.load(open("estaciones.json", encoding="utf-8"))
     try:
-        with open(ARCHIVO_SALIDA, "r", encoding="utf-8") as f:
-            datos_previos = json.load(f)
+        historial = json.load(open("datos.json", encoding="utf-8")).get("historial", {})
     except Exception:
-        datos_previos = {"historial": {}, "estaciones": []}
+        historial = {}
 
-    historial = datos_previos.get("historial", {})
-
-    ahora_utc = datetime.now(timezone.utc)
-    ahora_es = ahora_utc + timedelta(hours=1)
-    hoy_prefix = ahora_es.strftime("%d/%m")
-    marca_tiempo = ahora_es.strftime("%d/%m %H:%M")
-    hora_actual_txt = ahora_es.strftime("%H:%M")
+    utc = datetime.now(timezone.utc)
+    es = utc + timedelta(hours=1)
+    hoy, marca, hora = es.strftime("%d/%m"), es.strftime("%d/%m %H:%M"), es.strftime("%H:%M")
 
     with ThreadPoolExecutor(max_workers=12) as pool:
-        resultados = list(pool.map(consultar_estacion, estaciones))
-
-    altitudes_unicas = {r.get("altitud") for r in resultados}
-    mapa_predicciones = {}
+        res = list(pool.map(leer_estacion, estaciones))
     with ThreadPoolExecutor(max_workers=8) as pool:
-        futuros = {alt: pool.submit(obtener_prediccion_24h, alt) for alt in altitudes_unicas}
-        for alt, fut in futuros.items():
-            mapa_predicciones[alt] = fut.result()
+        preds = dict(zip({r.get("altitud") for r in res}, pool.map(prediccion_24h, {r.get("altitud") for r in res})))
 
-    for r in resultados:
+    for r in res:
         eid = r["id"]
-        if eid not in historial:
-            historial[eid] = []
+        hist = [p for p in historial.get(eid, []) if valido(p.get("temp"))]
+        r["prediccion_24h"] = preds.get(r.get("altitud"))
 
-        historial[eid] = [
-            p for p in historial[eid]
-            if es_temp_valida(p.get("temp"))
-        ]
+        ll = r.get("lluvia") or 0.0
+        if r["intensidad_lluvia"] == 0.0 and hist and hist[-1].get("lluvia") is not None and ll > hist[-1]["lluvia"]:
+            r["intensidad_lluvia"] = round((ll - hist[-1]["lluvia"]) * 4.0, 1)
 
-        r["prediccion_24h"] = mapa_predicciones.get(r.get("altitud"))
+        if r.get("online"):
+            hist.append({"t": marca, "temp": r["temp"], "hum": r["hum"], "viento": r["viento"],
+                         "racha": r["racha"], "lluvia": r["lluvia"], "intensidad_lluvia": r["intensidad_lluvia"], "presion": r["presion"]})
+            hist = hist[-2016:]
+        historial[eid] = hist
 
-        lluvia_hoy = r.get("lluvia") or 0.0
-        intensidad_val = r.get("intensidad_lluvia") or 0.0
-        if intensidad_val == 0.0 and historial[eid]:
-            ultimo_punto = historial[eid][-1]
-            lluvia_previa = ultimo_punto.get("lluvia")
-            if lluvia_previa is not None and lluvia_hoy > lluvia_previa:
-                intensidad_val = round((lluvia_hoy - lluvia_previa) * 4.0, 1)
-        r["intensidad_lluvia"] = intensidad_val
+        p_hoy = [p for p in hist if p.get("t", "").startswith(hoy)]
+        c_max = [(p["temp"], p["t"][-5:]) for p in p_hoy if valido(p.get("temp"))]
+        c_min = list(c_max)
+        for v in (r.get("temp"), r.pop("_tmax", None)):
+            if valido(v): c_max.append((v, hora))
+        for v in (r.get("temp"), r.pop("_tmin", None)):
+            if valido(v): c_min.append((v, hora))
 
-        if r.get("online") and es_temp_valida(r.get("temp")):
-            historial[eid].append({
-                "t": marca_tiempo,
-                "temp": r["temp"],
-                "hum": r["hum"],
-                "viento": r["viento"],
-                "racha": r["racha"],
-                "lluvia": r["lluvia"],
-                "intensidad_lluvia": r["intensidad_lluvia"],
-                "presion": r["presion"]
-            })
-            historial[eid] = historial[eid][-MAX_PUNTOS_HISTORIAL:]
+        r["temp_max"], r["hora_temp_max"] = max(c_max, key=lambda x: x[0]) if c_max else (None, None)
+        r["temp_min"], r["hora_temp_min"] = min(c_min, key=lambda x: x[0]) if c_min else (None, None)
 
-        puntos_hoy = [p for p in historial[eid] if p.get("t", "").startswith(hoy_prefix)]
+        c_rac = [(p.get("racha") if p.get("racha") is not None else p.get("viento"), p["t"][-5:]) for p in p_hoy if (p.get("racha") is not None or p.get("viento") is not None)]
+        rac_act = r.get("racha") if r.get("racha") is not None else r.get("viento")
+        if rac_act is not None: c_rac.append((rac_act, hora))
+        r["racha_max_dia"], r["hora_racha_max"] = max(c_rac, key=lambda x: x[0]) if c_rac else (None, None)
 
-        candidatos_max_t = []
-        candidatos_min_t = []
-        for p in puntos_hoy:
-            if es_temp_valida(p.get("temp")):
-                h_p = p.get("t", "")[-5:]
-                candidatos_max_t.append((p["temp"], h_p))
-                candidatos_min_t.append((p["temp"], h_p))
+        c_int = [(p.get("intensidad_lluvia", 0.0), p["t"][-5:]) for p in p_hoy] + [(r["intensidad_lluvia"], hora)]
+        best_i = max(c_int, key=lambda x: x[0])
+        r["intensidad_max_dia"], r["hora_intensidad_max"] = best_i[0], (best_i[1] if best_i[0] > 0 else "--:--")
 
-        if es_temp_valida(r.get("temp")):
-            candidatos_max_t.append((r["temp"], hora_actual_txt))
-            candidatos_min_t.append((r["temp"], hora_actual_txt))
-        if es_temp_valida(r.get("temp_max_dia_web")):
-            candidatos_max_t.append((r["temp_max_dia_web"], hora_actual_txt))
-        if es_temp_valida(r.get("temp_min_dia_web")):
-            candidatos_min_t.append((r["temp_min_dia_web"], hora_actual_txt))
-
-        if candidatos_max_t:
-            best_max = max(candidatos_max_t, key=lambda item: item[0])
-            r["temp_max"] = best_max[0]
-            r["hora_temp_max"] = best_max[1]
-        else:
-            r["temp_max"] = None
-            r["hora_temp_max"] = None
-
-        if candidatos_min_t:
-            best_min = min(candidatos_min_t, key=lambda item: item[0])
-            r["temp_min"] = best_min[0]
-            r["hora_temp_min"] = best_min[1]
-        else:
-            r["temp_min"] = None
-            r["hora_temp_min"] = None
-
-        candidatos_racha = [
-            ((p.get("racha") if p.get("racha") is not None else p.get("viento")), p.get("t", "")[-5:])
-            for p in puntos_hoy
-            if (p.get("racha") is not None or p.get("viento") is not None)
-        ]
-        racha_actual = r.get("racha") if r.get("racha") is not None else r.get("viento")
-        if racha_actual is not None:
-            candidatos_racha.append((racha_actual, hora_actual_txt))
-        if candidatos_racha:
-            best_racha = max(candidatos_racha, key=lambda item: item[0])
-            r["racha_max_dia"] = best_racha[0]
-            r["hora_racha_max"] = best_racha[1]
-        else:
-            r["racha_max_dia"] = None
-            r["hora_racha_max"] = None
-
-        candidatos_int = [
-            (p.get("intensidad_lluvia", 0.0), p.get("t", "")[-5:])
-            for p in puntos_hoy
-        ]
-        candidatos_int.append((r["intensidad_lluvia"], hora_actual_txt))
-        best_int = max(candidatos_int, key=lambda item: item[0])
-        r["intensidad_max_dia"] = best_int[0]
-        r["hora_intensidad_max"] = best_int[1] if best_int[0] > 0 else "--:--"
-
-        r.pop("temp_max_dia_web", None)
-        r.pop("temp_min_dia_web", None)
-
-    salida = {
-        "actualizado_iso": ahora_utc.isoformat(),
-        "actualizado_texto": hora_actual_txt,
-        "estaciones": resultados,
-        "historial": historial
-    }
-
-    with open(ARCHIVO_SALIDA, "w", encoding="utf-8") as f:
-        json.dump(salida, f, ensure_ascii=False, indent=2)
-
+    json.dump({"actualizado_iso": utc.isoformat(), "actualizado_texto": hora, "estaciones": res, "historial": historial},
+              open("datos.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 if __name__ == "__main__":
     main()
