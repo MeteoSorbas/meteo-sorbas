@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 URL_BASE = "https://redmeteo.ametse.org/estacion.php?eid="
-URL_MAPA_BASE = "https://redmeteo.ametse.org/mapa.php?estacion="
 DOMINIO_FOTOS = "https://conociendosorbas.com"
 LAT_SORBAS = 37.0976
 LON_SORBAS = -2.1235
@@ -251,45 +250,12 @@ def extraer_valor(html, patrones, por_defecto=None, min_val=None, max_val=None):
     return por_defecto
 
 
-def extraer_coordenadas_ametse(html_estacion, eid, headers):
-    """
-    Extrae las coordenadas (lat, lon) exactas de la estación desde la ficha o desde mapa.php de AMETSE.
-    """
-    textos = [html_estacion]
-    try:
-        html_mapa = leer_html_ametse(f"{URL_MAPA_BASE}{eid}&dia=", headers, timeout=8)
-        textos.append(html_mapa)
-    except Exception:
-        pass
-
-    for doc in textos:
-        # Patrón 1: LatLng(37.0976, -2.1235) o [37.0976, -2.1235] o setView([37.0976, -2.1235])
-        m_pair = re.search(r'(36\.[0-9]{3,7}|37\.[0-9]{3,7})\s*,\s*(-[12]\.[0-9]{3,7})', doc)
-        if m_pair:
-            return round(float(m_pair.group(1)), 6), round(float(m_pair.group(2)), 6)
-
-        # Patrón 2: lat: 37.0976 / lon: -2.1235 por separado
-        m_lat = re.search(r'(?:lat|latitud)[^0-9\-]{0,20}(36\.[0-9]{3,7}|37\.[0-9]{3,7})', doc, re.IGNORECASE)
-        m_lon = re.search(r'(?:lon|lng|longitud)[^0-9\-]{0,20}(-[12]\.[0-9]{3,7})', doc, re.IGNORECASE)
-        if m_lat and m_lon:
-            return round(float(m_lat.group(1)), 6), round(float(m_lon.group(1)), 6)
-
-    return None, None
-
-
-def consultar_estacion(est, coords_previas):
+def consultar_estacion(est):
     eid = est["id"]
     url = f"{URL_BASE}{eid}"
     headers = {"User-Agent": "Mozilla/5.0 (MeteoSorbasBot/1.0)"}
     try:
         html = leer_html_ametse(url, headers, timeout=15)
-
-        lat_val = est.get("lat") or coords_previas.get("lat")
-        lon_val = est.get("lon") or coords_previas.get("lon")
-        if lat_val is None or lon_val is None:
-            lat_web, lon_web = extraer_coordenadas_ametse(html, eid, headers)
-            if lat_web is not None and lon_web is not None:
-                lat_val, lon_val = lat_web, lon_web
 
         temp = extraer_valor(html, [
             r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)',
@@ -349,8 +315,8 @@ def consultar_estacion(est, coords_previas):
             "nombre": est["nombre"],
             "zona": est.get("zona", "Sorbas"),
             "altitud": altitud_final,
-            "lat": lat_val,
-            "lon": lon_val,
+            "lat": est.get("lat"),
+            "lon": est.get("lon"),
             "online": online,
             "temp": temp if online else None,
             "temp_max_dia_web": temp_max_dia_web,
@@ -368,8 +334,8 @@ def consultar_estacion(est, coords_previas):
             "nombre": est["nombre"],
             "zona": est.get("zona", "Sorbas"),
             "altitud": est.get("altitud"),
-            "lat": est.get("lat") or coords_previas.get("lat"),
-            "lon": est.get("lon") or coords_previas.get("lon"),
+            "lat": est.get("lat"),
+            "lon": est.get("lon"),
             "online": False,
             "error": str(e)
         }
@@ -386,11 +352,6 @@ def main():
         datos_previos = {"historial": {}, "estaciones": []}
 
     historial = datos_previos.get("historial", {})
-    mapa_coords_previas = {
-        e["id"]: {"lat": e.get("lat"), "lon": e.get("lon")}
-        for e in datos_previos.get("estaciones", [])
-        if e.get("lat") and e.get("lon")
-    }
 
     ahora_utc = datetime.now(timezone.utc)
     ahora_es = ahora_utc + timedelta(hours=1)
@@ -402,7 +363,7 @@ def main():
     foto_fondo = obtener_foto_diaria(fecha_iso_dia, datos_previos)
 
     with ThreadPoolExecutor(max_workers=12) as pool:
-        resultados = list(pool.map(lambda e: consultar_estacion(e, mapa_coords_previas.get(e["id"], {})), estaciones))
+        resultados = list(pool.map(consultar_estacion, estaciones))
 
     altitudes_unicas = {r.get("altitud") for r in resultados}
     mapa_predicciones = {}
@@ -447,7 +408,6 @@ def main():
 
         puntos_hoy = [p for p in historial[eid] if p.get("t", "").startswith(hoy_prefix)]
 
-        # Calcular temperatura máxima y mínima del día con su hora de registro
         candidatos_max_t = []
         candidatos_min_t = []
         for p in puntos_hoy:
@@ -480,7 +440,6 @@ def main():
             r["temp_min"] = None
             r["hora_temp_min"] = None
 
-        # Hora de racha máxima e intensidad máxima del día
         candidatos_racha = [
             ((p.get("racha") if p.get("racha") is not None else p.get("viento")), p.get("t", "")[-5:])
             for p in puntos_hoy
