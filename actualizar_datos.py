@@ -41,35 +41,43 @@ def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_
     h_web_ok = hora_web.strip() if hora_valida(hora_web) else None
 
     cands = []
+    # 1. Registros reales capturados en el historial minutal de hoy (hora real de la estación)
     for p in p_hoy:
         v = p.get(campo)
         hr = p.get("t", "")[-5:].strip()
         if v is not None and hora_valida(hr) and (not solo_positivo or v > 0):
             cands.append((v, hr))
 
-    if val_act is not None and (not solo_positivo or val_act > 0):
-        h_a = h_prev_ok if (val_prev is not None and abs(val_prev - val_act) < 0.01 and h_prev_ok) else h_act_ok
-        if h_a:
-            cands.append((val_act, h_a))
+    # 2. Lectura instantánea actual en la hora oficial de reporte de la estación
+    if val_act is not None and h_act_ok and (not solo_positivo or val_act > 0):
+        cands.append((val_act, h_act_ok))
 
+    # 3. Extremo publicado por AMETSE: SOLO se le asigna hora si AMETSE la publica explícitamente (h_web_ok)
+    #    o si ya existía en el historial/previo con una hora distinta de la lectura actual.
+    #    NUNCA se le pega h_act_ok (hora de lectura del bot).
     if val_web is not None and (not solo_positivo or val_web > 0):
-        h_w = h_web_ok or (h_prev_ok if (val_prev is not None and abs(val_prev - val_web) < 0.01 and h_prev_ok) else h_act_ok)
-        if h_w:
-            cands.append((val_web, h_w))
+        if h_web_ok:
+            cands.append((val_web, h_web_ok))
+        elif val_prev is not None and abs(val_prev - val_web) < 0.01 and h_prev_ok and h_prev_ok != h_act_ok:
+            cands.append((val_web, h_prev_ok))
+        else:
+            cands.append((val_web, "--:--"))
 
     if not cands:
         return (0.0, "--:--") if solo_positivo else (None, "--:--")
 
     best_val = max(x[0] for x in cands) if modo == "max" else min(x[0] for x in cands)
 
-    if val_prev is not None and abs(best_val - val_prev) < 0.01 and h_prev_ok and not h_web_ok:
+    # Si ya teníamos este mismo extremo hoy con una hora válida (y no era una hora falsa de lectura), mantenerla
+    if val_prev is not None and abs(best_val - val_prev) < 0.01 and h_prev_ok and h_prev_ok != h_act_ok and not h_web_ok:
         return best_val, h_prev_ok
 
     mejores = [x for x in cands if abs(x[0] - best_val) < 0.01 and hora_valida(x[1])]
     if mejores:
         best = min(mejores, key=lambda x: hora_a_min(x[1]))
         return best[0], best[1]
-    return best_val, (h_act_ok or "--:--")
+
+    return best_val, "--:--"
 
 def extraer_imagen_estacion(html, eid):
     descartar = ("logo", "icono", "icon", "banner", "bandera", "flag", "header", "cabecera", "sprite", "wunder", "aemet", "tiempo/", "weather/", "favicon", "boton", "button")
@@ -141,7 +149,7 @@ def leer_estacion(est):
             m_hr_est = re.search(r'\d{2}/\d{2}/\d{4}\s+([0-2]\d:[0-5]\d)', txt)
             hora_est = m_hr_est.group(1) if m_hr_est else None
 
-            # 1. Extraer todas las temperaturas (ºC) y porcentajes (%) en orden de aparición sin borrar nada
+            # 1. Extraer temperaturas y humedades actuales sin borrar texto
             todas_temps = [to_f(x) for x in re.findall(r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C', txt, re.I) if valido(to_f(x))]
             todos_pcts = [to_f(x) for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*%', txt, re.I) if to_f(x) is not None and 0.0 <= to_f(x) <= 100.0]
 
@@ -153,12 +161,13 @@ def leer_estacion(est):
             if hum is None and todos_pcts:
                 hum = todos_pcts[0]
 
-            def hora_celda(cls):
-                m_c = re.search(rf'class=["\']?{cls}["\']?[^>]*>(.*?)</(?:td|div|span|tr)>', sin_js, re.I | re.S)
-                if m_c:
-                    m_h = re.search(r'\b([0-2]\d:[0-5]\d)\b', m_c.group(1))
-                    if m_h and m_h.group(1) != hora_est:
-                        return m_h.group(1)
+            # Buscar hora específica en bloques thmax/thmin o en atributos title cercanos a cada extremo
+            def hora_en_bloque_html(patron_bloque):
+                m_b = re.search(patron_bloque, sin_js, re.I | re.S)
+                if m_b:
+                    for h_cand in re.findall(r'\b([0-2]\d:[0-5]\d)\b', m_b.group(0)):
+                        if h_cand != hora_est:
+                            return h_cand
                 return None
 
             # 2. Máximas y mínimas ("12.5 ºC / 65.0 %  3.7 ºC / 40.0 %")
@@ -169,16 +178,16 @@ def leer_estacion(est):
             )
             if len(pares_ext) >= 1:
                 v_t, v_h = to_f(pares_ext[0][0]), to_f(pares_ext[0][1])
-                hr = (pares_ext[0][2] if pares_ext[0][2] and pares_ext[0][2] != hora_est else None) or hora_celda("thmax")
+                hr = (pares_ext[0][2] if pares_ext[0][2] and pares_ext[0][2] != hora_est else None) or hora_en_bloque_html(r'class=["\']?thmax["\']?.*?</(?:td|div|tr)>')
                 if valido(v_t): tmax, h_tmax = v_t, hr
                 if v_h is not None and 0 <= v_h <= 100: hmax, h_hmax = v_h, hr
             if len(pares_ext) >= 2:
                 v_t, v_h = to_f(pares_ext[1][0]), to_f(pares_ext[1][1])
-                hr = (pares_ext[1][2] if pares_ext[1][2] and pares_ext[1][2] != hora_est else None) or hora_celda("thmin")
+                hr = (pares_ext[1][2] if pares_ext[1][2] and pares_ext[1][2] != hora_est else None) or hora_en_bloque_html(r'class=["\']?thmin["\']?.*?</(?:td|div|tr)>')
                 if valido(v_t): tmin, h_tmin = v_t, hr
                 if v_h is not None and 0 <= v_h <= 100: hmin, h_hmin = v_h, hr
 
-            # 3. Viento y racha ("0 km/h SO 0.3 | 9.3 km/h" o "12.5 km/h SO 24.0 km/h" o sueltos)
+            # 3. Viento y racha
             viento, racha, h_racha = None, None, None
             m_vr = re.search(
                 r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[A-Z]{1,3}\s+(?:[0-9.,]+\s*\|\s*)?([0-9]+(?:[.,][0-9]+)?)\s*km/h(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
