@@ -1,7 +1,7 @@
 {
   "fecha_dia": "13/12",
-  "actualizado_iso": "2026-12-13T12:00:21.306045+00:00",
-  "actualizado_texto": "13:00",
+  "actualizado_iso": "2026-12-13T12:02:55.280782+00:00",
+  "actualizado_texto": "13:02",
   "estaciones": [
     {
       "id": "ISORBA2",
@@ -21,7 +21,6 @@
       "lluvia_anual": 142.9,
       "intensidad_lluvia": 0.0,
       "presion": 1025.1,
-      "_debug_html_ext": "-> <td rowspan=1 colspan=2><span class=Temperatura title='Temperatura actual'>16.2 ºC</span><br><span class=humedad title='Humedad actual'>1.0 %</span></td> <td ><span class=thmax title='Temperatura y humedd maxima'>16.4 ºC / 1.0 %</span> <hr class=hrdivisor><span class=thmin title='Temperatura y humedd minima'> 3.7 ºC / 1.0 %</span></td> </tr> <tr> <td rowspan=1 colspan=2><div style=\"transform: rotate(300.0deg); filter: inve",
       "prediccion_24h": {
         "code": 2,
         "texto": "Poco nuboso",
@@ -184,7 +183,7 @@
       "hum_max": 81.0,
       "hora_hum_max": "12:48",
       "hum_min": 43.0,
-      "hora_hum_min": "--:--",
+      "hora_hum_min": "12:58",
       "viento_max": 9.4,
       "hora_viento_max": "12:08",
       "presion_max": 969.4,
@@ -738,7 +737,7 @@
         ]
       },
       "temp_max": 19.1,
-      "hora_temp_max": "--:--",
+      "hora_temp_max": "12:57",
       "temp_min": 7.4,
       "hora_temp_min": "12:47",
       "racha_max_dia": 11.2,
@@ -926,7 +925,7 @@
         ]
       },
       "temp_max": 17.9,
-      "hora_temp_max": "--:--",
+      "hora_temp_max": "12:57",
       "temp_min": 4.9,
       "hora_temp_min": "12:47",
       "racha_max_dia": 14.8,
@@ -1396,7 +1395,7 @@
         ]
       },
       "temp_max": 17.5,
-      "hora_temp_max": "--:--",
+      "hora_temp_max": "12:58",
       "temp_min": 8.8,
       "hora_temp_min": "12:47",
       "racha_max_dia": 14.8,
@@ -1406,7 +1405,7 @@
       "hum_max": 86.0,
       "hora_hum_max": "00:52",
       "hum_min": 45.0,
-      "hora_hum_min": "--:--",
+      "hora_hum_min": "12:58",
       "viento_max": 14.8,
       "hora_viento_max": "12:52",
       "presion_max": 1031.9,
@@ -1678,7 +1677,7 @@
         ]
       },
       "temp_max": 16.4,
-      "hora_temp_max": "--:--",
+      "hora_temp_max": "12:57",
       "temp_min": 6.5,
       "hora_temp_min": "12:47",
       "racha_max_dia": 10.4,
@@ -1688,7 +1687,7 @@
       "hum_max": 82.0,
       "hora_hum_max": "12:47",
       "hum_min": 48.0,
-      "hora_hum_min": "--:--",
+      "hora_hum_min": "12:57",
       "viento_max": 6.5,
       "hora_viento_max": "10:44",
       "presion_max": 1025.8,
