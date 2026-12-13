@@ -1,4 +1,4 @@
-import json, re, time, urllib.request
+import html as htmllib, json, re, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
@@ -54,36 +54,49 @@ def leer_estacion(est):
                 time.sleep(1.5)
             req = urllib.request.Request(f"{URL_BASE}{eid}", headers={"User-Agent": "Mozilla/5.0 (MeteoSorbas/1.0)"})
             with urllib.request.urlopen(req, timeout=15) as r:
-                html = r.read().decode("iso-8859-1", errors="ignore")
+                raw_html = r.read().decode("iso-8859-1", errors="ignore")
 
-            # Texto plano limpio sin etiquetas HTML para extraer bloques consecutivos con fiabilidad
+            html = htmllib.unescape(raw_html)
             txt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html))
 
-            temp = num(html, [r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)'], lo=-20, hi=52)
+            temp = num(html, [r'class=["\']?Temperatura["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
             if temp is None:
                 temp = num(txt, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C'], lo=-20, hi=52)
 
-            tmax = num(html, [r'class=["\']thmax["\'][^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
+            tmax = num(html, [r'class=["\']?thmax["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
             if tmax is None:
-                tmax = num(txt, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)C\s*/\s*[0-9.,]+\s*%\s+[\-0-9.,]+\s*(?:°|º)C'], lo=-20, hi=52)
+                tmax = num(txt, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%\s+[\-0-9.,]+\s*(?:°|º)\s*C'], lo=-20, hi=52)
 
-            tmin = num(html, [r'class=["\']thmin["\'][^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
+            tmin = num(html, [r'class=["\']?thmin["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
             if tmin is None:
-                tmin = num(txt, [r'[\-0-9.,]+\s*(?:°|º)C\s*/\s*[0-9.,]+\s*%\s+([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)C'], lo=-20, hi=52)
+                tmin = num(txt, [r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%\s+([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C'], lo=-20, hi=52)
 
-            hum = num(html, [r'class=["\']Humedad["\'][^>]*>\s*([0-9.,]+)'], lo=0, hi=100)
+            # Humedad: clase CSS, etiqueta "Humedad", o primer % tras la temperatura actual
+            hum = num(html, [
+                r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)',
+                r'Humedad[^0-9]{0,40}([0-9]+(?:[.,][0-9]+)?)\s*%'
+            ], lo=1, hi=100)
             if hum is None:
-                hum = num(txt, [r'(?:°|º)\s*C\s+([0-9]+(?:[.,][0-9]+)?)\s*%'], lo=0, hi=100)
+                hum = num(txt, [r'(?:°|º)\s*C\s+([0-9]+(?:[.,][0-9]+)?)\s*%'], lo=1, hi=100)
 
-            # Viento y racha en texto limpio: "12.5 km/h OSO 24.0 km/h" o "0 km/h OSO 0 0 km/h"
-            viento, racha = None, None
-            m_vr = re.search(r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[NESO]{1,3}\s+(?:[0-9.,]+\s+)?([0-9]+(?:[.,][0-9]+)?)\s*km/h', txt, re.I)
-            if m_vr:
-                v1, v2 = float(m_vr.group(1).replace(",", ".")), float(m_vr.group(2).replace(",", "."))
-                viento, racha = v1, max(v1, v2)
+            # Viento y Racha: todos los valores en km/h de la ficha
+            kmh_todos = [
+                float(x.replace(",", "."))
+                for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*km/h', txt, re.I)
+                if 0.0 <= float(x.replace(",", ".")) <= 300.0
+            ]
+            viento_lbl = num(txt, [r'Viento[^0-9]{0,30}([0-9]+(?:[.,][0-9]+)?)\s*km/h'], lo=0, hi=250)
+            racha_lbl = num(txt, [r'(?:Racha|R[aá]faga|M[aá]x\.?\s*viento)[^0-9]{0,30}([0-9]+(?:[.,][0-9]+)?)\s*km/h'], lo=0, hi=300)
+
+            if len(kmh_todos) >= 2:
+                viento = viento_lbl if viento_lbl is not None else min(kmh_todos[0], kmh_todos[1])
+                racha = max(kmh_todos + ([racha_lbl] if racha_lbl is not None else []))
+            elif len(kmh_todos) == 1:
+                viento = viento_lbl if viento_lbl is not None else kmh_todos[0]
+                racha = racha_lbl if racha_lbl is not None else kmh_todos[0]
             else:
-                viento = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*km/h'], lo=0, hi=250)
-                racha = num(txt, [r'(?:Racha|R[aá]faga)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*km/h'], default=viento, lo=0, hi=300)
+                viento = viento_lbl
+                racha = racha_lbl if racha_lbl is not None else viento_lbl
 
             lluvia = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Diaria', r'([0-9]+(?:[.,][0-9]+)?)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
             intensidad = num(txt, [r'(?:Intensidad|Tasa|Rate)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*mm/h', r'([0-9]+(?:[.,][0-9]+)?)\s*mm/h'], 0.0, lo=0, hi=400)
