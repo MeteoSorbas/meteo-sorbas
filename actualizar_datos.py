@@ -27,7 +27,7 @@ def num(texto, patrones, default=None, lo=None, hi=None):
     return default
 
 def hora_a_min(h):
-    if not h or ":" not in h:
+    if not h or ":" not in h or h == "--:--":
         return 9999
     try:
         hh, mm = map(int, h.split(":"))
@@ -37,44 +37,48 @@ def hora_a_min(h):
 
 def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_web=None, hora_web=None, val_prev=None, hora_prev=None, solo_positivo=False):
     cands = []
+    # 1. Registros reales capturados minuto a minuto en el historial de hoy
     for p in p_hoy:
         v = p.get(campo)
         hr = p.get("t", "")[-5:]
-        if v is not None and ":" in hr and (not solo_positivo or v > 0):
+        if v is not None and ":" in hr and hr != "--:--" and (not solo_positivo or v > 0):
             cands.append((v, hr))
 
+    # 2. Valor instantáneo actual en la hora oficial de reporte de la estación
     if val_act is not None and (not solo_positivo or val_act > 0):
         h_a = hora_prev if (val_prev is not None and abs(val_prev - val_act) < 0.01 and hora_prev and hora_prev != "--:--") else hora_act
-        if h_a and ":" in h_a:
+        if h_a and ":" in h_a and h_a != "--:--":
             cands.append((val_act, h_a))
 
+    # 3. Valor extremo publicado por AMETSE: usar su hora explícita (title/texto) o la hora previa guardada;
+    #    si AMETSE no da hora y ocurrió antes de que el bot lo viera, NO inventar la hora de lectura actual.
     if val_web is not None and (not solo_positivo or val_web > 0):
-        h_w = hora_web or (hora_prev if (val_prev is not None and abs(val_prev - val_web) < 0.01 and hora_prev and hora_prev != "--:--") else hora_act)
-        if h_w and ":" in h_w:
-            cands.append((val_web, h_w))
+        if hora_web and ":" in hora_web:
+            cands.append((val_web, hora_web))
+        elif val_prev is not None and abs(val_prev - val_web) < 0.01 and hora_prev and hora_prev != "--:--":
+            cands.append((val_web, hora_prev))
+        else:
+            cands.append((val_web, "--:--"))
 
     if not cands:
         return (0.0, "--:--") if solo_positivo else (None, None)
 
-    if modo == "max":
-        best_val = max(x[0] for x in cands)
-        if val_prev is not None and abs(best_val - val_prev) < 0.01 and hora_prev and hora_prev != "--:--" and not hora_web:
-            return best_val, hora_prev
-        mejores = [x for x in cands if abs(x[0] - best_val) < 0.01]
-        best = min(mejores, key=lambda x: hora_a_min(x[1]))
-    else:
-        best_val = min(x[0] for x in cands)
-        if val_prev is not None and abs(best_val - val_prev) < 0.01 and hora_prev and hora_prev != "--:--" and not hora_web:
-            return best_val, hora_prev
-        mejores = [x for x in cands if abs(x[0] - best_val) < 0.01]
-        best = min(mejores, key=lambda x: hora_a_min(x[1]))
+    best_val = max(x[0] for x in cands) if modo == "max" else min(x[0] for x in cands)
 
-    return best[0], (best[1] or "--:--")
+    # Si el extremo coincide con el que ya teníamos guardado con una hora válida, mantenerla intacta
+    if val_prev is not None and abs(best_val - val_prev) < 0.01 and hora_prev and hora_prev != "--:--" and not hora_web:
+        return best_val, hora_prev
+
+    mejores = [x for x in cands if abs(x[0] - best_val) < 0.01]
+    con_hora = [x for x in mejores if x[1] and x[1] != "--:--"]
+    if con_hora:
+        best = min(con_hora, key=lambda x: hora_a_min(x[1]))
+        return best[0], best[1]
+    return best_val, "--:--"
 
 def extraer_imagen_estacion(html, eid):
     descartar = ("logo", "icono", "icon", "banner", "bandera", "flag", "header", "cabecera", "sprite", "wunder", "aemet", "tiempo/", "weather/", "favicon", "boton", "button")
     rutas = []
-    # Buscar en <img src>, <a href> y estilos background-image: url(...)
     rutas += re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', html, re.I)
     rutas += re.findall(r'<a[^>]+href=["\']([^"\']+\.(?:jpg|jpeg|png|webp)(?:\?[^"\']*)?)["\']', html, re.I)
     rutas += re.findall(r'url\(["\']?([^"\'\)]+\.(?:jpg|jpeg|png|webp)(?:\?[^"\'\)]*)?)["\']?\)', html, re.I)
@@ -137,7 +141,15 @@ def leer_estacion(est):
             html = htmllib.unescape(raw_html)
             img_est = est.get("imagen") or extraer_imagen_estacion(html, eid)
             sin_js = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', html, flags=re.I | re.S)
-            txt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', sin_js)).strip()
+
+            # Rescatar las horas ocultas en atributos title="..." / alt="..." antes de eliminar etiquetas HTML
+            con_titles = re.sub(
+                r'<(?:span|td|div|a|font|b|strong|img)[^>]+(?:title|alt)=["\'][^"\']*?([0-2]\d:[0-5]\d)[^"\']*["\'][^>]*>',
+                r' (\1) ',
+                sin_js,
+                flags=re.I
+            )
+            txt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', con_titles)).strip()
 
             m_hr_est = re.search(r'\d{2}/\d{2}/\d{4}\s+(\d{2}:\d{2})', txt)
             hora_est = m_hr_est.group(1) if m_hr_est else None
@@ -168,17 +180,21 @@ def leer_estacion(est):
 
             tmax, h_tmax, tmin, h_tmin, hmax, h_hmax, hmin, h_hmin = None, None, None, None, None, None, None, None
             pares_ext = re.findall(
-                r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
+                r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
                 txt, re.I
             )
             if len(pares_ext) >= 1:
-                v_t, v_h, hr = to_f(pares_ext[0][0]), to_f(pares_ext[0][1]), pares_ext[0][2] or hora_en_clase("thmax")
-                if valido(v_t): tmax, h_tmax = v_t, hr
-                if v_h is not None and 0 <= v_h <= 100: hmax, h_hmax = v_h, hr
+                v_t, hr1, v_h, hr2 = to_f(pares_ext[0][0]), pares_ext[0][1] or None, to_f(pares_ext[0][2]), pares_ext[0][3] or None
+                hr_t = hr1 or hr2 or hora_en_clase("thmax")
+                hr_h = hr2 or hr1 or hora_en_clase("thmax")
+                if valido(v_t): tmax, h_tmax = v_t, hr_t
+                if v_h is not None and 0 <= v_h <= 100: hmax, h_hmax = v_h, hr_h
             if len(pares_ext) >= 2:
-                v_t, v_h, hr = to_f(pares_ext[1][0]), to_f(pares_ext[1][1]), pares_ext[1][2] or hora_en_clase("thmin")
-                if valido(v_t): tmin, h_tmin = v_t, hr
-                if v_h is not None and 0 <= v_h <= 100: hmin, h_hmin = v_h, hr
+                v_t, hr1, v_h, hr2 = to_f(pares_ext[1][0]), pares_ext[1][1] or None, to_f(pares_ext[1][2]), pares_ext[1][3] or None
+                hr_t = hr1 or hr2 or hora_en_clase("thmin")
+                hr_h = hr2 or hr1 or hora_en_clase("thmin")
+                if valido(v_t): tmin, h_tmin = v_t, hr_t
+                if v_h is not None and 0 <= v_h <= 100: hmin, h_hmin = v_h, hr_h
 
             viento, racha, h_racha = None, None, None
             m_vr = re.search(
