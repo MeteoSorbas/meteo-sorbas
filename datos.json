@@ -1,6 +1,6 @@
 {
-  "actualizado_iso": "2026-12-13T08:46:37.714904+00:00",
-  "actualizado_texto": "09:46",
+  "actualizado_iso": "2026-12-13T08:50:51.673431+00:00",
+  "actualizado_texto": "09:50",
   "estaciones": [
     {
       "id": "ISORBA2",
@@ -11,7 +11,7 @@
       "lon": -2.132,
       "online": false,
       "intensidad_lluvia": 0.0,
-      "error": "HTTP Error 503: Service Unavailable",
+      "error": "The read operation timed out",
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -161,9 +161,14 @@
       "altitud": 430,
       "lat": 37.149,
       "lon": -2.082,
-      "online": false,
+      "online": true,
+      "temp": 13.2,
+      "hum": null,
+      "viento": 0.0,
+      "racha": null,
+      "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "error": "HTTP Error 503: Service Unavailable",
+      "presion": 1009.0,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -221,8 +226,8 @@
           }
         ]
       },
-      "temp_max": 12.6,
-      "hora_temp_max": "09:35",
+      "temp_max": 13.2,
+      "hora_temp_max": "09:50",
       "temp_min": 7.5,
       "hora_temp_min": "05:28",
       "racha_max_dia": 0.0,
@@ -315,7 +320,7 @@
       "lon": -2.011,
       "online": false,
       "intensidad_lluvia": 0.0,
-      "error": "HTTP Error 503: Service Unavailable",
+      "error": "The read operation timed out",
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -389,14 +394,9 @@
       "altitud": 295,
       "lat": 37.057,
       "lon": -2.02,
-      "online": true,
-      "temp": 14.6,
-      "hum": null,
-      "viento": 0.0,
-      "racha": null,
-      "lluvia": 0.0,
+      "online": false,
       "intensidad_lluvia": 0.0,
-      "presion": 1025.6,
+      "error": "HTTP Error 503: Service Unavailable",
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -472,7 +472,7 @@
       "lon": -2.004,
       "online": false,
       "intensidad_lluvia": 0.0,
-      "error": "The read operation timed out",
+      "error": "HTTP Error 503: Service Unavailable",
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -548,7 +548,7 @@
       "lon": -2.013,
       "online": false,
       "intensidad_lluvia": 0.0,
-      "error": "The read operation timed out",
+      "error": "HTTP Error 503: Service Unavailable",
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -698,9 +698,14 @@
       "altitud": 540,
       "lat": 37.147,
       "lon": -2.049,
-      "online": false,
+      "online": true,
+      "temp": 9.6,
+      "hum": null,
+      "viento": null,
+      "racha": null,
+      "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "error": "The read operation timed out",
+      "presion": 1040.1,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -758,8 +763,8 @@
           }
         ]
       },
-      "temp_max": 8.7,
-      "hora_temp_max": "09:35",
+      "temp_max": 9.6,
+      "hora_temp_max": "09:50",
       "temp_min": 5.3,
       "hora_temp_min": "07:41",
       "racha_max_dia": null,
@@ -774,14 +779,9 @@
       "altitud": 415,
       "lat": 37.016,
       "lon": -2.029,
-      "online": true,
-      "temp": 15.0,
-      "hum": null,
-      "viento": null,
-      "racha": null,
-      "lluvia": 0.0,
+      "online": false,
       "intensidad_lluvia": 0.0,
-      "presion": 996.5,
+      "error": "HTTP Error 503: Service Unavailable",
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -857,7 +857,7 @@
       "lon": -2.157,
       "online": false,
       "intensidad_lluvia": 0.0,
-      "error": "HTTP Error 503: Service Unavailable",
+      "error": "The read operation timed out",
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -1701,6 +1701,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1008.8
+      },
+      {
+        "t": "13/12 09:50",
+        "temp": 13.2,
+        "hum": null,
+        "viento": 0.0,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1009.0
       }
     ],
     "ISORBA24": [
@@ -2621,6 +2631,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1039.8
+      },
+      {
+        "t": "13/12 09:50",
+        "temp": 9.6,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1040.1
       }
     ],
     "ISORBA13": [
