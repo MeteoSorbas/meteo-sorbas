@@ -11,9 +11,9 @@ WMO = {0:"Despejado",1:"Poco nuboso",2:"Poco nuboso",3:"Nuboso",45:"Niebla",48:"
 def valido(v):
     return v is not None and -20.0 <= v <= 52.0
 
-def num(html, patrones, default=None, lo=None, hi=None):
+def num(texto, patrones, default=None, lo=None, hi=None):
     for p in patrones:
-        m = re.search(p, html, re.I | re.S)
+        m = re.search(p, texto, re.I | re.S)
         if m:
             try:
                 v = float(m.group(1).replace(",", "."))
@@ -45,30 +45,6 @@ def prediccion_24h(alt):
     except Exception:
         return None
 
-def extraer_viento_y_racha(html):
-    # Extraer todos los valores en km/h de la cabecera de viento de AMETSE (ej: "18.5 km/h OSO 32.0 km/h")
-    vals_kmh = [
-        float(x.replace(",", "."))
-        for x in re.findall(r'([0-9]+(?:[.,][0-9]+)?)\s*km/h', html, re.I)
-        if 0.0 <= float(x.replace(",", ".")) <= 300.0
-    ]
-    racha_etq = num(html, [r'(?:Racha|R[aá]faga|M[aá]x\.?\s*viento)[^0-9]{0,35}([0-9.,]+)\s*km/h'], lo=0, hi=300)
-    viento_etq = num(html, [r'(?:Viento\s*medio|Viento)[^0-9]{0,35}([0-9.,]+)\s*km/h'], lo=0, hi=250)
-
-    if len(vals_kmh) >= 2:
-        viento = min(vals_kmh[0], vals_kmh[1])
-        racha = max(vals_kmh[0], vals_kmh[1])
-    elif len(vals_kmh) == 1:
-        viento = vals_kmh[0]
-        racha = racha_etq if racha_etq is not None else vals_kmh[0]
-    else:
-        viento = viento_etq
-        racha = racha_etq if racha_etq is not None else viento_etq
-
-    if racha_etq is not None and (racha is None or racha_etq > racha):
-        racha = racha_etq
-    return viento, racha
-
 def leer_estacion(est):
     eid = est["id"]
     ultimo_err = ""
@@ -79,15 +55,41 @@ def leer_estacion(est):
             req = urllib.request.Request(f"{URL_BASE}{eid}", headers={"User-Agent": "Mozilla/5.0 (MeteoSorbas/1.0)"})
             with urllib.request.urlopen(req, timeout=15) as r:
                 html = r.read().decode("iso-8859-1", errors="ignore")
-            temp = num(html, [r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)', r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C'], lo=-20, hi=52)
-            tmax = num(html, [r'class=["\']thmax["\'][^>]*>[^0-9\-]*([\-0-9.,]+)', r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)C\s*/\s*[0-9.,]+\s*%\s+[\-0-9.,]+\s*(?:°|º)C'], lo=-20, hi=52)
-            tmin = num(html, [r'class=["\']thmin["\'][^>]*>[^0-9\-]*([\-0-9.,]+)', r'[\-0-9.,]+\s*(?:°|º)C\s*/\s*[0-9.,]+\s*%\s+([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)C'], lo=-20, hi=52)
-            hum = num(html, [r'class=["\']Humedad["\'][^>]*>\s*([0-9.,]+)', r'(?:°|º)C\s+([0-9.,]+)\s*%'], lo=0, hi=100)
-            viento, racha = extraer_viento_y_racha(html)
-            lluvia = num(html, [r'([0-9.,]+)\s*mm\s*Diaria', r'([0-9.,]+)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
-            intensidad = num(html, [r'(?:Intensidad|Tasa|Rate)[^0-9]{0,35}([0-9.,]+)\s*(?:mm/h|l/m)', r'([0-9.,]+)\s*mm/h'], 0.0, lo=0, hi=400)
-            presion = num(html, [r'([0-9.,]+)\s*hPa'], lo=850, hi=1080)
-            alt = est.get("altitud") or num(html, [r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,40}([0-9.,]+)\s*m\b'], lo=0, hi=3000)
+
+            # Texto plano limpio sin etiquetas HTML para extraer bloques consecutivos con fiabilidad
+            txt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html))
+
+            temp = num(html, [r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)'], lo=-20, hi=52)
+            if temp is None:
+                temp = num(txt, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C'], lo=-20, hi=52)
+
+            tmax = num(html, [r'class=["\']thmax["\'][^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
+            if tmax is None:
+                tmax = num(txt, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)C\s*/\s*[0-9.,]+\s*%\s+[\-0-9.,]+\s*(?:°|º)C'], lo=-20, hi=52)
+
+            tmin = num(html, [r'class=["\']thmin["\'][^>]*>[^0-9\-]*([\-0-9.,]+)'], lo=-20, hi=52)
+            if tmin is None:
+                tmin = num(txt, [r'[\-0-9.,]+\s*(?:°|º)C\s*/\s*[0-9.,]+\s*%\s+([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)C'], lo=-20, hi=52)
+
+            hum = num(html, [r'class=["\']Humedad["\'][^>]*>\s*([0-9.,]+)'], lo=0, hi=100)
+            if hum is None:
+                hum = num(txt, [r'(?:°|º)\s*C\s+([0-9]+(?:[.,][0-9]+)?)\s*%'], lo=0, hi=100)
+
+            # Viento y racha en texto limpio: "12.5 km/h OSO 24.0 km/h" o "0 km/h OSO 0 0 km/h"
+            viento, racha = None, None
+            m_vr = re.search(r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[NESO]{1,3}\s+(?:[0-9.,]+\s+)?([0-9]+(?:[.,][0-9]+)?)\s*km/h', txt, re.I)
+            if m_vr:
+                v1, v2 = float(m_vr.group(1).replace(",", ".")), float(m_vr.group(2).replace(",", "."))
+                viento, racha = v1, max(v1, v2)
+            else:
+                viento = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*km/h'], lo=0, hi=250)
+                racha = num(txt, [r'(?:Racha|R[aá]faga)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*km/h'], default=viento, lo=0, hi=300)
+
+            lluvia = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Diaria', r'([0-9]+(?:[.,][0-9]+)?)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
+            intensidad = num(txt, [r'(?:Intensidad|Tasa|Rate)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*mm/h', r'([0-9]+(?:[.,][0-9]+)?)\s*mm/h'], 0.0, lo=0, hi=400)
+            presion = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*hPa'], lo=850, hi=1080)
+            alt = est.get("altitud") or num(txt, [r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*m\b'], lo=0, hi=3000)
+
             online = valido(temp)
             if not online and intento == 0:
                 continue
@@ -96,8 +98,12 @@ def leer_estacion(est):
                 "altitud": int(round(alt)) if alt is not None else None,
                 "lat": est.get("lat"), "lon": est.get("lon"), "online": online,
                 "temp": temp if online else None, "_tmax": tmax, "_tmin": tmin,
-                "hum": hum, "viento": viento, "racha": racha, "lluvia": lluvia,
-                "intensidad_lluvia": round(intensidad, 1), "presion": presion
+                "hum": round(hum, 1) if hum is not None else None,
+                "viento": round(viento, 1) if viento is not None else None,
+                "racha": round(racha, 1) if racha is not None else None,
+                "lluvia": round(lluvia, 1),
+                "intensidad_lluvia": round(intensidad, 1),
+                "presion": round(presion, 1) if presion is not None else None
             }
         except Exception as e:
             ultimo_err = str(e)
@@ -155,7 +161,6 @@ def main():
         if c_rac:
             best_r = max(c_rac, key=lambda x: x[0])
             r["racha_max_dia"], r["hora_racha_max"] = best_r[0], best_r[1]
-            # Si la racha actual era menor que el máximo registrado hoy, conservar el máximo diario en 'racha'
             if r["racha"] is None or best_r[0] > r["racha"]:
                 r["racha"] = best_r[0]
         else:
