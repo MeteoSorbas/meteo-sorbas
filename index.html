@@ -52,7 +52,9 @@
     .main { margin-top:-26px; padding:0 12px 42px; z-index:3; }
 
     .status-strip { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:32px; }
-    .pill { background:rgba(15,23,42,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.24); padding:5px 11px; border-radius:999px; font-size:.75rem; color:#f1f5f9; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+    .pill { background:rgba(15,23,42,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.24); padding:5px 11px; border-radius:999px; font-size:.75rem; color:#f1f5f9; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(0,0,0,.15); text-decoration:none; }
+    .pill-fb { background:rgba(24,119,242,.82); border-color:rgba(255,255,255,.35); font-weight:700; color:#fff; transition:transform .15s, background .15s; }
+    .pill-fb:hover { background:#1877f2; transform:translateY(-1px); }
     .dot-live { width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 3px rgba(74,222,128,.3); }
 
     .hero-bottom { display:flex; justify-content:space-between; align-items:flex-end; gap:14px; flex-wrap:wrap; }
@@ -201,6 +203,10 @@
             <div class="pill"><span class="dot-live"></span> Actualizado: <strong id="lastUpdate">--:--</strong></div>
             <div class="pill">↻ <strong id="countdown">03:00</strong></div>
           </div>
+          <a class="pill pill-fb" href="https://www.facebook.com/MeteoSorbas" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+            Facebook · MeteoSorbas
+          </a>
         </div>
         <div class="hero-bottom">
           <div class="brand-row">
@@ -300,14 +306,18 @@
 
       <footer>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span>Fuentes:</span>
+          <span>Fuentes y comunidad:</span>
           <a class="f-pill" href="https://redmeteo.ametse.org" target="_blank" rel="noopener">
             <img src="logo-ametse.png" alt="AMETSE" style="height:16px;" onerror="this.style.display='none';" /> AMETSE
           </a>
+          <a class="f-pill" href="https://www.facebook.com/MeteoSorbas" target="_blank" rel="noopener" style="color:#1877f2;">
+            📘 Facebook MeteoSorbas
+          </a>
           <span>· Open-Meteo</span>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <span class="f-pill">👁 Visitas: <strong id="vCount" style="color:var(--brand)">--</strong></span>
+          <span class="f-pill">🌐 Origen: <strong id="refSummary" style="color:var(--brand)">--</strong></span>
           <span class="f-pill">⚡ Interacciones: <strong id="iCount" style="color:var(--brand)">--</strong></span>
         </div>
       </footer>
@@ -366,9 +376,19 @@
     let map = null, markers = null, layers = {}, activeLayer = "relieve", mapFitted = false;
     let cmpIds = ["ISORBA2", "ILUBRN5"], cmpMetric = "temp", cmpChart = null, sec = 180;
 
-    // Contadores de tráfico
+    // Contadores de tráfico y detección de origen (Referrer)
     const NS = "meteosorbas-observatorio-v1";
     let visits = +localStorage.getItem("ms_visits") || 0, inter = +localStorage.getItem("ms_interactions") || 0;
+    function detectarOrigen() {
+      const ref = (document.referrer || "").toLowerCase();
+      if (!ref) return { key: "directo", label: "Directo" };
+      if (ref.includes("facebook.") || ref.includes("fb.")) return { key: "facebook", label: "Facebook" };
+      if (ref.includes("google.")) return { key: "google", label: "Google" };
+      if (ref.includes("instagram.") || ref.includes("t.co") || ref.includes("x.com") || ref.includes("whatsapp")) return { key: "redes", label: "Redes" };
+      return { key: "otros", label: "Web externa" };
+    }
+    const origenActual = detectarOrigen();
+
     function updTraffic() {
       document.getElementById("vCount").textContent = visits.toLocaleString("es-ES");
       document.getElementById("iCount").textContent = inter.toLocaleString("es-ES");
@@ -379,14 +399,27 @@
     }
     (async () => {
       visits++; localStorage.setItem("ms_visits", visits); updTraffic();
+      document.getElementById("refSummary").textContent = origenActual.label;
       try {
-        const [rv, ri] = await Promise.all([
+        const [rv, ri, rOrig] = await Promise.all([
           fetch(`https://api.counterapi.dev/v1/${NS}/visitas/up`).then(r=>r.json()),
-          fetch(`https://api.counterapi.dev/v1/${NS}/interacciones`).then(r=>r.json())
+          fetch(`https://api.counterapi.dev/v1/${NS}/interacciones`).then(r=>r.json()),
+          fetch(`https://api.counterapi.dev/v1/${NS}/origen-${origenActual.key}/up`).then(r=>r.json())
         ]);
         if (rv.count) { visits = Math.max(visits, rv.count); localStorage.setItem("ms_visits", visits); }
         if (ri.count) { inter = Math.max(inter, ri.count); localStorage.setItem("ms_interactions", inter); }
         updTraffic();
+        // Consultar el resto de orígenes para mostrar el desglose acumulado en tiempo real
+        const [cDir, cFb, cGoo] = await Promise.all([
+          origenActual.key === "directo" ? Promise.resolve(rOrig) : fetch(`https://api.counterapi.dev/v1/${NS}/origen-directo`).then(r=>r.json()).catch(()=>({})),
+          origenActual.key === "facebook" ? Promise.resolve(rOrig) : fetch(`https://api.counterapi.dev/v1/${NS}/origen-facebook`).then(r=>r.json()).catch(()=>({})),
+          origenActual.key === "google" ? Promise.resolve(rOrig) : fetch(`https://api.counterapi.dev/v1/${NS}/origen-google`).then(r=>r.json()).catch(()=>({}))
+        ]);
+        const partes = [];
+        if (cDir.count) partes.push(`Directo ${cDir.count}`);
+        if (cFb.count) partes.push(`FB ${cFb.count}`);
+        if (cGoo.count) partes.push(`Google ${cGoo.count}`);
+        if (partes.length) document.getElementById("refSummary").textContent = partes.join(" · ");
       } catch(e){}
     })();
 
