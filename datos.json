@@ -1,6 +1,6 @@
 {
-  "actualizado_iso": "2026-12-13T09:48:51.702508+00:00",
-  "actualizado_texto": "10:48",
+  "actualizado_iso": "2026-12-13T10:10:05.202052+00:00",
+  "actualizado_texto": "11:10",
   "estaciones": [
     {
       "id": "ISORBA2",
@@ -10,14 +10,14 @@
       "lat": 37.099,
       "lon": -2.132,
       "online": true,
-      "temp": 13.5,
+      "temp": 15.2,
       "hum": 1.0,
       "viento": 0.0,
       "racha": 9.3,
       "lluvia": 0.0,
       "lluvia_anual": 142.9,
       "intensidad_lluvia": 0.0,
-      "presion": 1025.7,
+      "presion": 1026.0,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -26,59 +26,59 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 9.1,
+            "hora": "11:00",
+            "temp": 13.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 15.9,
+            "hora": "14:00",
+            "temp": 16.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.3,
+            "hora": "17:00",
+            "temp": 14.4,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 11.2,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.6,
+            "hora": "20:00",
+            "temp": 10.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "01:00",
-            "temp": 6.5,
+            "hora": "23:00",
+            "temp": 7.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "04:00",
-            "temp": 6.2,
+            "hora": "02:00",
+            "temp": 6.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.5,
+            "hora": "05:00",
+            "temp": 6.0,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 5.3,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 13.5,
-      "hora_temp_max": "10:48",
+      "temp_max": 15.2,
+      "hora_temp_max": "11:10",
       "temp_min": 3.7,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 9.3,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -92,14 +92,14 @@
       "lat": 37.163,
       "lon": -2.13,
       "online": true,
-      "temp": 14.4,
-      "hum": 53.0,
-      "viento": 5.4,
-      "racha": 5.4,
+      "temp": 15.4,
+      "hum": 50.0,
+      "viento": 7.2,
+      "racha": 7.2,
       "lluvia": 0.0,
       "lluvia_anual": 82.0,
       "intensidad_lluvia": 0.0,
-      "presion": 968.6,
+      "presion": 969.2,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -108,61 +108,61 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 9.2,
+            "hora": "11:00",
+            "temp": 13.5,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 16.0,
+            "hora": "14:00",
+            "temp": 16.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.4,
+            "hora": "17:00",
+            "temp": 14.5,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 11.2,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.7,
+            "hora": "20:00",
+            "temp": 10.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "01:00",
-            "temp": 6.5,
+            "hora": "23:00",
+            "temp": 7.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "04:00",
-            "temp": 6.3,
+            "hora": "02:00",
+            "temp": 6.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.5,
+            "hora": "05:00",
+            "temp": 6.1,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 5.4,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 14.5,
-      "hora_temp_max": "10:48",
+      "temp_max": 15.4,
+      "hora_temp_max": "11:10",
       "temp_min": 4.6,
-      "hora_temp_min": "10:48",
-      "racha_max_dia": 5.4,
-      "hora_racha_max": "10:40",
+      "hora_temp_min": "11:10",
+      "racha_max_dia": 7.2,
+      "hora_racha_max": "11:10",
       "intensidad_max_dia": 0.0,
       "hora_intensidad_max": "--:--"
     },
@@ -174,14 +174,14 @@
       "lat": 37.149,
       "lon": -2.082,
       "online": true,
-      "temp": 16.2,
-      "hum": 53.0,
-      "viento": 3.6,
-      "racha": 7.2,
+      "temp": 15.7,
+      "hum": 50.0,
+      "viento": 11.2,
+      "racha": 11.2,
       "lluvia": 0.0,
       "lluvia_anual": 103.2,
       "intensidad_lluvia": 0.0,
-      "presion": 1009.5,
+      "presion": 1009.8,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -190,61 +190,61 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.8,
+            "hora": "11:00",
+            "temp": 13.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 15.8,
+            "hora": "14:00",
+            "temp": 16.1,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 14.4,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 9.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.4,
+            "hora": "23:00",
+            "temp": 6.9,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 11.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.5,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 6.0,
+            "hora": "02:00",
+            "temp": 6.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.9,
+            "hora": "05:00",
+            "temp": 5.8,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 6.1,
             "prob": 0,
             "code": 0
           }
         ]
       },
       "temp_max": 16.3,
-      "hora_temp_max": "10:48",
+      "hora_temp_max": "11:10",
       "temp_min": 7.3,
-      "hora_temp_min": "10:48",
-      "racha_max_dia": 7.2,
-      "hora_racha_max": "10:40",
+      "hora_temp_min": "11:10",
+      "racha_max_dia": 11.2,
+      "hora_racha_max": "11:10",
       "intensidad_max_dia": 0.0,
       "hora_intensidad_max": "--:--"
     },
@@ -256,9 +256,9 @@
       "lat": 37.046,
       "lon": -1.997,
       "online": true,
-      "temp": 15.5,
-      "hum": 52.0,
-      "viento": 6.3,
+      "temp": 16.1,
+      "hum": 50.0,
+      "viento": 9.5,
       "racha": 15.0,
       "lluvia": 0.0,
       "lluvia_anual": 54.6,
@@ -272,59 +272,59 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.6,
+            "hora": "11:00",
+            "temp": 13.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 15.6,
+            "hora": "14:00",
+            "temp": 15.9,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 14.2,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 9.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.2,
+            "hora": "23:00",
+            "temp": 6.7,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 11.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 5.8,
+            "hora": "02:00",
+            "temp": 6.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.7,
+            "hora": "05:00",
+            "temp": 5.6,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 5.9,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 15.5,
-      "hora_temp_max": "10:48",
+      "temp_max": 16.1,
+      "hora_temp_max": "11:10",
       "temp_min": 7.2,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 15.0,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -338,9 +338,9 @@
       "lat": 37.071,
       "lon": -2.011,
       "online": true,
-      "temp": 16.1,
-      "hum": 50.0,
-      "viento": 1.8,
+      "temp": 15.4,
+      "hum": 49.0,
+      "viento": 3.6,
       "racha": 7.2,
       "lluvia": 0.0,
       "lluvia_anual": 177.0,
@@ -354,50 +354,50 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.3,
+            "hora": "11:00",
+            "temp": 12.8,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 15.3,
+            "hora": "14:00",
+            "temp": 15.6,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 13.9,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 9.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 14.9,
+            "hora": "23:00",
+            "temp": 6.4,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 10.8,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 6.8,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.0,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 5.5,
+            "hora": "02:00",
+            "temp": 5.8,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.4,
+            "hora": "05:00",
+            "temp": 5.3,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 5.6,
             "prob": 0,
             "code": 0
           }
@@ -406,7 +406,7 @@
       "temp_max": 16.4,
       "hora_temp_max": "10:44",
       "temp_min": 7.1,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 7.2,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -420,14 +420,14 @@
       "lat": 37.057,
       "lon": -2.02,
       "online": true,
-      "temp": 15.6,
-      "hum": 52.0,
-      "viento": 3.6,
+      "temp": 17.2,
+      "hum": 49.0,
+      "viento": 0.0,
       "racha": 5.4,
       "lluvia": 0.0,
       "lluvia_anual": 179.8,
       "intensidad_lluvia": 0.0,
-      "presion": 1026.4,
+      "presion": 1026.5,
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -436,59 +436,59 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 9.0,
+            "hora": "11:00",
+            "temp": 13.7,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 16.6,
+            "hora": "14:00",
+            "temp": 16.8,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 14.9,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 11.2,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "23:00",
+            "temp": 7.1,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "02:00",
+            "temp": 6.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.8,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "19:00",
-            "temp": 11.8,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.7,
-            "prob": 0,
-            "code": 45
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.5,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 5.8,
+            "hora": "05:00",
+            "temp": 5.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.2,
+            "hora": "08:00",
+            "temp": 5.0,
             "prob": 0,
             "code": 0
           }
         ]
       },
       "temp_max": 18.4,
-      "hora_temp_max": "10:48",
+      "hora_temp_max": "11:10",
       "temp_min": 5.1,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 5.4,
       "hora_racha_max": "10:44",
       "intensidad_max_dia": 0.0,
@@ -502,14 +502,14 @@
       "lat": 37.056,
       "lon": -2.004,
       "online": true,
-      "temp": 14.6,
-      "hum": 57.0,
-      "viento": 1.8,
+      "temp": 14.8,
+      "hum": 55.0,
+      "viento": 7.2,
       "racha": 7.2,
       "lluvia": 0.0,
       "lluvia_anual": 167.4,
       "intensidad_lluvia": 0.0,
-      "presion": 1019.3,
+      "presion": 1019.7,
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -518,50 +518,50 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.5,
+            "hora": "11:00",
+            "temp": 13.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 16.1,
+            "hora": "14:00",
+            "temp": 16.3,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 14.5,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 10.7,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "23:00",
+            "temp": 6.6,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "02:00",
+            "temp": 5.8,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.4,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "19:00",
-            "temp": 11.4,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.3,
-            "prob": 0,
-            "code": 45
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.0,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 5.4,
+            "hora": "05:00",
+            "temp": 5.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 4.7,
+            "hora": "08:00",
+            "temp": 4.6,
             "prob": 0,
             "code": 0
           }
@@ -570,7 +570,7 @@
       "temp_max": 15.2,
       "hora_temp_max": "10:44",
       "temp_min": 5.9,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 7.2,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -584,14 +584,14 @@
       "lat": 37.114,
       "lon": -2.013,
       "online": true,
-      "temp": 13.6,
-      "hum": 56.0,
-      "viento": 7.2,
+      "temp": 14.8,
+      "hum": 53.0,
+      "viento": 3.6,
       "racha": 11.2,
       "lluvia": 0.0,
       "lluvia_anual": 193.9,
       "intensidad_lluvia": 0.0,
-      "presion": 1009.8,
+      "presion": 1009.7,
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -600,59 +600,59 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.7,
+            "hora": "11:00",
+            "temp": 13.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 16.3,
+            "hora": "14:00",
+            "temp": 16.5,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 14.7,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 10.9,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "23:00",
+            "temp": 6.8,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "02:00",
+            "temp": 6.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "19:00",
-            "temp": 11.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.5,
-            "prob": 0,
-            "code": 45
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.2,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 5.6,
+            "hora": "05:00",
+            "temp": 5.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 4.9,
+            "hora": "08:00",
+            "temp": 4.8,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 13.6,
-      "hora_temp_max": "10:48",
+      "temp_max": 14.8,
+      "hora_temp_max": "11:10",
       "temp_min": 7.4,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 11.2,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -666,14 +666,14 @@
       "lat": 37.165,
       "lon": -2.11,
       "online": true,
-      "temp": 15.3,
-      "hum": 52.0,
-      "viento": 1.8,
+      "temp": 15.4,
+      "hum": 51.0,
+      "viento": 3.6,
       "racha": 5.4,
       "lluvia": 0.0,
       "lluvia_anual": 186.7,
       "intensidad_lluvia": 0.0,
-      "presion": 1021.9,
+      "presion": 1022.1,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -682,50 +682,50 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.4,
+            "hora": "11:00",
+            "temp": 13.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 15.5,
+            "hora": "14:00",
+            "temp": 15.8,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 14.0,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 9.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.0,
+            "hora": "23:00",
+            "temp": 6.5,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 10.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 6.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 5.6,
+            "hora": "02:00",
+            "temp": 6.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.6,
+            "hora": "05:00",
+            "temp": 5.5,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 5.8,
             "prob": 0,
             "code": 0
           }
@@ -734,7 +734,7 @@
       "temp_max": 15.8,
       "hora_temp_max": "10:04",
       "temp_min": 4.5,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 5.4,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -748,14 +748,14 @@
       "lat": 37.147,
       "lon": -2.049,
       "online": true,
-      "temp": 16.1,
-      "hum": 54.0,
+      "temp": 16.4,
+      "hum": 50.0,
       "viento": 1.8,
       "racha": 14.8,
       "lluvia": 0.0,
       "lluvia_anual": 156.8,
       "intensidad_lluvia": 0.0,
-      "presion": 1040.8,
+      "presion": 1040.9,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -764,59 +764,59 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.1,
+            "hora": "11:00",
+            "temp": 12.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 15.1,
+            "hora": "14:00",
+            "temp": 15.4,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 13.7,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 8.9,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 14.7,
+            "hora": "23:00",
+            "temp": 6.2,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 10.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 6.6,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "01:00",
-            "temp": 5.8,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 5.3,
+            "hora": "02:00",
+            "temp": 5.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.2,
+            "hora": "05:00",
+            "temp": 5.1,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 5.4,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 16.2,
-      "hora_temp_max": "10:44",
+      "temp_max": 16.6,
+      "hora_temp_max": "11:10",
       "temp_min": 4.9,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 14.8,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -830,14 +830,14 @@
       "lat": 37.016,
       "lon": -2.029,
       "online": true,
-      "temp": 17.5,
-      "hum": 49.0,
-      "viento": 6.1,
+      "temp": 17.9,
+      "hum": 48.0,
+      "viento": 4.0,
       "racha": 18.0,
       "lluvia": 0.0,
       "lluvia_anual": 161.4,
       "intensidad_lluvia": 0.0,
-      "presion": 997.0,
+      "presion": 997.2,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -846,59 +846,59 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 9.1,
+            "hora": "11:00",
+            "temp": 13.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 15.9,
+            "hora": "14:00",
+            "temp": 16.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.3,
+            "hora": "17:00",
+            "temp": 14.4,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 11.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.6,
+            "hora": "20:00",
+            "temp": 10.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "01:00",
-            "temp": 6.4,
+            "hora": "23:00",
+            "temp": 7.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "04:00",
-            "temp": 6.2,
+            "hora": "02:00",
+            "temp": 6.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.4,
+            "hora": "05:00",
+            "temp": 6.0,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 5.3,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 17.5,
-      "hora_temp_max": "10:48",
+      "temp_max": 17.9,
+      "hora_temp_max": "11:10",
       "temp_min": 8.0,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 18.0,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -912,14 +912,14 @@
       "lat": 37.095,
       "lon": -2.157,
       "online": true,
-      "temp": 14.7,
-      "hum": 59.0,
-      "viento": 1.8,
+      "temp": 15.3,
+      "hum": 56.0,
+      "viento": 3.6,
       "racha": 13.0,
       "lluvia": 0.0,
       "lluvia_anual": 156.6,
       "intensidad_lluvia": 0.0,
-      "presion": 1017.4,
+      "presion": 1017.5,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -928,59 +928,59 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.8,
+            "hora": "11:00",
+            "temp": 13.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 15.9,
+            "hora": "14:00",
+            "temp": 16.2,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 14.4,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 9.6,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.4,
+            "hora": "23:00",
+            "temp": 6.9,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 11.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.5,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 6.0,
+            "hora": "02:00",
+            "temp": 6.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 6.0,
+            "hora": "05:00",
+            "temp": 5.9,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 6.2,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 14.9,
-      "hora_temp_max": "10:40",
+      "temp_max": 15.8,
+      "hora_temp_max": "11:10",
       "temp_min": 3.7,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 13.0,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -994,14 +994,14 @@
       "lat": 37.078,
       "lon": -2.009,
       "online": true,
-      "temp": 15.1,
-      "hum": 51.0,
+      "temp": 14.8,
+      "hum": 52.0,
       "viento": 1.8,
       "racha": 9.4,
       "lluvia": 0.0,
       "lluvia_anual": 161.9,
       "intensidad_lluvia": 0.0,
-      "presion": 1021.8,
+      "presion": 1022.0,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -1010,50 +1010,50 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 7.5,
+            "hora": "11:00",
+            "temp": 12.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 14.6,
+            "hora": "14:00",
+            "temp": 14.9,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 13.1,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 8.3,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 14.1,
+            "hora": "23:00",
+            "temp": 5.6,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 10.0,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 6.0,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "01:00",
-            "temp": 5.2,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 4.7,
+            "hora": "02:00",
+            "temp": 5.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 4.7,
+            "hora": "05:00",
+            "temp": 4.6,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 4.9,
             "prob": 0,
             "code": 0
           }
@@ -1062,7 +1062,7 @@
       "temp_max": 15.2,
       "hora_temp_max": "10:44",
       "temp_min": 8.5,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 9.4,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -1076,8 +1076,8 @@
       "lat": 37.09,
       "lon": -2.075,
       "online": true,
-      "temp": 12.6,
-      "hum": 68.0,
+      "temp": 14.1,
+      "hum": 62.0,
       "viento": 0.0,
       "racha": 0.0,
       "lluvia": 0.0,
@@ -1092,57 +1092,57 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 9.2,
+            "hora": "11:00",
+            "temp": 13.9,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 16.8,
+            "hora": "14:00",
+            "temp": 17.0,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 15.1,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 11.4,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "23:00",
+            "temp": 7.3,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "02:00",
+            "temp": 6.5,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 16.0,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "19:00",
-            "temp": 12.0,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.9,
-            "prob": 0,
-            "code": 45
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.7,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 6.0,
+            "hora": "05:00",
+            "temp": 5.8,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.4,
+            "hora": "08:00",
+            "temp": 5.2,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 12.6,
-      "hora_temp_max": "10:48",
+      "temp_max": 14.1,
+      "hora_temp_max": "11:10",
       "temp_min": 4.6,
       "hora_temp_min": "08:44",
       "racha_max_dia": 0.0,
@@ -1158,10 +1158,10 @@
       "lat": 37.151,
       "lon": -2.074,
       "online": true,
-      "temp": 14.9,
-      "hum": 54.0,
-      "viento": 7.2,
-      "racha": 9.4,
+      "temp": 15.7,
+      "hum": 50.0,
+      "viento": 11.2,
+      "racha": 11.2,
       "lluvia": 0.0,
       "lluvia_anual": 140.9,
       "intensidad_lluvia": 0.0,
@@ -1174,61 +1174,61 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.4,
+            "hora": "11:00",
+            "temp": 13.1,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 16.0,
+            "hora": "14:00",
+            "temp": 16.2,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 14.4,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 10.6,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "23:00",
+            "temp": 6.5,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "02:00",
+            "temp": 5.7,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "19:00",
-            "temp": 11.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.2,
-            "prob": 0,
-            "code": 45
-          },
-          {
-            "hora": "01:00",
-            "temp": 5.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 5.3,
+            "hora": "05:00",
+            "temp": 5.0,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 4.6,
+            "hora": "08:00",
+            "temp": 4.5,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 15.2,
-      "hora_temp_max": "10:44",
+      "temp_max": 15.7,
+      "hora_temp_max": "11:10",
       "temp_min": 8.8,
-      "hora_temp_min": "10:48",
-      "racha_max_dia": 9.4,
-      "hora_racha_max": "10:40",
+      "hora_temp_min": "11:10",
+      "racha_max_dia": 11.2,
+      "hora_racha_max": "11:10",
       "intensidad_max_dia": 0.0,
       "hora_intensidad_max": "--:--"
     },
@@ -1240,14 +1240,14 @@
       "lat": 37.049,
       "lon": -2.041,
       "online": true,
-      "temp": 14.9,
-      "hum": 58.0,
+      "temp": 16.6,
+      "hum": 50.0,
       "viento": 1.8,
       "racha": 5.4,
       "lluvia": 0.0,
       "lluvia_anual": 55.1,
       "intensidad_lluvia": 0.0,
-      "presion": 1024.5,
+      "presion": 1024.7,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -1256,59 +1256,59 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.4,
+            "hora": "11:00",
+            "temp": 12.9,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 15.4,
+            "hora": "14:00",
+            "temp": 15.7,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 14.0,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 9.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.0,
+            "hora": "23:00",
+            "temp": 6.5,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 10.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 6.9,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 5.6,
+            "hora": "02:00",
+            "temp": 5.9,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.5,
+            "hora": "05:00",
+            "temp": 5.4,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 5.7,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 14.9,
-      "hora_temp_max": "10:48",
+      "temp_max": 16.9,
+      "hora_temp_max": "11:10",
       "temp_min": 2.0,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 5.4,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -1322,14 +1322,14 @@
       "lat": 37.128,
       "lon": -2.157,
       "online": true,
-      "temp": 14.2,
-      "hum": 57.0,
-      "viento": 0.0,
+      "temp": 14.7,
+      "hum": 53.0,
+      "viento": 3.6,
       "racha": 11.2,
       "lluvia": 0.0,
       "lluvia_anual": 193.4,
       "intensidad_lluvia": 0.0,
-      "presion": 1038.4,
+      "presion": 1038.5,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -1338,59 +1338,59 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 8.7,
+            "hora": "11:00",
+            "temp": 13.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 15.7,
+            "hora": "14:00",
+            "temp": 16.0,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 14.3,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 9.5,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 15.3,
+            "hora": "23:00",
+            "temp": 6.8,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 11.2,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 7.2,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "01:00",
-            "temp": 6.4,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 5.9,
+            "hora": "02:00",
+            "temp": 6.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 5.8,
+            "hora": "05:00",
+            "temp": 5.7,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 6.0,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 14.2,
-      "hora_temp_max": "10:08",
+      "temp_max": 14.7,
+      "hora_temp_max": "11:10",
       "temp_min": 4.4,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 11.2,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -1404,14 +1404,14 @@
       "lat": 37.188,
       "lon": -2.099,
       "online": true,
-      "temp": 13.8,
-      "hum": 56.0,
-      "viento": 0.0,
+      "temp": 14.4,
+      "hum": 53.0,
+      "viento": 4.3,
       "racha": 8.3,
       "lluvia": 0.0,
       "lluvia_anual": 189.9,
       "intensidad_lluvia": 0.0,
-      "presion": 1025.4,
+      "presion": 1025.7,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -1420,59 +1420,59 @@
         "prob_lluvia": 0,
         "tramos": [
           {
-            "hora": "10:00",
-            "temp": 7.6,
+            "hora": "11:00",
+            "temp": 12.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "13:00",
-            "temp": 14.7,
+            "hora": "14:00",
+            "temp": 15.0,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "17:00",
+            "temp": 13.2,
+            "prob": 0,
+            "code": 1
+          },
+          {
+            "hora": "20:00",
+            "temp": 8.4,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "16:00",
-            "temp": 14.2,
+            "hora": "23:00",
+            "temp": 5.7,
             "prob": 0,
             "code": 1
           },
           {
-            "hora": "19:00",
-            "temp": 10.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "22:00",
-            "temp": 6.1,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "01:00",
-            "temp": 5.3,
-            "prob": 0,
-            "code": 1
-          },
-          {
-            "hora": "04:00",
-            "temp": 4.8,
+            "hora": "02:00",
+            "temp": 5.2,
             "prob": 0,
             "code": 0
           },
           {
-            "hora": "07:00",
-            "temp": 4.8,
+            "hora": "05:00",
+            "temp": 4.7,
+            "prob": 0,
+            "code": 0
+          },
+          {
+            "hora": "08:00",
+            "temp": 5.0,
             "prob": 0,
             "code": 0
           }
         ]
       },
-      "temp_max": 13.9,
-      "hora_temp_max": "10:44",
+      "temp_max": 14.4,
+      "hora_temp_max": "11:10",
       "temp_min": 6.5,
-      "hora_temp_min": "10:48",
+      "hora_temp_min": "11:10",
       "racha_max_dia": 8.3,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
@@ -1689,6 +1689,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1025.7
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 15.2,
+        "hum": 1.0,
+        "viento": 0.0,
+        "racha": 9.3,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1026.0
       }
     ],
     "ISORBAS2": [
@@ -1831,6 +1841,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 968.6
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 15.4,
+        "hum": 50.0,
+        "viento": 7.2,
+        "racha": 7.2,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 969.2
       }
     ],
     "ISORBA9": [
@@ -2052,6 +2072,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1009.5
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 15.7,
+        "hum": 50.0,
+        "viento": 11.2,
+        "racha": 11.2,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1009.8
       }
     ],
     "ISORBA24": [
@@ -2263,6 +2293,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1020.7
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 16.1,
+        "hum": 50.0,
+        "viento": 9.5,
+        "racha": 15.0,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1020.7
       }
     ],
     "ISORBA23": [
@@ -2470,6 +2510,16 @@
         "temp": 16.1,
         "hum": 50.0,
         "viento": 1.8,
+        "racha": 7.2,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1019.5
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 15.4,
+        "hum": 49.0,
+        "viento": 3.6,
         "racha": 7.2,
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
@@ -2695,6 +2745,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1026.4
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 17.2,
+        "hum": 49.0,
+        "viento": 0.0,
+        "racha": 5.4,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1026.5
       }
     ],
     "ISORBA16": [
@@ -2906,6 +2966,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1019.3
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 14.8,
+        "hum": 55.0,
+        "viento": 7.2,
+        "racha": 7.2,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1019.7
       }
     ],
     "ISORBA17": [
@@ -3117,6 +3187,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1009.8
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 14.8,
+        "hum": 53.0,
+        "viento": 3.6,
+        "racha": 11.2,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1009.7
       }
     ],
     "ISORBA15": [
@@ -3328,6 +3408,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1021.9
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 15.4,
+        "hum": 51.0,
+        "viento": 3.6,
+        "racha": 5.4,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1022.1
       }
     ],
     "ISORBA20": [
@@ -3549,6 +3639,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1040.8
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 16.4,
+        "hum": 50.0,
+        "viento": 1.8,
+        "racha": 14.8,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1040.9
       }
     ],
     "ISORBA13": [
@@ -3770,6 +3870,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 997.0
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 17.9,
+        "hum": 48.0,
+        "viento": 4.0,
+        "racha": 18.0,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 997.2
       }
     ],
     "ISORBA4": [
@@ -3981,6 +4091,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1017.4
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 15.3,
+        "hum": 56.0,
+        "viento": 3.6,
+        "racha": 13.0,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1017.5
       }
     ],
     "ISORBA7": [
@@ -4192,6 +4312,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1021.8
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 14.8,
+        "hum": 52.0,
+        "viento": 1.8,
+        "racha": 9.4,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1022.0
       }
     ],
     "IANDALUC124": [
@@ -4398,6 +4528,16 @@
         "t": "13/12 10:48",
         "temp": 12.6,
         "hum": 68.0,
+        "viento": 0.0,
+        "racha": 0.0,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1026.1
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 14.1,
+        "hum": 62.0,
         "viento": 0.0,
         "racha": 0.0,
         "lluvia": 0.0,
@@ -4614,6 +4754,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1031.8
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 15.7,
+        "hum": 50.0,
+        "viento": 11.2,
+        "racha": 11.2,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1031.8
       }
     ],
     "ISORBA26": [
@@ -4815,6 +4965,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1024.5
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 16.6,
+        "hum": 50.0,
+        "viento": 1.8,
+        "racha": 5.4,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1024.7
       }
     ],
     "ISORBA22": [
@@ -5016,6 +5176,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1038.4
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 14.7,
+        "hum": 53.0,
+        "viento": 3.6,
+        "racha": 11.2,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1038.5
       }
     ],
     "ILUBRN5": [
@@ -5119,6 +5289,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1025.4
+      },
+      {
+        "t": "13/12 11:10",
+        "temp": 14.4,
+        "hum": 53.0,
+        "viento": 4.3,
+        "racha": 8.3,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1025.7
       }
     ]
   }
