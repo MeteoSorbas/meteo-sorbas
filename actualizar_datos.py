@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 URL_BASE = "https://redmeteo.ametse.org/estacion.php?eid="
+URL_MAPA_BASE = "https://redmeteo.ametse.org/mapa.php?estacion="
 DOMINIO_FOTOS = "https://conociendosorbas.com"
 LAT_SORBAS = 37.0976
 LON_SORBAS = -2.1235
@@ -250,12 +251,45 @@ def extraer_valor(html, patrones, por_defecto=None, min_val=None, max_val=None):
     return por_defecto
 
 
-def consultar_estacion(est):
+def extraer_coordenadas_ametse(html_estacion, eid, headers):
+    """
+    Extrae las coordenadas (lat, lon) exactas de la estación desde la ficha o desde mapa.php de AMETSE.
+    """
+    textos = [html_estacion]
+    try:
+        html_mapa = leer_html_ametse(f"{URL_MAPA_BASE}{eid}&dia=", headers, timeout=8)
+        textos.append(html_mapa)
+    except Exception:
+        pass
+
+    for doc in textos:
+        # Patrón 1: LatLng(37.0976, -2.1235) o [37.0976, -2.1235] o setView([37.0976, -2.1235])
+        m_pair = re.search(r'(36\.[0-9]{3,7}|37\.[0-9]{3,7})\s*,\s*(-[12]\.[0-9]{3,7})', doc)
+        if m_pair:
+            return round(float(m_pair.group(1)), 6), round(float(m_pair.group(2)), 6)
+
+        # Patrón 2: lat: 37.0976 / lon: -2.1235 por separado
+        m_lat = re.search(r'(?:lat|latitud)[^0-9\-]{0,20}(36\.[0-9]{3,7}|37\.[0-9]{3,7})', doc, re.IGNORECASE)
+        m_lon = re.search(r'(?:lon|lng|longitud)[^0-9\-]{0,20}(-[12]\.[0-9]{3,7})', doc, re.IGNORECASE)
+        if m_lat and m_lon:
+            return round(float(m_lat.group(1)), 6), round(float(m_lon.group(1)), 6)
+
+    return None, None
+
+
+def consultar_estacion(est, coords_previas):
     eid = est["id"]
     url = f"{URL_BASE}{eid}"
     headers = {"User-Agent": "Mozilla/5.0 (MeteoSorbasBot/1.0)"}
     try:
         html = leer_html_ametse(url, headers, timeout=15)
+
+        lat_val = est.get("lat") or coords_previas.get("lat")
+        lon_val = est.get("lon") or coords_previas.get("lon")
+        if lat_val is None or lon_val is None:
+            lat_web, lon_web = extraer_coordenadas_ametse(html, eid, headers)
+            if lat_web is not None and lon_web is not None:
+                lat_val, lon_val = lat_web, lon_web
 
         temp = extraer_valor(html, [
             r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)',
@@ -297,11 +331,6 @@ def consultar_estacion(est):
             r'([0-9.,]+)\s*mm/h'
         ], 0.0, min_val=0.0, max_val=400.0)
 
-        lluvia_anual_web = extraer_valor(html, [
-            r'([0-9.,]+)\s*mm\s*Anual',
-            r'Lluvia\s+anual[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)'
-        ], min_val=0.0, max_val=3000.0)
-
         altitud_web = extraer_valor(html, [
             r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,40}([0-9.,]+)\s*m\b'
         ], min_val=0.0, max_val=3000.0)
@@ -320,6 +349,8 @@ def consultar_estacion(est):
             "nombre": est["nombre"],
             "zona": est.get("zona", "Sorbas"),
             "altitud": altitud_final,
+            "lat": lat_val,
+            "lon": lon_val,
             "online": online,
             "temp": temp if online else None,
             "temp_max_dia_web": temp_max_dia_web,
@@ -329,7 +360,6 @@ def consultar_estacion(est):
             "racha": racha,
             "lluvia": lluvia,
             "intensidad_lluvia": round(intensidad_lluvia, 1),
-            "lluvia_anual_web": lluvia_anual_web,
             "presion": presion
         }
     except Exception as e:
@@ -338,6 +368,8 @@ def consultar_estacion(est):
             "nombre": est["nombre"],
             "zona": est.get("zona", "Sorbas"),
             "altitud": est.get("altitud"),
+            "lat": est.get("lat") or coords_previas.get("lat"),
+            "lon": est.get("lon") or coords_previas.get("lon"),
             "online": False,
             "error": str(e)
         }
@@ -351,24 +383,26 @@ def main():
         with open(ARCHIVO_SALIDA, "r", encoding="utf-8") as f:
             datos_previos = json.load(f)
     except Exception:
-        datos_previos = {"historial": {}, "acumulado_anual": {}}
+        datos_previos = {"historial": {}, "estaciones": []}
 
     historial = datos_previos.get("historial", {})
-    acumulado_anual = datos_previos.get("acumulado_anual", {})
+    mapa_coords_previas = {
+        e["id"]: {"lat": e.get("lat"), "lon": e.get("lon")}
+        for e in datos_previos.get("estaciones", [])
+        if e.get("lat") and e.get("lon")
+    }
+
     ahora_utc = datetime.now(timezone.utc)
     ahora_es = ahora_utc + timedelta(hours=1)
-    anio_actual = str(ahora_es.year)
     hoy_prefix = ahora_es.strftime("%d/%m")
     fecha_iso_dia = ahora_es.strftime("%Y-%m-%d")
     marca_tiempo = ahora_es.strftime("%d/%m %H:%M")
-
-    if datos_previos.get("anio_natural") != anio_actual:
-        acumulado_anual = {}
+    hora_actual_txt = ahora_es.strftime("%H:%M")
 
     foto_fondo = obtener_foto_diaria(fecha_iso_dia, datos_previos)
 
     with ThreadPoolExecutor(max_workers=12) as pool:
-        resultados = list(pool.map(consultar_estacion, estaciones))
+        resultados = list(pool.map(lambda e: consultar_estacion(e, mapa_coords_previas.get(e["id"], {})), estaciones))
 
     altitudes_unicas = {r.get("altitud") for r in resultados}
     mapa_predicciones = {}
@@ -389,22 +423,7 @@ def main():
 
         r["prediccion_24h"] = mapa_predicciones.get(r.get("altitud"))
 
-        reg_anual = acumulado_anual.get(eid, {"total": 0.0, "ultima_diaria": 0.0})
         lluvia_hoy = r.get("lluvia") or 0.0
-        if lluvia_hoy >= reg_anual["ultima_diaria"]:
-            reg_anual["total"] += (lluvia_hoy - reg_anual["ultima_diaria"])
-        else:
-            reg_anual["total"] += lluvia_hoy
-        reg_anual["ultima_diaria"] = lluvia_hoy
-        acumulado_anual[eid] = reg_anual
-
-        if r.get("lluvia_anual_web") is not None:
-            r["lluvia_anual"] = round(r["lluvia_anual_web"], 1)
-        else:
-            r["lluvia_anual"] = round(reg_anual["total"], 1)
-        r.pop("lluvia_anual_web", None)
-
-        # Si AMETSE no publicó intensidad explícita pero la lluvia subió respecto al registro previo (~15 min), estimar tasa mm/h
         intensidad_val = r.get("intensidad_lluvia") or 0.0
         if intensidad_val == 0.0 and historial[eid]:
             ultimo_punto = historial[eid][-1]
@@ -426,32 +445,75 @@ def main():
             })
             historial[eid] = historial[eid][-MAX_PUNTOS_HISTORIAL:]
 
-        temps_hoy = [
-            p["temp"] for p in historial[eid]
-            if p.get("t", "").startswith(hoy_prefix) and es_temp_valida(p.get("temp"))
-        ]
-        t_act = r.get("temp")
-        if es_temp_valida(t_act):
-            temps_hoy.append(t_act)
-        t_max_w = r.get("temp_max_dia_web")
-        if es_temp_valida(t_max_w):
-            temps_hoy.append(t_max_w)
-        t_min_w = r.get("temp_min_dia_web")
-        if es_temp_valida(t_min_w):
-            temps_hoy.append(t_min_w)
+        puntos_hoy = [p for p in historial[eid] if p.get("t", "").startswith(hoy_prefix)]
 
-        r["temp_max"] = max(temps_hoy) if temps_hoy else None
-        r["temp_min"] = min(temps_hoy) if temps_hoy else None
+        # Calcular temperatura máxima y mínima del día con su hora de registro
+        candidatos_max_t = []
+        candidatos_min_t = []
+        for p in puntos_hoy:
+            if es_temp_valida(p.get("temp")):
+                h_p = p.get("t", "")[-5:]
+                candidatos_max_t.append((p["temp"], h_p))
+                candidatos_min_t.append((p["temp"], h_p))
+
+        if es_temp_valida(r.get("temp")):
+            candidatos_max_t.append((r["temp"], hora_actual_txt))
+            candidatos_min_t.append((r["temp"], hora_actual_txt))
+        if es_temp_valida(r.get("temp_max_dia_web")):
+            candidatos_max_t.append((r["temp_max_dia_web"], hora_actual_txt))
+        if es_temp_valida(r.get("temp_min_dia_web")):
+            candidatos_min_t.append((r["temp_min_dia_web"], hora_actual_txt))
+
+        if candidatos_max_t:
+            best_max = max(candidatos_max_t, key=lambda item: item[0])
+            r["temp_max"] = best_max[0]
+            r["hora_temp_max"] = best_max[1]
+        else:
+            r["temp_max"] = None
+            r["hora_temp_max"] = None
+
+        if candidatos_min_t:
+            best_min = min(candidatos_min_t, key=lambda item: item[0])
+            r["temp_min"] = best_min[0]
+            r["hora_temp_min"] = best_min[1]
+        else:
+            r["temp_min"] = None
+            r["hora_temp_min"] = None
+
+        # Hora de racha máxima e intensidad máxima del día
+        candidatos_racha = [
+            ((p.get("racha") if p.get("racha") is not None else p.get("viento")), p.get("t", "")[-5:])
+            for p in puntos_hoy
+            if (p.get("racha") is not None or p.get("viento") is not None)
+        ]
+        racha_actual = r.get("racha") if r.get("racha") is not None else r.get("viento")
+        if racha_actual is not None:
+            candidatos_racha.append((racha_actual, hora_actual_txt))
+        if candidatos_racha:
+            best_racha = max(candidatos_racha, key=lambda item: item[0])
+            r["racha_max_dia"] = best_racha[0]
+            r["hora_racha_max"] = best_racha[1]
+        else:
+            r["racha_max_dia"] = None
+            r["hora_racha_max"] = None
+
+        candidatos_int = [
+            (p.get("intensidad_lluvia", 0.0), p.get("t", "")[-5:])
+            for p in puntos_hoy
+        ]
+        candidatos_int.append((r["intensidad_lluvia"], hora_actual_txt))
+        best_int = max(candidatos_int, key=lambda item: item[0])
+        r["intensidad_max_dia"] = best_int[0]
+        r["hora_intensidad_max"] = best_int[1] if best_int[0] > 0 else "--:--"
+
         r.pop("temp_max_dia_web", None)
         r.pop("temp_min_dia_web", None)
 
     salida = {
         "actualizado_iso": ahora_utc.isoformat(),
-        "actualizado_texto": ahora_es.strftime("%H:%M"),
-        "anio_natural": anio_actual,
+        "actualizado_texto": hora_actual_txt,
         "foto_fecha": fecha_iso_dia,
         "foto_fondo": foto_fondo,
-        "acumulado_anual": acumulado_anual,
         "estaciones": resultados,
         "historial": historial
     }
