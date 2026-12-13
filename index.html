@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -223,7 +225,7 @@
       text-overflow: ellipsis;
     }
 
-    /* 2. Top 5 Ranking Diario (antes del selector de parámetro) */
+    /* 2. Top 5 Ranking Diario */
     .ranking-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -450,7 +452,7 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 11px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .st-card {
@@ -640,7 +642,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       overflow-x: auto;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       box-shadow: var(--shadow-sm);
     }
     .table-box.visible { display: block; }
@@ -661,7 +663,145 @@
       white-space: nowrap;
     }
 
-    /* Página dedicada de estación individual (solo gráfica, sin resto de página inicial) */
+    /* 5. Mapa del término municipal de Sorbas (justo después de las tarjetas) */
+    .map-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .section-head p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .map-reset-btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--brand);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .map-container {
+      width: 100%;
+      height: 360px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+    .meteo-map-pin {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+    }
+    .pin-pill {
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+      border: 3px solid var(--pin-color, #0f4c81);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .pin-name {
+      margin-top: 2px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      max-width: 96px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 6. Comparador gráfico de 2 o más estaciones (parte inferior de la pantalla principal) */
+    .compare-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+    }
+    .compare-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+    }
+    .cmp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cmp-chip.selected {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--chip-color, var(--brand));
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .cmp-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--chip-color, #94a3b8);
+      flex-shrink: 0;
+    }
+    .cmp-hint {
+      font-size: 0.74rem;
+      color: var(--warn);
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: none;
+    }
+    .cmp-hint.visible { display: block; }
+    .compare-chart-area {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    /* Página dedicada de estación individual (solo gráfica al tocar una tarjeta) */
     .station-detail-page {
       display: none;
       min-height: 100vh;
@@ -795,7 +935,6 @@
       color: #ffffff;
     }
 
-    /* Visor interactivo al mover el dedo por la gráfica */
     .touch-readout {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -837,7 +976,7 @@
     }
 
     footer {
-      margin-top: 20px;
+      margin-top: 10px;
       padding: 14px 4px 0;
       border-top: 1px solid var(--border);
       display: flex;
@@ -893,6 +1032,7 @@
       .main { padding: 0 24px 48px; }
       .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
       .cards-list { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .map-container { height: 430px; }
       footer { flex-direction: row; justify-content: space-between; align-items: center; }
     }
     @media (min-width: 1060px) {
@@ -1019,6 +1159,45 @@
         </table>
       </section>
 
+      <!-- 5. Mapa del término municipal de Sorbas con el parámetro y colores activos -->
+      <section class="map-section" id="mapSection">
+        <div class="section-head">
+          <div>
+            <h2 id="mapTitle">Mapa · Término Municipal de Sorbas</h2>
+            <p id="mapSubtitle">Visualizando Temperatura actual · Toca un punto para ver su gráfica</p>
+          </div>
+          <button type="button" class="map-reset-btn" onclick="centrarMapaSorbas()">Centrar Sorbas</button>
+        </div>
+        <div id="sorbasMap" class="map-container"></div>
+      </section>
+
+      <!-- 6. Comparador gráfico de 2 o más estaciones (parte inferior de la pantalla principal) -->
+      <section class="compare-section" id="compareSection">
+        <div class="section-head">
+          <div>
+            <h2>Comparativa de estaciones</h2>
+            <p>Selecciona 2 o más estaciones para comparar su evolución</p>
+          </div>
+        </div>
+
+        <div class="compare-chips" id="compareStationChips"></div>
+        <div class="cmp-hint" id="compareHint">Selecciona al menos 2 estaciones para comparar</div>
+
+        <div class="chart-tabs" id="compareMetricTabs">
+          <button type="button" class="c-tab active" data-cmetric="temp">Temperatura</button>
+          <button type="button" class="c-tab" data-cmetric="hum">Humedad</button>
+          <button type="button" class="c-tab" data-cmetric="viento">Viento</button>
+          <button type="button" class="c-tab" data-cmetric="racha">Racha máx.</button>
+          <button type="button" class="c-tab" data-cmetric="lluvia">Lluvia hoy</button>
+          <button type="button" class="c-tab" data-cmetric="intensidad_lluvia">Intensidad</button>
+          <button type="button" class="c-tab" data-cmetric="presion">Presión</button>
+        </div>
+
+        <div class="compare-chart-area">
+          <canvas id="compareChart"></canvas>
+        </div>
+      </section>
+
       <footer>
         <div class="footer-row">
           <span>Datos de estaciones colaboradoras</span>
@@ -1103,6 +1282,39 @@
     let rankingExpandido = false;
     let chartInstance = null;
     let activeTouchIndex = null;
+
+    /* Estado del Mapa y del Comparador */
+    let leafletMap = null;
+    let markersLayer = null;
+    let compareSelectedIds = ["ISORBA2", "ISORBA7"]; // Sorbas y Los Llanos de Gacía Alto por defecto
+    let compareMetric = "temp";
+    let compareChartInstance = null;
+
+    const COMPARE_PALETTE = [
+      "#0f4c81", "#dc2626", "#16a34a", "#d97706",
+      "#7c3aed", "#0891b2", "#db2777", "#4f46e5"
+    ];
+
+    /* Coordenadas geográficas del término municipal de Sorbas y sus pedanías */
+    const COORDENADAS_SORBAS = {
+      "ISORBA2":     { lat: 37.0976, lon: -2.1235 }, // Sorbas
+      "ISORBAS2":    { lat: 37.0928, lon: -2.1310 }, // El Puntal
+      "ISORBA9":     { lat: 37.1155, lon: -2.1480 }, // Los Andreses
+      "ISORBA24":    { lat: 37.1310, lon: -2.1190 }, // El Granadino
+      "ISORBA23":    { lat: 37.1455, lon: -2.1620 }, // Gacia Bajo
+      "ISORBA18":    { lat: 37.0390, lon: -2.0785 }, // Gafarillos
+      "ISORBA16":    { lat: 37.0745, lon: -2.1640 }, // La Herradura
+      "ISORBA17":    { lat: 37.0680, lon: -2.1045 }, // La Huelga
+      "ISORBA15":    { lat: 37.1380, lon: -2.0890 }, // La Mela
+      "ISORBA20":    { lat: 37.1480, lon: -2.0540 }, // Los Castaños
+      "ISORBA13":    { lat: 37.1085, lon: -2.1590 }, // Los Feos
+      "ISORBA4":     { lat: 37.1120, lon: -2.1340 }, // Los Guapos
+      "ISORBA7":     { lat: 37.1585, lon: -2.1760 }, // Los Llanos de Gacía Alto
+      "IANDALUC124": { lat: 37.1012, lon: -2.0795 }, // Los Molinos de Río Aguas
+      "ISORBA19":    { lat: 37.0815, lon: -2.1420 }, // Los Pérez
+      "ISORBA26":    { lat: 37.1245, lon: -2.0690 }, // Peñas Negras
+      "ISORBA22":    { lat: 37.1195, lon: -2.1030 }  // Rabía
+    };
 
     const COUNTER_NS = "meteosorbas-observatorio-v1";
     let localVisits = Number(localStorage.getItem("ms_visits") || "0");
@@ -1474,6 +1686,7 @@
             temp: Number((s.temp + curva).toFixed(1)),
             hum: Math.min(98, Math.max(25, Math.round(s.hum - curva * 3))),
             viento: Number(Math.max(0, s.viento + (idx % 3)).toFixed(1)),
+            racha: Number(Math.max(0, s.racha + (idx % 4)).toFixed(1)),
             lluvia: 0,
             intensidad_lluvia: 0,
             presion: s.presion
@@ -1597,7 +1810,6 @@
       renderizarTodo();
     }
 
-    /* 1. Datos cabecera de cada ranking diario (sin lluvia año; incluye intensidad de lluvia y líderes diarios) */
     function renderizarResumen(estaciones) {
       const validas = estaciones.filter(e => e.temp !== null && e.temp !== undefined);
       if (!validas.length) return;
@@ -1690,7 +1902,7 @@
         case "temp":
         case "temp_max":
         case "temp_min":
-          return `${val.toFixed(1)} °C`;
+          return `${val.toFixed(1)}°`;
         case "lluvia":
           return `${val.toFixed(1)} mm`;
         case "intensidad_lluvia":
@@ -1782,6 +1994,175 @@
       }).join("");
     }
 
+    /* 5. Mapa del término municipal de Sorbas con zoom exacto y colores sincronizados */
+    function centrarMapaSorbas() {
+      if (!leafletMap) return;
+      const boundsSorbas = L.latLngBounds([
+        [37.032, -2.185],
+        [37.166, -2.045]
+      ]);
+      leafletMap.fitBounds(boundsSorbas, { padding: [18, 18], maxZoom: 13 });
+    }
+
+    function renderizarMapaSorbas(lista, minDinamico, maxDinamico) {
+      const meta = obtenerMetaParametro(sortMetric);
+      document.getElementById("mapSubtitle").textContent = `Visualizando ${meta.titulo} · Toca un marcador para abrir su gráfica`;
+
+      if (!window.L) return;
+
+      if (!leafletMap) {
+        leafletMap = L.map("sorbasMap", {
+          zoomControl: true,
+          attributionControl: false,
+          scrollWheelZoom: false
+        });
+
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          maxZoom: 18
+        }).addTo(leafletMap);
+
+        markersLayer = L.layerGroup().addTo(leafletMap);
+        centrarMapaSorbas();
+      }
+
+      markersLayer.clearLayers();
+
+      lista.forEach(e => {
+        const coords = (e.lat && e.lon) ? { lat: e.lat, lon: e.lon } : COORDENADAS_SORBAS[e.id];
+        if (!coords) return;
+
+        const val = e[sortMetric];
+        const color = obtenerColorMarco(val, sortMetric, minDinamico, maxDinamico);
+        const valTxt = formatearValorCorto(val, sortMetric);
+
+        const iconHtml = `
+          <div class="meteo-map-pin" style="--pin-color: ${color}">
+            <span class="pin-pill">${valTxt}</span>
+            <span class="pin-name">${e.nombre}</span>
+          </div>
+        `;
+
+        const divIcon = L.divIcon({
+          html: iconHtml,
+          className: "",
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+
+        const marker = L.marker([coords.lat, coords.lon], { icon: divIcon });
+        marker.on("click", () => abrirDetalleEstacion(e.id));
+        marker.addTo(markersLayer);
+      });
+    }
+
+    /* 6. Comparador gráfico de 2 o más estaciones en la parte inferior */
+    function renderizarChipsComparador() {
+      const estaciones = appData.estaciones || [];
+      const container = document.getElementById("compareStationChips");
+      container.innerHTML = estaciones.map(e => {
+        const idx = compareSelectedIds.indexOf(e.id);
+        const isSel = idx !== -1;
+        const color = isSel ? COMPARE_PALETTE[idx % COMPARE_PALETTE.length] : "#94a3b8";
+        return `
+          <button type="button" class="cmp-chip ${isSel ? "selected" : ""}" style="--chip-color: ${color}" onclick="alternarEstacionComparada('${e.id}')">
+            <span class="cmp-dot"></span>
+            <span>${e.nombre}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function alternarEstacionComparada(id) {
+      registrarInteraccion();
+      const idx = compareSelectedIds.indexOf(id);
+      if (idx !== -1) {
+        compareSelectedIds.splice(idx, 1);
+      } else {
+        if (compareSelectedIds.length >= 8) {
+          compareSelectedIds.shift();
+        }
+        compareSelectedIds.push(id);
+      }
+      renderizarChipsComparador();
+      renderizarGraficaComparativa();
+    }
+
+    function renderizarGraficaComparativa() {
+      const hintEl = document.getElementById("compareHint");
+      hintEl.classList.toggle("visible", compareSelectedIds.length < 2);
+
+      const canvas = document.getElementById("compareChart");
+      const ctx = canvas.getContext("2d");
+      if (compareChartInstance) compareChartInstance.destroy();
+
+      if (!compareSelectedIds.length) return;
+
+      // Construir eje de tiempos unificado a partir de las estaciones seleccionadas
+      const estacionesSel = compareSelectedIds
+        .map(id => (appData.estaciones || []).find(e => e.id === id))
+        .filter(Boolean);
+
+      const setTiempos = new Set();
+      estacionesSel.forEach(e => {
+        ((appData.historial && appData.historial[e.id]) || []).forEach(p => {
+          if (p.t) setTiempos.add(p.t);
+        });
+      });
+      const labels = Array.from(setTiempos);
+
+      const datasets = estacionesSel.map((est, idx) => {
+        const serie = (appData.historial && appData.historial[est.id]) || [];
+        const mapaPuntos = {};
+        serie.forEach(p => { mapaPuntos[p.t] = p[compareMetric]; });
+        const color = COMPARE_PALETTE[idx % COMPARE_PALETTE.length];
+
+        return {
+          label: est.nombre,
+          data: labels.map(t => (mapaPuntos[t] !== undefined ? mapaPuntos[t] : null)),
+          borderColor: color,
+          backgroundColor: color + "22",
+          borderWidth: 2.4,
+          tension: 0.35,
+          spanGaps: true,
+          pointRadius: 2,
+          pointHoverRadius: 5
+        };
+      });
+
+      compareChartInstance = new Chart(ctx, {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              display: true,
+              position: "top",
+              labels: { boxWidth: 11, font: { family: "DM Sans", size: 11, weight: "600" } }
+            },
+            tooltip: {
+              enabled: true,
+              backgroundColor: "rgba(15, 23, 42, 0.92)",
+              titleFont: { family: "DM Sans", size: 11 },
+              bodyFont: { family: "DM Sans", size: 12 }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#475569", maxTicksLimit: 7, font: { family: "DM Sans", size: 10 } },
+              grid: { color: "#e2e8f0" }
+            },
+            y: {
+              ticks: { color: "#475569", font: { family: "DM Sans", size: 10 } },
+              grid: { color: "#e2e8f0" }
+            }
+          }
+        }
+      });
+    }
+
     function renderizarEstaciones() {
       const lista = obtenerListaOrdenada();
       document.getElementById("countInfo").textContent = `${lista.length} de ${appData.estaciones.length}`;
@@ -1794,6 +2175,7 @@
 
       actualizarLeyenda(sortMetric, minDinamico, maxDinamico);
       renderizarRanking(lista, minDinamico, maxDinamico);
+      renderizarMapaSorbas(lista, minDinamico, maxDinamico);
 
       const grid = document.getElementById("stationsGrid");
       const tbody = document.getElementById("stationsTableBody");
@@ -1916,6 +2298,9 @@
       if (!desdePopstate && window.location.hash.startsWith("#estacion-")) {
         window.history.pushState({}, "", window.location.pathname + window.location.search);
       }
+      if (leafletMap) {
+        setTimeout(() => leafletMap.invalidateSize(), 60);
+      }
     }
 
     window.addEventListener("popstate", () => {
@@ -1956,7 +2341,6 @@
       }
     }
 
-    /* Plugin de Chart.js para dibujar una línea vertical guía en el dedo/cursor */
     const lineaGuiaPlugin = {
       id: "lineaGuiaTactil",
       afterDatasetsDraw(chart) {
@@ -2051,7 +2435,6 @@
       };
 
       if (selectedMetric === "temp") {
-        // Gráfica combinada: Temperatura (°C) + Humedad (%)
         datasets = [
           {
             label: "Temperatura (°C)",
@@ -2142,6 +2525,8 @@
     function renderizarTodo() {
       renderizarResumen(appData.estaciones || []);
       renderizarEstaciones();
+      renderizarChipsComparador();
+      renderizarGraficaComparativa();
       if (document.body.classList.contains("station-view-mode")) {
         renderizarGrafica();
       }
@@ -2160,10 +2545,19 @@
       renderizarEstaciones();
     });
 
+    document.getElementById("compareMetricTabs").addEventListener("click", (ev) => {
+      if (!ev.target.classList.contains("c-tab")) return;
+      registrarInteraccion();
+      document.querySelectorAll("#compareMetricTabs .c-tab").forEach(t => t.classList.remove("active"));
+      ev.target.classList.add("active");
+      compareMetric = ev.target.dataset.cmetric;
+      renderizarGraficaComparativa();
+    });
+
     document.getElementById("metricTabs").addEventListener("click", (ev) => {
       if (!ev.target.classList.contains("c-tab")) return;
       registrarInteraccion();
-      document.querySelectorAll(".c-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll("#metricTabs .c-tab").forEach(t => t.classList.remove("active"));
       ev.target.classList.add("active");
       selectedMetric = ev.target.dataset.metric;
       renderizarGrafica();
