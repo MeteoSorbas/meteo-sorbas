@@ -39,28 +39,40 @@ def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_
     cands = []
     for p in p_hoy:
         v = p.get(campo)
-        if v is not None and (not solo_positivo or v > 0):
-            cands.append((v, p.get("t", "")[-5:]))
+        hr = p.get("t", "")[-5:]
+        if v is not None and ":" in hr and (not solo_positivo or v > 0):
+            cands.append((v, hr))
 
     if val_act is not None and (not solo_positivo or val_act > 0):
-        h_a = hora_prev if (val_prev == val_act and hora_prev and hora_prev != "--:--") else hora_act
-        cands.append((val_act, h_a))
+        h_a = hora_prev if (val_prev is not None and abs(val_prev - val_act) < 0.01 and hora_prev and hora_prev != "--:--") else hora_act
+        if h_a and ":" in h_a:
+            cands.append((val_act, h_a))
 
     if val_web is not None and (not solo_positivo or val_web > 0):
-        h_w = hora_web or (hora_prev if (val_prev == val_web and hora_prev and hora_prev != "--:--") else hora_act)
-        cands.append((val_web, h_w))
+        h_w = hora_web or (hora_prev if (val_prev is not None and abs(val_prev - val_web) < 0.01 and hora_prev and hora_prev != "--:--") else hora_act)
+        if h_w and ":" in h_w:
+            cands.append((val_web, h_w))
 
     if not cands:
         return (0.0, "--:--") if solo_positivo else (None, None)
 
     if modo == "max":
-        best = max(cands, key=lambda x: (x[0], -hora_a_min(x[1])))
+        best_val = max(x[0] for x in cands)
+        # Si el máximo sigue siendo el mismo que ya teníamos guardado hoy, respetar su hora original
+        if val_prev is not None and abs(best_val - val_prev) < 0.01 and hora_prev and hora_prev != "--:--" and not hora_web:
+            return best_val, hora_prev
+        mejores = [x for x in cands if abs(x[0] - best_val) < 0.01]
+        best = min(mejores, key=lambda x: hora_a_min(x[1]))
     else:
-        best = min(cands, key=lambda x: (x[0], hora_a_min(x[1])))
+        best_val = min(x[0] for x in cands)
+        if val_prev is not None and abs(best_val - val_prev) < 0.01 and hora_prev and hora_prev != "--:--" and not hora_web:
+            return best_val, hora_prev
+        mejores = [x for x in cands if abs(x[0] - best_val) < 0.01]
+        best = min(mejores, key=lambda x: hora_a_min(x[1]))
+
     return best[0], (best[1] or "--:--")
 
 def extraer_imagen_estacion(html, eid):
-    # Buscar fotografías reales de la estación en AMETSE descartando logos, iconos y gráficos meteorológicos
     descartar = ("logo", "icono", "icon", "banner", "bandera", "flag", "header", "cabecera", "sprite", "wunder", "aemet", "ametse", "tiempo/", "weather/")
     candidatas = []
     for src in re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', html, re.I):
@@ -70,7 +82,6 @@ def extraer_imagen_estacion(html, eid):
         if any(bad in low for bad in descartar):
             continue
         url_abs = urllib.parse.urljoin("https://redmeteo.ametse.org/", src)
-        # Priorizar imágenes que contengan el ID de la estación o carpetas de fotos/estaciones
         peso = 2 if (eid.lower() in low or "foto" in low or "estacion" in low or "img_est" in low) else 1
         candidatas.append((peso, url_abs))
     if not candidatas:
@@ -135,23 +146,32 @@ def leer_estacion(est):
             if hum is None:
                 hum = num(html, [r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)'], lo=0, hi=100)
 
+            # Buscar horas explícitas en clases thmax / thmin de AMETSE (en texto, span o atributo title)
+            def hora_en_clase(cls):
+                m_c = re.search(rf'class=["\']?{cls}["\']?([^>]*>.*?</(?:td|div|span)>)', html, re.I | re.S)
+                if m_c:
+                    m_h = re.search(r'\b([0-2]\d:[0-5]\d)\b', m_c.group(1))
+                    if m_h:
+                        return m_h.group(1)
+                return None
+
             tmax, h_tmax, tmin, h_tmin, hmax, h_hmax, hmin, h_hmin = None, None, None, None, None, None, None, None
             pares_ext = re.findall(
-                r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?(\d{2}:\d{2})\)?)?',
+                r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
                 txt, re.I
             )
             if len(pares_ext) >= 1:
-                v_t, v_h, hr = to_f(pares_ext[0][0]), to_f(pares_ext[0][1]), pares_ext[0][2] or None
+                v_t, v_h, hr = to_f(pares_ext[0][0]), to_f(pares_ext[0][1]), pares_ext[0][2] or hora_en_clase("thmax")
                 if valido(v_t): tmax, h_tmax = v_t, hr
                 if v_h is not None and 0 <= v_h <= 100: hmax, h_hmax = v_h, hr
             if len(pares_ext) >= 2:
-                v_t, v_h, hr = to_f(pares_ext[1][0]), to_f(pares_ext[1][1]), pares_ext[1][2] or None
+                v_t, v_h, hr = to_f(pares_ext[1][0]), to_f(pares_ext[1][1]), pares_ext[1][2] or hora_en_clase("thmin")
                 if valido(v_t): tmin, h_tmin = v_t, hr
                 if v_h is not None and 0 <= v_h <= 100: hmin, h_hmin = v_h, hr
 
             viento, racha, h_racha = None, None, None
             m_vr = re.search(
-                r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[A-Z]{1,3}\s+(?:[0-9.,]+\s*\|\s*)?([0-9]+(?:[.,][0-9]+)?)\s*km/h(?:\s*\(?(\d{2}:\d{2})\)?)?',
+                r'([0-9]+(?:[.,][0-9]+)?)\s*km/h\s+[A-Z]{1,3}\s+(?:[0-9.,]+\s*\|\s*)?([0-9]+(?:[.,][0-9]+)?)\s*km/h(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?',
                 txt, re.I
             )
             if m_vr:
@@ -167,7 +187,7 @@ def leer_estacion(est):
             lluvia_anual = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Anual', r'(?:Anual|A[ñn]o)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*mm'], 0.0, lo=0, hi=5000)
 
             intensidad, h_int = 0.0, None
-            m_int = re.search(r'([0-9]+(?:[.,][0-9]+)?)\s*mm/h(?:\s*\(?(\d{2}:\d{2})\)?)?', txt, re.I)
+            m_int = re.search(r'([0-9]+(?:[.,][0-9]+)?)\s*mm/h(?:\s*\(?([0-2]\d:[0-5]\d)\)?)?', txt, re.I)
             if m_int:
                 iv = to_f(m_int.group(1))
                 if iv is not None and 0 <= iv <= 400:
@@ -219,6 +239,9 @@ def main():
     es = utc + timedelta(hours=1)
     hoy, hora_bot = es.strftime("%d/%m"), es.strftime("%H:%M")
 
+    # Solo reutilizar prev_est si corresponde al mismo día
+    es_mismo_dia = prev.get("fecha_dia") == hoy
+
     with ThreadPoolExecutor(max_workers=4) as pool:
         res = list(pool.map(leer_estacion, estaciones))
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -226,9 +249,11 @@ def main():
 
     for r in res:
         eid = r["id"]
-        ant = prev_est.get(eid, {})
-        if not r.get("imagen") and ant.get("imagen"):
-            r["imagen"] = ant["imagen"]
+        ant_raw = prev_est.get(eid, {})
+        ant = ant_raw if es_mismo_dia else {}
+        if not r.get("imagen") and ant_raw.get("imagen"):
+            r["imagen"] = ant_raw["imagen"]
+
         web = r.pop("_web", {})
         hora_reg = r.get("hora_estacion") or hora_bot
         marca = f"{hoy} {hora_reg}"
@@ -298,7 +323,7 @@ def main():
             p_hoy, "presion", "min", r.get("presion"), hora_reg, None, None, ant.get("presion_min"), ant.get("hora_presion_min")
         )
 
-    json.dump({"actualizado_iso": utc.isoformat(), "actualizado_texto": hora_bot, "estaciones": res, "historial": historial},
+    json.dump({"fecha_dia": hoy, "actualizado_iso": utc.isoformat(), "actualizado_texto": hora_bot, "estaciones": res, "historial": historial},
               open("datos.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 if __name__ == "__main__":
