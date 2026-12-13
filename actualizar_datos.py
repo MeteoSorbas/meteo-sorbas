@@ -1,4 +1,4 @@
-import json, re, urllib.request
+import json, re, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
@@ -49,32 +49,40 @@ def prediccion_24h(alt):
 
 def leer_estacion(est):
     eid = est["id"]
-    try:
-        with urllib.request.urlopen(urllib.request.Request(f"{URL_BASE}{eid}", headers={"User-Agent": "MeteoSorbas/1.0"}), timeout=12) as r:
-            html = r.read().decode("iso-8859-1", errors="ignore")
-        temp = num(html, [r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)', r'([\-0-9]+\.[0-9])\s*(?:°|º)?C'], lo=-20, hi=52)
-        tmax = num(html, [r'class=["\']thmax["\'][^>]*>[^0-9\-]*([\-0-9.,]+)', r'([\-0-9]+\.[0-9])\s*(?:°|º)C\s*/\s*[0-9.]+\s*%\s+[\-0-9.]+\s*(?:°|º)C'], lo=-20, hi=52)
-        tmin = num(html, [r'class=["\']thmin["\'][^>]*>[^0-9\-]*([\-0-9.,]+)', r'[\-0-9.]+\s*(?:°|º)C\s*/\s*[0-9.]+\s*%\s+([\-0-9]+\.[0-9])\s*(?:°|º)C'], lo=-20, hi=52)
-        hum = num(html, [r'class=["\']Humedad["\'][^>]*>\s*([0-9.,]+)', r'(?:°|º)C\s+([0-9.,]+)\s*%'], lo=0, hi=100)
-        viento = num(html, [r'([0-9.,]+)\s*km/h\s+[A-Z]{1,3}\b', r'Viento[^0-9]{0,40}([0-9.,]+)\s*km/h'], lo=0, hi=250)
-        racha = num(html, [r'km/h\s+[A-Z]{1,3}\s+([0-9.,]+)\s*km/h', r'Racha[^0-9]{0,40}([0-9.,]+)\s*km/h'], lo=0, hi=300)
-        lluvia = num(html, [r'([0-9.,]+)\s*mm\s*Diaria', r'([0-9.,]+)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
-        intensidad = num(html, [r'(?:Intensidad|Tasa|Rate)[^0-9]{0,35}([0-9.,]+)\s*(?:mm/h|l/m)', r'([0-9.,]+)\s*mm/h'], 0.0, lo=0, hi=400)
-        presion = num(html, [r'([0-9.,]+)\s*hPa'], lo=850, hi=1080)
-        alt = est.get("altitud") or num(html, [r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,40}([0-9.,]+)\s*m\b'], lo=0, hi=3000)
-        online = valido(temp)
-        return {
-            "id": eid, "nombre": est["nombre"], "zona": est.get("zona", "Sorbas"),
-            "altitud": int(round(alt)) if alt is not None else None,
-            "lat": est.get("lat"), "lon": est.get("lon"), "online": online,
-            "temp": temp if online else None, "_tmax": tmax, "_tmin": tmin,
-            "hum": hum, "viento": viento, "racha": racha, "lluvia": lluvia,
-            "intensidad_lluvia": round(intensidad, 1), "presion": presion
-        }
-    except Exception as e:
-        return {"id": eid, "nombre": est["nombre"], "zona": est.get("zona", "Sorbas"),
-                "altitud": est.get("altitud"), "lat": est.get("lat"), "lon": est.get("lon"),
-                "online": False, "intensidad_lluvia": 0.0, "error": str(e)}
+    ultimo_err = ""
+    for intento in range(2):
+        try:
+            if intento > 0:
+                time.sleep(1.5)
+            req = urllib.request.Request(f"{URL_BASE}{eid}", headers={"User-Agent": "Mozilla/5.0 (MeteoSorbas/1.0)"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                html = r.read().decode("iso-8859-1", errors="ignore")
+            temp = num(html, [r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)', r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C'], lo=-20, hi=52)
+            tmax = num(html, [r'class=["\']thmax["\'][^>]*>[^0-9\-]*([\-0-9.,]+)', r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)C\s*/\s*[0-9.,]+\s*%\s+[\-0-9.,]+\s*(?:°|º)C'], lo=-20, hi=52)
+            tmin = num(html, [r'class=["\']thmin["\'][^>]*>[^0-9\-]*([\-0-9.,]+)', r'[\-0-9.,]+\s*(?:°|º)C\s*/\s*[0-9.,]+\s*%\s+([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)C'], lo=-20, hi=52)
+            hum = num(html, [r'class=["\']Humedad["\'][^>]*>\s*([0-9.,]+)', r'(?:°|º)C\s+([0-9.,]+)\s*%'], lo=0, hi=100)
+            viento = num(html, [r'([0-9.,]+)\s*km/h\s+[A-Z]{1,3}\b', r'Viento[^0-9]{0,40}([0-9.,]+)\s*km/h'], lo=0, hi=250)
+            racha = num(html, [r'km/h\s+[A-Z]{1,3}\s+([0-9.,]+)\s*km/h', r'Racha[^0-9]{0,40}([0-9.,]+)\s*km/h'], lo=0, hi=300)
+            lluvia = num(html, [r'([0-9.,]+)\s*mm\s*Diaria', r'([0-9.,]+)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
+            intensidad = num(html, [r'(?:Intensidad|Tasa|Rate)[^0-9]{0,35}([0-9.,]+)\s*(?:mm/h|l/m)', r'([0-9.,]+)\s*mm/h'], 0.0, lo=0, hi=400)
+            presion = num(html, [r'([0-9.,]+)\s*hPa'], lo=850, hi=1080)
+            alt = est.get("altitud") or num(html, [r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,40}([0-9.,]+)\s*m\b'], lo=0, hi=3000)
+            online = valido(temp)
+            if not online and intento == 0:
+                continue
+            return {
+                "id": eid, "nombre": est["nombre"], "zona": est.get("zona", "Sorbas"),
+                "altitud": int(round(alt)) if alt is not None else None,
+                "lat": est.get("lat"), "lon": est.get("lon"), "online": online,
+                "temp": temp if online else None, "_tmax": tmax, "_tmin": tmin,
+                "hum": hum, "viento": viento, "racha": racha, "lluvia": lluvia,
+                "intensidad_lluvia": round(intensidad, 1), "presion": presion
+            }
+        except Exception as e:
+            ultimo_err = str(e)
+    return {"id": eid, "nombre": est["nombre"], "zona": est.get("zona", "Sorbas"),
+            "altitud": est.get("altitud"), "lat": est.get("lat"), "lon": est.get("lon"),
+            "online": False, "intensidad_lluvia": 0.0, "error": ultimo_err}
 
 def main():
     estaciones = json.load(open("estaciones.json", encoding="utf-8"))
@@ -87,9 +95,9 @@ def main():
     es = utc + timedelta(hours=1)
     hoy, marca, hora = es.strftime("%d/%m"), es.strftime("%d/%m %H:%M"), es.strftime("%H:%M")
 
-    with ThreadPoolExecutor(max_workers=12) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         res = list(pool.map(leer_estacion, estaciones))
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=6) as pool:
         preds = dict(zip({r.get("altitud") for r in res}, pool.map(prediccion_24h, {r.get("altitud") for r in res})))
 
     for r in res:
