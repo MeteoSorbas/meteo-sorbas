@@ -36,6 +36,39 @@ def num_y_hora(texto, patrones, lo=None, hi=None):
                 pass
     return None, None
 
+def hora_a_min(h):
+    if not h or ":" not in h:
+        return 9999
+    try:
+        hh, mm = map(int, h.split(":"))
+        return hh * 60 + mm
+    except Exception:
+        return 9999
+
+def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_web=None, hora_web=None, val_prev=None, hora_prev=None, solo_positivo=False):
+    cands = []
+    for p in p_hoy:
+        v = p.get(campo)
+        if v is not None and (not solo_positivo or v > 0):
+            cands.append((v, p.get("t", "")[-5:]))
+
+    if val_act is not None and (not solo_positivo or val_act > 0):
+        h_a = hora_prev if (val_prev == val_act and hora_prev and hora_prev != "--:--") else hora_act
+        cands.append((val_act, h_a))
+
+    if val_web is not None and (not solo_positivo or val_web > 0):
+        h_w = hora_web or (hora_prev if (val_prev == val_web and hora_prev and hora_prev != "--:--") else hora_act)
+        cands.append((val_web, h_w))
+
+    if not cands:
+        return (0.0, "--:--") if solo_positivo else (None, None)
+
+    if modo == "max":
+        best = max(cands, key=lambda x: (x[0], -hora_a_min(x[1])))
+    else:
+        best = min(cands, key=lambda x: (x[0], hora_a_min(x[1])))
+    return best[0], (best[1] or "--:--")
+
 def prediccion_24h(alt):
     elev = f"&elevation={int(alt)}" if alt is not None else ""
     url = f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Europe%2FMadrid&forecast_days=2{elev}"
@@ -73,7 +106,6 @@ def leer_estacion(est):
             sin_js = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', html, flags=re.I | re.S)
             txt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', sin_js)).strip()
 
-            # Hora oficial reportada por la propia estación en AMETSE (ej. "13/12/2026 10:37")
             m_hr_est = re.search(r'\d{2}/\d{2}/\d{4}\s+(\d{2}:\d{2})', txt)
             hora_est = m_hr_est.group(1) if m_hr_est else None
 
@@ -81,25 +113,20 @@ def leer_estacion(est):
             if temp is None:
                 temp = num(txt, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C'], lo=-20, hi=52)
 
-            tmax, h_tmax = num_y_hora(html, [
-                r'class=["\']?thmax["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)(?:[^0-9<]{0,25}(\d{2}:\d{2}))?'
-            ], lo=-20, hi=52)
+            tmax, h_tmax = num_y_hora(html, [r'class=["\']?thmax["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)(?:[^0-9<]{0,25}(\d{2}:\d{2}))?'], lo=-20, hi=52)
             if tmax is None:
-                tmax, h_tmax = num_y_hora(txt, [
-                    r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%(?:\s*\(?(\d{2}:\d{2})\)?)?\s+[\-0-9.,]+\s*(?:°|º)\s*C'
-                ], lo=-20, hi=52)
+                tmax, h_tmax = num_y_hora(txt, [r'([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%(?:\s*\(?(\d{2}:\d{2})\)?)?\s+[\-0-9.,]+\s*(?:°|º)\s*C'], lo=-20, hi=52)
 
-            tmin, h_tmin = num_y_hora(html, [
-                r'class=["\']?thmin["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)(?:[^0-9<]{0,25}(\d{2}:\d{2}))?'
-            ], lo=-20, hi=52)
+            tmin, h_tmin = num_y_hora(html, [r'class=["\']?thmin["\']?[^>]*>[^0-9\-]*([\-0-9.,]+)(?:[^0-9<]{0,25}(\d{2}:\d{2}))?'], lo=-20, hi=52)
             if tmin is None:
-                tmin, h_tmin = num_y_hora(txt, [
-                    r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%\s+([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C(?:\s*\(?(\d{2}:\d{2})\)?)?'
-                ], lo=-20, hi=52)
+                tmin, h_tmin = num_y_hora(txt, [r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%\s+([\-0-9]+(?:[.,][0-9]+)?)\s*(?:°|º)\s*C(?:\s*\(?(\d{2}:\d{2})\)?)?'], lo=-20, hi=52)
 
             hum = num(html, [r'class=["\']?Humedad["\']?[^>]*>[^0-9]*([0-9.,]+)'], lo=0, hi=100)
             if hum is None:
                 hum = num(txt, [r'(?:°|º)\s*C\s+([0-9]+(?:[.,][0-9]+)?)\s*%'], lo=0, hi=100)
+
+            hmax, h_hmax = num_y_hora(txt, [r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?(\d{2}:\d{2})\)?)?\s+[\-0-9.,]+\s*(?:°|º)\s*C'], lo=0, hi=100)
+            hmin, h_hmin = num_y_hora(txt, [r'[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*[0-9.,]+\s*%\s+[\-0-9.,]+\s*(?:°|º)\s*C\s*/\s*([0-9]+(?:[.,][0-9]+)?)\s*%(?:\s*\(?(\d{2}:\d{2})\)?)?'], lo=0, hi=100)
 
             viento, racha, h_racha = None, None, None
             m_vr = re.search(
@@ -117,7 +144,8 @@ def leer_estacion(est):
 
             lluvia = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Diaria', r'([0-9]+(?:[.,][0-9]+)?)\s*(?:mm|l/m)'], 0.0, lo=0, hi=500)
             lluvia_anual = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm\s*Anual', r'(?:Anual|A[ñn]o)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*mm'], 0.0, lo=0, hi=5000)
-            intensidad = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm/h'], 0.0, lo=0, hi=400)
+            intensidad, h_int = num_y_hora(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*mm/h(?:\s*\(?(\d{2}:\d{2})\)?)?'], lo=0, hi=400)
+            intensidad = intensidad if intensidad is not None else 0.0
             presion = num(txt, [r'([0-9]+(?:[.,][0-9]+)?)\s*hPa'], lo=850, hi=1080)
             alt = est.get("altitud") or num(txt, [r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,25}([0-9]+(?:[.,][0-9]+)?)\s*m\b'], lo=0, hi=3000)
 
@@ -129,10 +157,15 @@ def leer_estacion(est):
                 "altitud": int(round(alt)) if alt is not None else None,
                 "lat": est.get("lat"), "lon": est.get("lon"), "online": online,
                 "hora_estacion": hora_est,
-                "temp": temp if online else None, "_tmax": tmax, "_htmax": h_tmax, "_tmin": tmin, "_htmin": h_tmin,
+                "temp": temp if online else None,
+                "_web": {
+                    "tmax": (tmax, h_tmax), "tmin": (tmin, h_tmin),
+                    "hmax": (hmax, h_hmax), "hmin": (hmin, h_hmin),
+                    "racha": (racha, h_racha), "int": (intensidad, h_int)
+                },
                 "hum": round(hum, 1) if hum is not None else None,
                 "viento": round(viento, 1) if viento is not None else None,
-                "racha": round(racha, 1) if racha is not None else None, "_hracha": h_racha,
+                "racha": round(racha, 1) if racha is not None else None,
                 "lluvia": round(lluvia, 1),
                 "lluvia_anual": round(lluvia_anual, 1),
                 "intensidad_lluvia": round(intensidad, 1),
@@ -165,6 +198,7 @@ def main():
     for r in res:
         eid = r["id"]
         ant = prev_est.get(eid, {})
+        web = r.pop("_web", {})
         hora_reg = r.get("hora_estacion") or hora_bot
         marca = f"{hoy} {hora_reg}"
 
@@ -177,73 +211,62 @@ def main():
             intens = round((ll - hist[-1]["lluvia"]) * 4.0, 1)
         r["intensidad_lluvia"] = intens
 
-        # Evitar duplicar el mismo minuto si la estación aún no ha enviado nuevo reporte
         if r.get("online"):
+            punto = {"t": marca, "temp": r["temp"], "hum": r["hum"], "viento": r["viento"],
+                     "racha": r["racha"], "lluvia": r["lluvia"], "intensidad_lluvia": intens, "presion": r["presion"]}
             if hist and hist[-1].get("t") == marca:
-                hist[-1] = {"t": marca, "temp": r["temp"], "hum": r["hum"], "viento": r["viento"],
-                            "racha": r["racha"], "lluvia": r["lluvia"], "intensidad_lluvia": intens, "presion": r["presion"]}
+                hist[-1] = punto
             else:
-                hist.append({"t": marca, "temp": r["temp"], "hum": r["hum"], "viento": r["viento"],
-                             "racha": r["racha"], "lluvia": r["lluvia"], "intensidad_lluvia": intens, "presion": r["presion"]})
+                hist.append(punto)
             hist = hist[-2016:]
         historial[eid] = hist
 
         p_hoy = [p for p in hist if p.get("t", "").startswith(hoy)]
-        tmax_web, htmax_web = r.pop("_tmax", None), r.pop("_htmax", None)
-        tmin_web, htmin_web = r.pop("_tmin", None), r.pop("_htmin", None)
-        hracha_web = r.pop("_hracha", None)
 
-        # Máxima del día: priorizar hora publicada por AMETSE, luego historial, y conservar hora previa si el valor ya existía
-        c_max = [(p["temp"], p["t"][-5:]) for p in p_hoy if valido(p.get("temp"))]
-        if valido(r.get("temp")):
-            c_max.append((r["temp"], hora_reg))
-        if valido(tmax_web):
-            h_cand = htmax_web or (ant.get("hora_temp_max") if ant.get("temp_max") == tmax_web and ant.get("hora_temp_max") else hora_reg)
-            c_max.append((tmax_web, h_cand))
-        if c_max:
-            # En caso de empate de temperatura, quedarnos con la hora más temprana en que se alcanzó
-            best_max = max(c_max, key=lambda x: (x[0], -int(x[1].replace(":", "")) if ":" in x[1] else 0))
-            r["temp_max"], r["hora_temp_max"] = best_max[0], best_max[1]
-        else:
-            r["temp_max"], r["hora_temp_max"] = None, None
+        # Todos los máximos y mínimos conservan la hora exacta en que ocurrieron
+        tmax_w, htmax_w = web.get("tmax", (None, None))
+        r["temp_max"], r["hora_temp_max"] = calcular_extremo(
+            p_hoy, "temp", "max", r.get("temp"), hora_reg, tmax_w, htmax_w, ant.get("temp_max"), ant.get("hora_temp_max")
+        )
 
-        # Mínima del día: igual, conservar hora original en que ocurrió
-        c_min = [(p["temp"], p["t"][-5:]) for p in p_hoy if valido(p.get("temp"))]
-        if valido(r.get("temp")):
-            c_min.append((r["temp"], hora_reg))
-        if valido(tmin_web):
-            h_cand = htmin_web or (ant.get("hora_temp_min") if ant.get("temp_min") == tmin_web and ant.get("hora_temp_min") else hora_reg)
-            c_min.append((tmin_web, h_cand))
-        if c_min:
-            best_min = min(c_min, key=lambda x: (x[0], int(x[1].replace(":", "")) if ":" in x[1] else 9999))
-            r["temp_min"], r["hora_temp_min"] = best_min[0], best_min[1]
-        else:
-            r["temp_min"], r["hora_temp_min"] = None, None
+        tmin_w, htmin_w = web.get("tmin", (None, None))
+        r["temp_min"], r["hora_temp_min"] = calcular_extremo(
+            p_hoy, "temp", "min", r.get("temp"), hora_reg, tmin_w, htmin_w, ant.get("temp_min"), ant.get("hora_temp_min")
+        )
 
-        # Racha máxima del día: conservar hora exacta en que se registró el máximo
-        c_rac = [(p.get("racha") if p.get("racha") is not None else p.get("viento"), p["t"][-5:]) for p in p_hoy if (p.get("racha") is not None or p.get("viento") is not None)]
-        rac_act = r.get("racha") if r.get("racha") is not None else r.get("viento")
-        if rac_act is not None:
-            h_rcand = hracha_web or (ant.get("hora_racha_max") if ant.get("racha_max_dia") == rac_act and ant.get("hora_racha_max") else hora_reg)
-            c_rac.append((rac_act, h_rcand))
-        if c_rac:
-            best_r = max(c_rac, key=lambda x: (x[0], -int(x[1].replace(":", "")) if ":" in x[1] else 0))
-            r["racha_max_dia"], r["hora_racha_max"] = best_r[0], best_r[1]
-            if r["racha"] is None or best_r[0] > r["racha"]:
-                r["racha"] = best_r[0]
-        else:
-            r["racha_max_dia"], r["hora_racha_max"] = None, None
+        rac_w, hrac_w = web.get("racha", (None, None))
+        r["racha_max_dia"], r["hora_racha_max"] = calcular_extremo(
+            p_hoy, "racha", "max", r.get("racha"), hora_reg, rac_w, hrac_w, ant.get("racha_max_dia"), ant.get("hora_racha_max")
+        )
+        if r["racha_max_dia"] is not None and (r["racha"] is None or r["racha_max_dia"] > r["racha"]):
+            r["racha"] = r["racha_max_dia"]
 
-        # Intensidad máxima del día
-        c_int = [(p.get("intensidad_lluvia", 0.0), p["t"][-5:]) for p in p_hoy]
-        if intens > 0:
-            h_icand = ant.get("hora_intensidad_max") if ant.get("intensidad_max_dia") == intens and ant.get("hora_intensidad_max") not in (None, "--:--") else hora_reg
-            c_int.append((intens, h_icand))
-        if c_int:
-            best_i = max(c_int, key=lambda x: x[0])
-            r["intensidad_max_dia"], r["hora_intensidad_max"] = best_i[0], (best_i[1] if best_i[0] > 0 else "--:--")
-        else:
-            r["intensidad_max_dia"], r["hora_intensidad_max"] = 0.0, "--:--"
+        int_w, hint_w = web.get("int", (0.0, None))
+        r["intensidad_max_dia"], r["hora_intensidad_max"] = calcular_extremo(
+            p_hoy, "intensidad_lluvia", "max", intens, hora_reg, int_w, hint_w,
+            ant.get("intensidad_max_dia"), ant.get("hora_intensidad_max"), solo_positivo=True
+        )
+
+        hmax_w, hhmax_w = web.get("hmax", (None, None))
+        r["hum_max"], r["hora_hum_max"] = calcular_extremo(
+            p_hoy, "hum", "max", r.get("hum"), hora_reg, hmax_w, hhmax_w, ant.get("hum_max"), ant.get("hora_hum_max")
+        )
+
+        hmin_w, hhmin_w = web.get("hmin", (None, None))
+        r["hum_min"], r["hora_hum_min"] = calcular_extremo(
+            p_hoy, "hum", "min", r.get("hum"), hora_reg, hmin_w, hhmin_w, ant.get("hum_min"), ant.get("hora_hum_min")
+        )
+
+        r["viento_max"], r["hora_viento_max"] = calcular_extremo(
+            p_hoy, "viento", "max", r.get("viento"), hora_reg, None, None, ant.get("viento_max"), ant.get("hora_viento_max")
+        )
+
+        r["presion_max"], r["hora_presion_max"] = calcular_extremo(
+            p_hoy, "presion", "max", r.get("presion"), hora_reg, None, None, ant.get("presion_max"), ant.get("hora_presion_max")
+        )
+        r["presion_min"], r["hora_presion_min"] = calcular_extremo(
+            p_hoy, "presion", "min", r.get("presion"), hora_reg, None, None, ant.get("presion_min"), ant.get("hora_presion_min")
+        )
 
     json.dump({"actualizado_iso": utc.isoformat(), "actualizado_texto": hora_bot, "estaciones": res, "historial": historial},
               open("datos.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
