@@ -26,54 +26,54 @@ def num(texto, patrones, default=None, lo=None, hi=None):
                 return v
     return default
 
+def hora_valida(h):
+    return bool(h and isinstance(h, str) and re.match(r'^[0-2]\d:[0-5]\d$', h.strip()))
+
 def hora_a_min(h):
-    if not h or ":" not in h or h == "--:--":
+    if not hora_valida(h):
         return 9999
-    try:
-        hh, mm = map(int, h.split(":"))
-        return hh * 60 + mm
-    except Exception:
-        return 9999
+    hh, mm = map(int, h.strip().split(":"))
+    return hh * 60 + mm
 
 def calcular_extremo(p_hoy, campo, modo="max", val_act=None, hora_act=None, val_web=None, hora_web=None, val_prev=None, hora_prev=None, solo_positivo=False):
+    h_act_ok = hora_act.strip() if hora_valida(hora_act) else None
+    h_prev_ok = hora_prev.strip() if hora_valida(hora_prev) else None
+    h_web_ok = hora_web.strip() if hora_valida(hora_web) else None
+
     cands = []
     # 1. Registros reales del historial minutal de hoy
     for p in p_hoy:
         v = p.get(campo)
-        hr = p.get("t", "")[-5:]
-        if v is not None and ":" in hr and hr != "--:--" and (not solo_positivo or v > 0):
+        hr = p.get("t", "")[-5:].strip()
+        if v is not None and hora_valida(hr) and (not solo_positivo or v > 0):
             cands.append((v, hr))
 
     # 2. Lectura instantánea actual
     if val_act is not None and (not solo_positivo or val_act > 0):
-        h_a = hora_prev if (val_prev is not None and abs(val_prev - val_act) < 0.01 and hora_prev and hora_prev != "--:--") else hora_act
-        if h_a and ":" in h_a and h_a != "--:--":
+        h_a = h_prev_ok if (val_prev is not None and abs(val_prev - val_act) < 0.01 and h_prev_ok) else h_act_ok
+        if h_a:
             cands.append((val_act, h_a))
 
-    # 3. Extremo publicado por AMETSE: prioridad a hora explícita de AMETSE, luego hora previa congelada,
-    #    y si es la primera vez que se detecta hoy, fijar hora_act para congelarla en las siguientes lecturas.
+    # 3. Extremo publicado por AMETSE
     if val_web is not None and (not solo_positivo or val_web > 0):
-        if hora_web and ":" in hora_web and hora_web != "--:--":
-            cands.append((val_web, hora_web))
-        elif val_prev is not None and abs(val_prev - val_web) < 0.01 and hora_prev and hora_prev != "--:--":
-            cands.append((val_web, hora_prev))
-        elif hora_act and ":" in hora_act and hora_act != "--:--":
-            cands.append((val_web, hora_act))
+        h_w = h_web_ok or (h_prev_ok if (val_prev is not None and abs(val_prev - val_web) < 0.01 and h_prev_ok) else h_act_ok)
+        if h_w:
+            cands.append((val_web, h_w))
 
     if not cands:
-        return (0.0, "--:--") if solo_positivo else (None, None)
+        return (0.0, "--:--") if solo_positivo else (None, "--:--")
 
     best_val = max(x[0] for x in cands) if modo == "max" else min(x[0] for x in cands)
 
-    # Si el extremo coincide con el que ya teníamos guardado hoy con hora válida, conservar su hora original
-    if val_prev is not None and abs(best_val - val_prev) < 0.01 and hora_prev and hora_prev != "--:--" and not hora_web:
-        return best_val, hora_prev
+    # Si el extremo coincide con el guardado hoy y ya tiene hora válida, congelar esa hora
+    if val_prev is not None and abs(best_val - val_prev) < 0.01 and h_prev_ok and not h_web_ok:
+        return best_val, h_prev_ok
 
-    mejores = [x for x in cands if abs(x[0] - best_val) < 0.01 and x[1] and x[1] != "--:--"]
+    mejores = [x for x in cands if abs(x[0] - best_val) < 0.01 and hora_valida(x[1])]
     if mejores:
         best = min(mejores, key=lambda x: hora_a_min(x[1]))
         return best[0], best[1]
-    return best_val, (hora_act or "--:--")
+    return best_val, (h_act_ok or "--:--")
 
 def extraer_imagen_estacion(html, eid):
     descartar = ("logo", "icono", "icon", "banner", "bandera", "flag", "header", "cabecera", "sprite", "wunder", "aemet", "tiempo/", "weather/", "favicon", "boton", "button")
@@ -248,7 +248,9 @@ def main():
     utc = datetime.now(timezone.utc)
     es = utc + timedelta(hours=1)
     hoy, hora_bot = es.strftime("%d/%m"), es.strftime("%H:%M")
-    es_mismo_dia = prev.get("fecha_dia") == hoy
+    es_mismo_dia = (prev.get("fecha_dia") == hoy) or any(
+        p.get("t", "").startswith(hoy) for h in historial.values() for p in h[-5:]
+    )
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         res = list(pool.map(leer_estacion, estaciones))
@@ -263,7 +265,8 @@ def main():
             r["imagen"] = ant_raw["imagen"]
 
         web = r.pop("_web", {})
-        hora_reg = r.get("hora_estacion") or hora_bot
+        hora_reg = r.get("hora_estacion") if hora_valida(r.get("hora_estacion")) else hora_bot
+        r["hora_estacion"] = hora_reg
         marca = f"{hoy} {hora_reg}"
 
         hist = [p for p in historial.get(eid, []) if valido(p.get("temp"))]
