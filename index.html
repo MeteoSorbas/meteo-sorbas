@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Analítica sin cookies (RGPD): sustituye TU_CODIGO por tu subdominio gratuito en goatcounter.com -->
+  <script data-goatcounter="https://TU_CODIGO.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   <style>
     :root {
       --bg:#eef2f7; --card:#ffffff; --bd:#dde5ef; --brand:#0b3b66; --brand-2:#0284c7;
@@ -108,8 +110,18 @@
     /* Tarjetas y Tabla */
     .cards { display:none; grid-template-columns:1fr; gap:12px; margin-bottom:16px; }
     .cards.visible { display:grid; }
-    .st-card { background:var(--card); border:1px solid var(--bd); border-top:6px solid var(--c,#cbd5e1); border-radius:16px; padding:14px; box-shadow:var(--shadow); cursor:pointer; transition:transform .15s, box-shadow .15s; }
+    .st-card { position:relative; overflow:hidden; background:var(--card); border:1px solid var(--bd); border-top:6px solid var(--c,#cbd5e1); border-radius:16px; padding:14px; box-shadow:var(--shadow); cursor:pointer; transition:transform .15s, box-shadow .15s; }
     .st-card:hover { transform:translateY(-2px); box-shadow:0 8px 22px -4px rgba(15,23,42,.12); }
+
+    /* Cabecera fotográfica de estación en ficha detallada */
+    .st-photo-banner { position:relative; margin:-14px -14px 12px -14px; height:155px; background:linear-gradient(135deg,#091e36,#0b3b66); overflow:hidden; display:flex; align-items:flex-end; padding:14px; }
+    .st-photo-banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:0; }
+    .st-photo-banner::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(9,20,38,.12) 0%,rgba(9,20,38,.78) 100%); z-index:1; }
+    .st-photo-caption { position:relative; z-index:2; color:#fff; width:100%; display:flex; justify-content:space-between; align-items:flex-end; gap:10px; }
+    .st-photo-caption .st-name { color:#fff; font-size:1.3rem; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+    .st-photo-caption .st-alt { color:#e2e8f0; text-shadow:0 1px 4px rgba(0,0,0,.6); }
+    .st-photo-tag { background:rgba(15,23,42,.55); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.25); color:#f8fafc; font-size:.66rem; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+
     .st-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
     .st-name { font-weight:700; font-size:1.12rem; color:var(--txt); }
     .st-alt { font-size:.74rem; font-weight:600; color:var(--mut); }
@@ -153,6 +165,7 @@
 
     @media (min-width:720px) {
       .hero { padding:30px 24px 100px; min-height:245px; }
+      .st-photo-banner { height:210px; }
       .cards.visible { grid-template-columns:repeat(2,1fr); gap:14px; }
       .map-wrap { height:440px; }
     }
@@ -283,7 +296,7 @@
     </main>
   </div>
 
-  <!-- Vista dedicada de estación: Tarjeta completa + Extremos diarios + Gráfica -->
+  <!-- Vista dedicada de estación: Foto AMETSE + Tarjeta completa + Extremos diarios + Gráfica -->
   <section id="stationDetailView">
     <div class="head">
       <button type="button" class="btn-pill" onclick="cerrarDetalle()">← Volver al listado</button>
@@ -425,6 +438,19 @@
       const hMax = e.hora_temp_max ? ` (${e.hora_temp_max})` : "";
       const hMin = e.hora_temp_min ? ` (${e.hora_temp_min})` : "";
 
+      const bannerFoto = (detallada && e.imagen) ? `
+        <div class="st-photo-banner">
+          <img src="${e.imagen}" alt="${e.nombre}" onerror="this.parentElement.style.display='none'" />
+          <div class="st-photo-caption">
+            <div>
+              <div class="st-name">${e.nombre}</div>
+              <div class="st-alt">⛰️ ${e.altitud ?? "--"} m s.n.m. ${e.hora_estacion ? `· 🕒 ${e.hora_estacion}` : ""}</div>
+            </div>
+            <span class="st-photo-tag">📷 Estación AMETSE</span>
+          </div>
+        </div>
+      ` : "";
+
       const bloqueExtremos = detallada ? `
         <div class="det-ext-title">📊 Extremos diarios registrados y hora</div>
         <div class="sub-box"><span class="sub-lbl">💧 Hum. Máx</span><span class="sub-val">${fmt(e.hum_max,"hum")}</span><span class="sub-hr">${e.hora_hum_max || "--:--"}</span></div>
@@ -437,8 +463,11 @@
       ` : "";
 
       return `<article class="st-card" style="--c:${c};${detallada?"cursor:default;transform:none;":""}" ${!detallada ? `onclick="abrirDetalle('${e.id}')"` : ""}>
+        ${bannerFoto}
         <div class="st-top">
-          <div><div class="st-name">${e.nombre}</div><div class="st-alt">⛰️ ${e.altitud ?? "--"} m s.n.m. ${e.hora_estacion ? `· 🕒 ${e.hora_estacion}` : ""}</div></div>
+          <div>
+            ${bannerFoto ? `<div class="st-alt" style="font-weight:700;color:var(--brand)">🌡️ Registro actual</div>` : `<div class="st-name">${e.nombre}</div><div class="st-alt">⛰️ ${e.altitud ?? "--"} m s.n.m. ${e.hora_estacion ? `· 🕒 ${e.hora_estacion}` : ""}</div>`}
+          </div>
           <div class="st-right">
             <div class="st-now">${fmt(e[metric], metric)}</div>
             <div class="ext">
@@ -652,6 +681,9 @@
       document.body.classList.add("station-view-mode");
       window.scrollTo(0, 0);
       if (!fromPop) history.pushState({ id }, "", `#estacion-${id}`);
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: `/estacion/${id}`, title: id, event: false });
+      }
       renderDetailChart();
     }
     function cerrarDetalle(fromPop = false) {
