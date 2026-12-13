@@ -46,6 +46,10 @@
     .btn-pill { background:var(--bg); border:1px solid var(--bd); color:var(--brand); padding:5px 10px; border-radius:999px; font:700 .73rem 'DM Sans',sans-serif; cursor:pointer; white-space:nowrap; }
     .btn-pill.active { background:var(--brand); border-color:var(--brand); color:#fff; }
 
+    .map-title-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .map-select { background:var(--bg); border:1.5px solid var(--bd); color:var(--brand); border-radius:999px; padding:5px 12px; font:700 .8rem 'DM Sans',sans-serif; cursor:pointer; outline:none; }
+    .map-select:focus { border-color:var(--brand); background:#fff; }
+
     .map-wrap { position:relative; width:100%; height:350px; border-radius:12px; overflow:hidden; border:1px solid var(--bd); background:#e2e8f0; }
     #sorbasMap { width:100%; height:100%; z-index:1; }
     .map-badge { position:absolute; top:10px; left:52px; z-index:500; background:rgba(255,255,255,.94); border:1px solid var(--bd); border-radius:999px; padding:5px 11px; font-size:.76rem; font-weight:700; color:var(--txt); box-shadow:0 2px 8px rgba(15,23,42,.18); display:inline-flex; align-items:center; gap:6px; pointer-events:none; }
@@ -142,12 +146,15 @@
     </header>
 
     <main class="main">
-      <!-- 1. Mapa multicapa -->
+      <!-- 1. Mapa multicapa con desplegable de parámetro en el título -->
       <section class="box">
         <div class="head">
           <div>
-            <h2 id="mapTitle">Mapa · Temperatura</h2>
-            <p>Toca un marcador para ver su gráfica</p>
+            <div class="map-title-row">
+              <h2>Mapa · Sorbas</h2>
+              <select id="mapParamSelect" class="map-select" aria-label="Elegir parámetro del mapa"></select>
+            </div>
+            <p style="margin-top:3px;">Toca un marcador para ver su gráfica</p>
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;" id="mapLayers">
             <button type="button" class="btn-pill active" data-layer="relieve">Relieve</button>
@@ -268,7 +275,6 @@
     const PALETTE = ["#0f4c81","#dc2626","#16a34a","#d97706","#7c3aed","#0891b2","#db2777","#4f46e5"];
     const ICONOS_WMO = { 0:"☀️", 1:"🌤️", 2:"⛅", 3:"☁️", 45:"🌫️", 48:"🌫️", 51:"🌦️", 53:"🌦️", 55:"🌦️", 61:"🌧️", 63:"🌧️", 65:"🌧️", 71:"🌨️", 73:"🌨️", 75:"🌨️", 80:"🌦️", 81:"🌧️", 82:"⛈️", 95:"⛈️", 96:"⛈️", 99:"⛈️" };
 
-    // Estados independientes al arrancar: mapa y tarjetas en 'temp', ranking en estacional; al elegir parámetro se sincronizan
     const mesActual = new Date().getMonth() + 1;
     let mapMetric = "temp";
     let cardMetric = "temp";
@@ -348,7 +354,13 @@
       return { lo: vals.length ? Math.min(...vals) : 0, hi: vals.length ? Math.max(...vals) : 100 };
     }
 
-    // Inicializar botones
+    // Inicializar desplegable del mapa y botones
+    const mapSel = document.getElementById("mapParamSelect");
+    mapSel.innerHTML = Object.entries(PARAMS).map(([k,v]) =>
+      `<option value="${k}">${v.icon} ${v.label}</option>`).join("");
+    mapSel.value = mapMetric;
+    mapSel.onchange = e => { hit(); seleccionarParametro(e.target.value); };
+
     document.getElementById("sortChips").innerHTML = Object.entries(PARAMS).map(([k,v]) =>
       `<button type="button" class="btn-pill ${k===cardMetric?"active":""}" data-s="${k}">${v.icon} ${v.label}</button>`).join("");
     document.getElementById("sortChips").onclick = e => {
@@ -391,7 +403,7 @@
 
     function renderMap(lista) {
       const meta = PARAMS[mapMetric];
-      document.getElementById("mapTitle").textContent = `Mapa · ${meta.label}`;
+      mapSel.value = mapMetric;
       document.getElementById("mapBadge").textContent = `${meta.icon} ${meta.label}`;
       if (!window.L) return;
 
@@ -454,7 +466,7 @@
       // 1. Mapa
       renderMap(filtradas);
 
-      // 2. Ranking Top 5 (usa rkMetric)
+      // 2. Ranking Top 5
       const rkAsc = PARAMS[rkMetric].asc;
       const rkSorted = [...filtradas].filter(e => e[rkMetric] != null).sort((a,b) => rkAsc ? a[rkMetric]-b[rkMetric] : b[rkMetric]-a[rkMetric]);
       const { lo: rkLo, hi: rkHi } = rangoDe(rkSorted, rkMetric);
@@ -474,7 +486,7 @@
         </div>`;
       }).join("");
 
-      // 3. Tarjetas y Tabla (usa cardMetric: inicia en Temperatura actual o Lluvia si llueve en >= 2 estaciones)
+      // 3. Tarjetas y Tabla
       document.querySelectorAll("#sortChips .btn-pill").forEach(b => b.classList.toggle("active", b.dataset.s === cardMetric));
       const cAsc = PARAMS[cardMetric].asc;
       const cardsList = [...filtradas].sort((a,b) => {
@@ -630,7 +642,6 @@
         const res = await fetch(`datos.json?t=${Date.now()}`, { cache: "no-store" });
         appData = await res.json();
 
-        // Si 2 o más estaciones registran lluvia hoy, arrancar mapa, tarjetas y ranking en 'lluvia'
         if (!inicioAplicado) {
           inicioAplicado = true;
           const conLluvia = (appData.estaciones || []).filter(e => (e.lluvia ?? 0) > 0).length;
