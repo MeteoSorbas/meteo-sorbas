@@ -49,6 +49,14 @@ def es_temp_valida(val):
     return val is not None and TEMP_MIN_VALIDA <= val <= TEMP_MAX_VALIDA
 
 
+def leer_html_ametse(url, headers, timeout=12):
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+        # AMETSE usa charset=ISO-8859-1 en sus cabeceras HTML
+        return raw.decode("iso-8859-1", errors="ignore")
+
+
 def es_paisaje_valido(url, texto_alt="", exigir_palabra_paisaje=False):
     if not url:
         return False
@@ -243,97 +251,129 @@ def extraer_valor(html, patrones, por_defecto=None, min_val=None, max_val=None):
     return por_defecto
 
 
-def extraer_extremos_ametse(html, eid, headers):
+def limpiar_html_texto(fragmento):
+    txt = re.sub(r'<[^>]+>', ' ', fragmento)
+    txt = txt.replace("&deg;", "°").replace("&ordm;", "°").replace("&nbsp;", " ")
+    return re.sub(r'\s+', ' ', txt).strip()
+
+
+def analizar_tablas_ametse(html):
+    """
+    Extrae pares (etiqueta, valor) de las tablas HTML de AMETSE (#tabladedatos y .tablainfo).
+    """
+    pares = []
+    for tabla in re.findall(r'<table[^>]*>(.*?)</table>', html, re.IGNORECASE | re.DOTALL):
+        for fila in re.findall(r'<tr[^>]*>(.*?)</tr>', tabla, re.IGNORECASE | re.DOTALL):
+            celdas = re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', fila, re.IGNORECASE | re.DOTALL)
+            celdas_limpias = [limpiar_html_texto(c) for c in celdas if limpiar_html_texto(c)]
+            if celdas_limpias:
+                pares.append(" | ".join(celdas_limpias))
+    return pares
+
+
+def extraer_datos_completos_ametse(html, eid, headers):
     max_dia = None
     min_dia = None
     max_anual = None
     min_anual = None
+    lluvia_anual = None
+    altitud = None
 
-    scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.IGNORECASE | re.DOTALL)
-    scripts_txt = " ".join(scripts)
-    urls_internas = re.findall(r'["\']([^"\']*(?:\.php|\.json|ajax|api|datos|extremos|anual)[^"\']*)["\']', html, re.IGNORECASE)
-    urls_unicas = list(dict.fromkeys(urls_internas))
+    filas_principal = analizar_tablas_ametse(html)
 
-    docs_extra = []
-    for u_rel in urls_unicas:
-        if any(ext in u_rel.lower() for ext in (".css", ".png", ".jpg", ".svg", "google", "facebook", "twitter")):
-            continue
-        u_full = urllib.parse.urljoin(f"{URL_BASE}{eid}", u_rel)
-        if "redmeteo.ametse.org" not in u_full:
-            continue
-        if u_full == f"{URL_BASE}{eid}":
-            continue
+    # Consultar también vista anual de AMETSE (cd=anual / cd=ano) por si ahí publica los récords anuales
+    filas_anual = []
+    for cd_param in ("anual", "ano"):
         try:
-            req = urllib.request.Request(u_full, headers=headers)
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                body = resp.read().decode("utf-8", errors="ignore")
-                if body:
-                    docs_extra.append((u_rel, body))
+            html_anual = leer_html_ametse(f"{URL_BASE}{eid}&dia=&cd={cd_param}", headers, timeout=7)
+            nuevas = analizar_tablas_ametse(html_anual)
+            if nuevas:
+                filas_anual.extend(nuevas)
+                break
         except Exception:
             pass
 
-    muestra_debug = f"URLS:{urls_unicas[:8]} || JS:{scripts_txt[:220]} || EXTRA:{[(u, b[:140]) for u, b in docs_extra[:2]]}"
+    todas_filas = filas_principal + filas_anual
+    muestra_debug = " // ".join(todas_filas[:25])[:700]
 
-    todos_los_textos = [html] + [b for _, b in docs_extra]
-    for doc in todos_los_textos:
-        texto_plano = re.sub(r'<[^>]+>', ' | ', doc)
-        texto_plano = re.sub(r'\s+', ' ', texto_plano)
+    for fila in todas_filas:
+        f_low = fila.lower()
 
-        for m_anio in re.finditer(r'(?:A[nñ]o|Anual|2026)', texto_plano, re.IGNORECASE):
-            ventana = texto_plano[max(0, m_anio.start() - 80):min(len(texto_plano), m_anio.end() + 200)]
-            nums_c = [
-                float(n.group(1).replace(",", "."))
-                for n in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])', ventana)
-                if es_temp_valida(float(n.group(1).replace(",", ".")))
-            ]
-            if len(nums_c) >= 2:
-                max_anual = max(nums_c)
-                min_anual = min(nums_c)
-                break
+        # Altitud
+        if "altitud" in f_low or "elevación" in f_low or "elevacion" in f_low:
+            m_alt = re.search(r'([0-9]{2,4})\s*m', f_low)
+            if m_alt:
+                altitud = int(m_alt.group(1))
 
-        for m_hoy in re.finditer(r'(?:Hoy|Diaria|D[ií]a)', texto_plano, re.IGNORECASE):
-            ventana = texto_plano[max(0, m_hoy.start() - 40):min(len(texto_plano), m_hoy.end() + 200)]
-            nums_c = [
-                float(n.group(1).replace(",", "."))
-                for n in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])', ventana)
-                if es_temp_valida(float(n.group(1).replace(",", ".")))
-            ]
-            if len(nums_c) >= 2:
-                max_dia = max(nums_c)
-                min_dia = min(nums_c)
-                break
+        # Lluvia anual
+        if "lluvia anual" in f_low or ("anual" in f_low and ("mm" in f_low or "l/m" in f_low)):
+            m_ll = re.search(r'([0-9]+[.,]?[0-9]*)\s*(?:mm|l/m)', f_low)
+            if m_ll:
+                lluvia_anual = float(m_ll.group(1).replace(",", "."))
 
-    return max_dia, min_dia, max_anual, min_anual, muestra_debug
+        # Temperaturas extremas en tablas (.thmax / .thmin / .campo / .dato)
+        nums_temp = [
+            float(n.group(1).replace(",", "."))
+            for n in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])\s*°?C?', fila)
+            if es_temp_valida(float(n.group(1).replace(",", ".")))
+        ]
+        if not nums_temp:
+            continue
+
+        es_anual = any(k in f_low for k in ("anual", "año", "2026", "históric", "historic", "récord", "record"))
+        es_max = any(k in f_low for k in ("máx", "max", "alta", "calurosa"))
+        es_min = any(k in f_low for k in ("mín", "min", "baja", "fría", "fria"))
+
+        if es_anual:
+            if es_max and not es_min:
+                max_anual = max(nums_temp)
+            elif es_min and not es_max:
+                min_anual = min(nums_temp)
+            elif len(nums_temp) >= 2:
+                max_anual = max(nums_temp)
+                min_anual = min(nums_temp)
+        else:
+            if es_max and not es_min and max_dia is None:
+                max_dia = max(nums_temp)
+            elif es_min and not es_max and min_dia is None:
+                min_dia = min(nums_temp)
+            elif ("temperatura" in f_low or "temp" in f_low) and len(nums_temp) >= 2:
+                if max_dia is None:
+                    max_dia = max(nums_temp)
+                if min_dia is None:
+                    min_dia = min(nums_temp)
+
+    return max_dia, min_dia, max_anual, min_anual, lluvia_anual, altitud, muestra_debug
 
 
 def consultar_estacion(est):
     eid = est["id"]
     url = f"{URL_BASE}{eid}"
     headers = {"User-Agent": "Mozilla/5.0 (MeteoSorbasBot/1.0)"}
-    req = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            html = resp.read().decode("utf-8", errors="ignore")
+        html = leer_html_ametse(url, headers, timeout=15)
 
         temp = extraer_valor(html, [
+            r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)',
             r'id=["\']temp["\'][^>]*>\s*([\-0-9.,]+)',
             r'Temperatura\s*(?:actual)?[^0-9\-]{0,40}([\-0-9]+\.[0-9])\s*°?C',
             r'([\-0-9]+\.[0-9])\s*°C'
         ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
 
-        max_dia_tab, min_dia_tab, temp_max_anual_web, temp_min_anual_web, muestra_debug = extraer_extremos_ametse(html, eid, headers)
+        max_dia_tab, min_dia_tab, temp_max_anual_web, temp_min_anual_web, lluvia_anual_tab, altitud_tab, muestra_debug = extraer_datos_completos_ametse(html, eid, headers)
 
         temp_max_dia_web = max_dia_tab if max_dia_tab is not None else extraer_valor(html, [
-            r'M[aá]x(?:ima)?\s+(?:hoy|diaria|d[ií]a)[^0-9\-]{0,40}([\-0-9.,]+)\s*°?C',
-            r'id=["\']tmax["\'][^>]*>\s*([\-0-9.,]+)'
+            r'class=["\']thmax["\'][^>]*>[^0-9\-]*([\-0-9.,]+)',
+            r'M[aá]x(?:ima)?[^0-9\-]{0,40}([\-0-9.,]+)\s*°?C'
         ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
 
         temp_min_dia_web = min_dia_tab if min_dia_tab is not None else extraer_valor(html, [
-            r'M[ií]n(?:ima)?\s+(?:hoy|diaria|d[ií]a)[^0-9\-]{0,40}([\-0-9.,]+)\s*°?C',
-            r'id=["\']tmin["\'][^>]*>\s*([\-0-9.,]+)'
+            r'class=["\']thmin["\'][^>]*>[^0-9\-]*([\-0-9.,]+)',
+            r'M[ií]n(?:ima)?[^0-9\-]{0,40}([\-0-9.,]+)\s*°?C'
         ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
 
         hum = extraer_valor(html, [
+            r'class=["\']Humedad["\'][^>]*>\s*([0-9.,]+)',
             r'id=["\']hum["\'][^>]*>\s*([0-9.,]+)',
             r'Humedad[^0-9]{0,40}([0-9.,]+)\s*%'
         ], min_val=0.0, max_val=100.0)
@@ -354,12 +394,12 @@ def consultar_estacion(est):
             r'Lluvia[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)'
         ], 0.0, min_val=0.0, max_val=500.0)
 
-        lluvia_anual_web = extraer_valor(html, [
-            r'(?:Anual|A[nñ]o)[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)',
+        lluvia_anual_web = lluvia_anual_tab if lluvia_anual_tab is not None else extraer_valor(html, [
+            r'Lluvia\s+anual[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)',
             r'Precipitaci[oó]n\s+anual[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)'
         ], min_val=0.0, max_val=3000.0)
 
-        altitud_web = extraer_valor(html, [
+        altitud_web = altitud_tab if altitud_tab is not None else extraer_valor(html, [
             r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,40}([0-9.,]+)\s*m\b'
         ], min_val=0.0, max_val=3000.0)
 
