@@ -34,7 +34,7 @@
     .brand-row { display:flex; align-items:center; gap:12px; }
     .logo-box { width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.32); display:grid; place-items:center; overflow:hidden; flex-shrink:0; }
     .logo-box img { width:100%; height:100%; object-fit:cover; }
-    h1, h2, .st-now, .detail-now-temp { font-family:'Fraunces',Georgia,serif; font-weight:700; }
+    h1, h2, .st-now { font-family:'Fraunces',Georgia,serif; font-weight:700; }
     h1 { font-size:1.6rem; line-height:1.1; }
     .brand-row p { font-size:.8rem; color:#e2e8f0; }
 
@@ -80,13 +80,14 @@
     .legend { margin-top:10px; padding-top:8px; border-top:1px solid #f1f5f9; display:flex; align-items:center; gap:8px; font-size:.68rem; font-weight:600; color:var(--mut); }
     .legend-bar { flex:1; height:7px; border-radius:999px; border:1px solid rgba(15,23,42,.15); }
 
-    .cards { display:grid; grid-template-columns:1fr; gap:11px; margin-bottom:16px; }
+    .cards { display:none; grid-template-columns:1fr; gap:11px; margin-bottom:16px; }
+    .cards.visible { display:grid; }
     .st-card { background:var(--card); border:4px solid var(--c,#cbd5e1); border-radius:16px; padding:13px; box-shadow:0 2px 6px rgba(15,23,42,.06); cursor:pointer; }
     .st-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
-    .st-name { font-weight:700; font-size:1.05rem; }
-    .st-alt { font-size:.73rem; font-weight:600; color:var(--mut); }
+    .st-name { font-weight:700; font-size:1.1rem; }
+    .st-alt { font-size:.74rem; font-weight:600; color:var(--mut); }
     .st-right { display:flex; align-items:center; gap:9px; }
-    .st-now { font-size:1.95rem; line-height:1; }
+    .st-now { font-size:2rem; line-height:1; }
     .ext { display:flex; flex-direction:column; gap:3px; font-size:.74rem; font-weight:700; }
     .tmax { background:#fff7ed; color:var(--warm); padding:2px 6px; border-radius:5px; }
     .tmin { background:#f0f9ff; color:var(--cold); padding:2px 6px; border-radius:5px; }
@@ -99,6 +100,8 @@
 
     .table-box { display:none; overflow-x:auto; }
     .table-box.visible { display:block; }
+    .st-row-click { cursor:pointer; }
+    .st-row-click:hover { background:#f8fafc; }
 
     .cmp-chips { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 10px; }
     .cmp-chip { display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--bd); background:var(--bg); color:var(--sec); padding:5px 10px; border-radius:999px; font:600 .75rem 'DM Sans',sans-serif; cursor:pointer; }
@@ -116,10 +119,10 @@
     .f-pill { display:inline-flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--bd); padding:4px 10px; border-radius:999px; text-decoration:none; color:var(--txt); font-weight:700; }
 
     @media (min-width:720px) {
-      .cards { grid-template-columns:repeat(2,1fr); gap:14px; }
+      .cards.visible { grid-template-columns:repeat(2,1fr); gap:14px; }
       .map-wrap { height:430px; }
     }
-    @media (min-width:1060px) { .cards { grid-template-columns:repeat(3,1fr); } }
+    @media (min-width:1060px) { .cards.visible { grid-template-columns:repeat(3,1fr); } }
   </style>
 </head>
 <body>
@@ -154,7 +157,7 @@
               <h2>Mapa · Sorbas</h2>
               <select id="mapParamSelect" class="map-select" aria-label="Elegir parámetro del mapa"></select>
             </div>
-            <p style="margin-top:3px;">Toca un marcador para ver su gráfica</p>
+            <p style="margin-top:3px;">Toca un marcador para ver su ficha y gráfica</p>
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;" id="mapLayers">
             <button type="button" class="btn-pill active" data-layer="relieve">Relieve</button>
@@ -191,22 +194,22 @@
         <div class="search-row">
           <input type="text" id="searchInput" class="search-input" placeholder="Buscar núcleo o pedanía..." oninput="render()" />
           <div style="display:flex;gap:4px;">
-            <button type="button" class="btn-pill active" id="btnCards" onclick="setVista('cards')">Tarjetas</button>
-            <button type="button" class="btn-pill" id="btnTable" onclick="setVista('table')">Tabla</button>
+            <button type="button" class="btn-pill active" id="btnTable" onclick="setVista('table')">Tabla</button>
+            <button type="button" class="btn-pill" id="btnCards" onclick="setVista('cards')">Tarjetas</button>
           </div>
         </div>
         <div class="chips" id="sortChips"></div>
         <div class="legend"><span id="legMin">--</span><div class="legend-bar" id="legBar"></div><span id="legMax">--</span></div>
       </section>
 
-      <!-- 5. Tarjetas / Tabla -->
-      <section class="cards" id="cardsGrid"></section>
-      <section class="box table-box" id="tableWrap">
+      <!-- 5. Tabla por defecto / Tarjetas -->
+      <section class="box table-box visible" id="tableWrap">
         <table>
-          <thead><tr><th>Estación</th><th>24h</th><th>Alt.</th><th>Actual</th><th>Máx</th><th>Mín</th><th>Hum</th><th>Viento</th><th>Racha</th><th>Lluvia</th><th>Int.</th></tr></thead>
+          <thead><tr><th>Estación</th><th>24h</th><th>Alt.</th><th>Actual</th><th>Máx</th><th>Mín</th><th>Hum.</th><th>Viento</th><th>Racha</th><th>Lluvia</th><th>Int.</th></tr></thead>
           <tbody id="tableBody"></tbody>
         </table>
       </section>
+      <section class="cards" id="cardsGrid"></section>
 
       <!-- 6. Comparador gráfico multi-estación -->
       <section class="box">
@@ -232,16 +235,17 @@
     </main>
   </div>
 
-  <!-- Vista dedicada de gráfica individual -->
+  <!-- Vista dedicada de estación: Tarjeta completa + Gráfica detallada -->
   <section id="stationDetailView">
     <div class="head">
-      <button type="button" class="btn-pill" onclick="cerrarDetalle()">← Volver a estaciones</button>
+      <button type="button" class="btn-pill" onclick="cerrarDetalle()">← Volver al listado</button>
       <span class="pill" style="background:var(--card);color:var(--mut);border-color:var(--bd);" id="detTime">--:--</span>
     </div>
-    <div class="box" style="display:flex;justify-content:space-between;align-items:center;">
-      <div><h2 id="detName" style="font-size:1.3rem;">Sorbas</h2><p id="detMeta" style="font-size:.8rem;color:var(--mut);"></p></div>
-      <div class="detail-now-temp" id="detTemp" style="font-size:2rem;color:var(--brand);">--°</div>
-    </div>
+
+    <!-- Tarjeta completa de la estación seleccionada -->
+    <div id="detCardBox" style="margin-bottom:14px;"></div>
+
+    <!-- Gráfica detallada -->
     <div class="box">
       <div class="hourly-strip" id="detForecast"></div>
       <div class="chips" id="detTabs"></div>
@@ -368,6 +372,29 @@
       return false;
     }
 
+    function htmlTarjetaEstacion(e, metric, lo, hi, clickable = true) {
+      const c = getColor(e[metric], metric, lo, hi);
+      const fc = e.prediccion_24h;
+      return `<article class="st-card" style="--c:${c};${clickable?"":"cursor:default;"}" ${clickable ? `onclick="abrirDetalle('${e.id}')"` : ""}>
+        <div class="st-top">
+          <div><div class="st-name">${e.nombre}</div><div class="st-alt">${e.altitud ?? "--"} m s.n.m.</div></div>
+          <div class="st-right">
+            <div class="st-now">${fmt(e[metric], metric)}</div>
+            <div class="ext"><span class="tmax">▲ ${fmt(e.temp_max,"temp")}</span><span class="tmin">▼ ${fmt(e.temp_min,"temp")}</span></div>
+          </div>
+        </div>
+        ${fc ? `<div class="fc-strip"><span>${ICONOS_WMO[fc.code]||"⛅"} Próx. 24h: ${fc.texto}</span><span>${fc.prob_lluvia>=15?`☂ ${fc.prob_lluvia}% · `:""}${fc.temp_min}°/${fc.temp_max}°</span></div>` : ""}
+        <div class="sub-grid">
+          <div class="sub-box"><span class="sub-lbl">${metric==="temp"?"Humedad":"Actual"}</span><span class="sub-val">${metric==="temp"?fmt(e.hum,"hum"):fmt(e.temp,"temp")}</span></div>
+          <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${fmt(e.viento,"viento")}</span></div>
+          <div class="sub-box"><span class="sub-lbl">Racha máx.</span><span class="sub-val">${fmt(e.racha,"racha")}</span></div>
+          <div class="sub-box"><span class="sub-lbl">Lluvia hoy</span><span class="sub-val">${fmt(e.lluvia??0,"lluvia")}</span></div>
+          <div class="sub-box"><span class="sub-lbl">Intensidad</span><span class="sub-val">${fmt(e.intensidad_lluvia??0,"intensidad_lluvia")}</span></div>
+          <div class="sub-box"><span class="sub-lbl">Presión</span><span class="sub-val">${fmt(e.presion,"presion")}</span></div>
+        </div>
+      </article>`;
+    }
+
     const mapSel = document.getElementById("mapParamSelect");
     mapSel.innerHTML = Object.entries(PARAMS).map(([k,v]) => `<option value="${k}">${v.icon} ${v.label}</option>`).join("");
     mapSel.value = mapMetric;
@@ -401,10 +428,10 @@
 
     function setVista(v) {
       hit();
-      document.getElementById("btnCards").classList.toggle("active", v === "cards");
       document.getElementById("btnTable").classList.toggle("active", v === "table");
-      document.getElementById("cardsGrid").style.display = v === "cards" ? "grid" : "none";
+      document.getElementById("btnCards").classList.toggle("active", v === "cards");
       document.getElementById("tableWrap").classList.toggle("visible", v === "table");
+      document.getElementById("cardsGrid").classList.toggle("visible", v === "cards");
     }
 
     function centrarMapa() {
@@ -511,37 +538,16 @@
         ? "linear-gradient(90deg,#1d4ed8,#06b6d4,#10b981,#f97316,#dc2626)"
         : (cardMetric.includes("lluvia") ? "linear-gradient(90deg,#fff,#16a34a,#eab308,#dc2626,#2563eb,#0f172a)" : "linear-gradient(90deg,#16a34a,#eab308,#dc2626)");
 
-      document.getElementById("cardsGrid").innerHTML = cardsList.map(e => {
-        const c = getColor(e[cardMetric], cardMetric, lo, hi);
-        const fc = e.prediccion_24h;
-        return `<article class="st-card" style="--c:${c}" onclick="abrirDetalle('${e.id}')">
-          <div class="st-top">
-            <div><div class="st-name">${e.nombre}</div><div class="st-alt">${e.altitud ?? "--"} m s.n.m.</div></div>
-            <div class="st-right">
-              <div class="st-now">${fmt(e[cardMetric], cardMetric)}</div>
-              <div class="ext"><span class="tmax">▲ ${fmt(e.temp_max,"temp")}</span><span class="tmin">▼ ${fmt(e.temp_min,"temp")}</span></div>
-            </div>
-          </div>
-          ${fc ? `<div class="fc-strip"><span>${ICONOS_WMO[fc.code]||"⛅"} Próx. 24h: ${fc.texto}</span><span>${fc.prob_lluvia>=15?`☂ ${fc.prob_lluvia}% · `:""}${fc.temp_min}°/${fc.temp_max}°</span></div>` : ""}
-          <div class="sub-grid">
-            <div class="sub-box"><span class="sub-lbl">${cardMetric==="temp"?"Humedad":"Actual"}</span><span class="sub-val">${cardMetric==="temp"?fmt(e.hum,"hum"):fmt(e.temp,"temp")}</span></div>
-            <div class="sub-box"><span class="sub-lbl">Viento</span><span class="sub-val">${fmt(e.viento,"viento")}</span></div>
-            <div class="sub-box"><span class="sub-lbl">Racha</span><span class="sub-val">${fmt(e.racha,"racha")}</span></div>
-            <div class="sub-box"><span class="sub-lbl">Lluvia hoy</span><span class="sub-val">${fmt(e.lluvia??0,"lluvia")}</span></div>
-            <div class="sub-box"><span class="sub-lbl">Intensidad</span><span class="sub-val">${fmt(e.intensidad_lluvia??0,"intensidad_lluvia")}</span></div>
-            <div class="sub-box"><span class="sub-lbl">Presión</span><span class="sub-val">${fmt(e.presion,"presion")}</span></div>
-          </div>
-        </article>`;
-      }).join("");
-
       document.getElementById("tableBody").innerHTML = cardsList.map(e =>
-        `<tr style="border-left:5px solid ${getColor(e[cardMetric],cardMetric,lo,hi)};cursor:pointer" onclick="abrirDetalle('${e.id}')">
+        `<tr class="st-row-click" style="border-left:5px solid ${getColor(e[cardMetric],cardMetric,lo,hi)}" onclick="abrirDetalle('${e.id}')">
           <td><strong>${e.nombre}</strong></td><td>${e.prediccion_24h ? (ICONOS_WMO[e.prediccion_24h.code]||"⛅") : "--"}</td>
           <td>${e.altitud??"--"}m</td><td><strong>${fmt(e.temp,"temp")}</strong></td>
           <td style="color:var(--warm)">${fmt(e.temp_max,"temp")}</td><td style="color:var(--cold)">${fmt(e.temp_min,"temp")}</td>
           <td>${fmt(e.hum,"hum")}</td><td>${e.viento??"--"}</td><td>${e.racha??"--"}</td>
           <td>${e.lluvia??0}</td><td>${(e.intensidad_lluvia??0).toFixed(1)}</td>
         </tr>`).join("");
+
+      document.getElementById("cardsGrid").innerHTML = cardsList.map(e => htmlTarjetaEstacion(e, cardMetric, lo, hi, true)).join("");
     }
 
     function renderCompare() {
@@ -595,7 +601,6 @@
         : `<span style="color:var(--brand)">${fmt(p[detMetric], detMetric)}</span>`;
     }
 
-    // Plugin que dibuja etiquetas permanentes con el máximo y mínimo sobre la línea individual de temperatura
     const etiquetasExtremosPlugin = {
       id: "etiquetasExtremos",
       afterDatasetsDraw(ch) {
@@ -625,7 +630,6 @@
             ? Math.max(top + h + 2, pt.y - 8)
             : Math.min(bottom - 4, pt.y + h + 8);
 
-          // Punto destacado
           ctx.beginPath();
           ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
           ctx.fillStyle = bg;
@@ -634,7 +638,6 @@
           ctx.lineWidth = 1.5;
           ctx.stroke();
 
-          // Píldora de etiqueta
           ctx.fillStyle = bg;
           ctx.beginPath();
           ctx.roundRect(x - w / 2, y - h, w, h, 6);
@@ -655,9 +658,9 @@
     function renderDetailChart() {
       const est = appData.estaciones.find(e => e.id === selectedId) || appData.estaciones[0];
       if (!est) return;
-      document.getElementById("detName").textContent = est.nombre;
-      document.getElementById("detMeta").textContent = `${est.altitud ?? "--"} m · Máx ${fmt(est.temp_max,"temp")} · Mín ${fmt(est.temp_min,"temp")}`;
-      document.getElementById("detTemp").textContent = fmt(est.temp, "temp");
+      const { lo, hi } = rangoDe(appData.estaciones, "temp");
+      document.getElementById("detCardBox").innerHTML = htmlTarjetaEstacion(est, "temp", lo, hi, false);
+
       const tr = est.prediccion_24h?.tramos || [];
       document.getElementById("detForecast").innerHTML = tr.map(x => `<div class="h-slot"><div>${x.hora}</div><div style="font-size:1.1rem">${ICONOS_WMO[x.code]||"⛅"}</div><div>${x.temp??"--"}°</div></div>`).join("");
 
