@@ -53,7 +53,6 @@ def leer_html_ametse(url, headers, timeout=12):
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         raw = resp.read()
-        # AMETSE usa charset=ISO-8859-1 en sus cabeceras HTML
         return raw.decode("iso-8859-1", errors="ignore")
 
 
@@ -257,170 +256,101 @@ def limpiar_html_texto(fragmento):
     return re.sub(r'\s+', ' ', txt).strip()
 
 
-def analizar_tablas_ametse(html):
+def obtener_extremos_anuales_globales_ametse(headers):
     """
-    Extrae pares (etiqueta, valor) de las tablas HTML de AMETSE (#tabladedatos y .tablainfo).
+    Consulta las páginas globales de resúmenes/récords de AMETSE por si publican extremos anuales por eid.
     """
-    pares = []
-    for tabla in re.findall(r'<table[^>]*>(.*?)</table>', html, re.IGNORECASE | re.DOTALL):
-        for fila in re.findall(r'<tr[^>]*>(.*?)</tr>', tabla, re.IGNORECASE | re.DOTALL):
-            celdas = re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', fila, re.IGNORECASE | re.DOTALL)
-            celdas_limpias = [limpiar_html_texto(c) for c in celdas if limpiar_html_texto(c)]
-            if celdas_limpias:
-                pares.append(" | ".join(celdas_limpias))
-    return pares
-
-
-def extraer_datos_completos_ametse(html, eid, headers):
-    max_dia = None
-    min_dia = None
-    max_anual = None
-    min_anual = None
-    lluvia_anual = None
-    altitud = None
-
-    filas_principal = analizar_tablas_ametse(html)
-
-    # Consultar también vista anual de AMETSE (cd=anual / cd=ano) por si ahí publica los récords anuales
-    filas_anual = []
-    for cd_param in ("anual", "ano"):
+    mapa = {}
+    for pagina in ("records.php", "resumen.php", "extremos.php", "anual.php"):
         try:
-            html_anual = leer_html_ametse(f"{URL_BASE}{eid}&dia=&cd={cd_param}", headers, timeout=7)
-            nuevas = analizar_tablas_ametse(html_anual)
-            if nuevas:
-                filas_anual.extend(nuevas)
-                break
+            html = leer_html_ametse(f"https://redmeteo.ametse.org/{pagina}", headers, timeout=8)
+            for fila in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.IGNORECASE | re.DOTALL):
+                m_eid = re.search(r'eid=([A-Z0-9]+)', fila, re.IGNORECASE)
+                if not m_eid:
+                    continue
+                eid = m_eid.group(1).upper()
+                txt = limpiar_html_texto(fila)
+                temps = [
+                    float(n.group(1).replace(",", "."))
+                    for n in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])\s*(?:°|º)?C', txt)
+                    if es_temp_valida(float(n.group(1).replace(",", ".")))
+                ]
+                if len(temps) >= 2:
+                    mapa[eid] = {"max": max(temps), "min": min(temps)}
         except Exception:
             pass
-
-    todas_filas = filas_principal + filas_anual
-    muestra_debug = " // ".join(todas_filas[:25])[:700]
-
-    for fila in todas_filas:
-        f_low = fila.lower()
-
-        # Altitud
-        if "altitud" in f_low or "elevación" in f_low or "elevacion" in f_low:
-            m_alt = re.search(r'([0-9]{2,4})\s*m', f_low)
-            if m_alt:
-                altitud = int(m_alt.group(1))
-
-        # Lluvia anual
-        if "lluvia anual" in f_low or ("anual" in f_low and ("mm" in f_low or "l/m" in f_low)):
-            m_ll = re.search(r'([0-9]+[.,]?[0-9]*)\s*(?:mm|l/m)', f_low)
-            if m_ll:
-                lluvia_anual = float(m_ll.group(1).replace(",", "."))
-
-        # Temperaturas extremas en tablas (.thmax / .thmin / .campo / .dato)
-        nums_temp = [
-            float(n.group(1).replace(",", "."))
-            for n in re.finditer(r'([\-]?[0-9]{1,2}[.,][0-9])\s*°?C?', fila)
-            if es_temp_valida(float(n.group(1).replace(",", ".")))
-        ]
-        if not nums_temp:
-            continue
-
-        es_anual = any(k in f_low for k in ("anual", "año", "2026", "históric", "historic", "récord", "record"))
-        es_max = any(k in f_low for k in ("máx", "max", "alta", "calurosa"))
-        es_min = any(k in f_low for k in ("mín", "min", "baja", "fría", "fria"))
-
-        if es_anual:
-            if es_max and not es_min:
-                max_anual = max(nums_temp)
-            elif es_min and not es_max:
-                min_anual = min(nums_temp)
-            elif len(nums_temp) >= 2:
-                max_anual = max(nums_temp)
-                min_anual = min(nums_temp)
-        else:
-            if es_max and not es_min and max_dia is None:
-                max_dia = max(nums_temp)
-            elif es_min and not es_max and min_dia is None:
-                min_dia = min(nums_temp)
-            elif ("temperatura" in f_low or "temp" in f_low) and len(nums_temp) >= 2:
-                if max_dia is None:
-                    max_dia = max(nums_temp)
-                if min_dia is None:
-                    min_dia = min(nums_temp)
-
-    return max_dia, min_dia, max_anual, min_anual, lluvia_anual, altitud, muestra_debug
+    return mapa
 
 
-def consultar_estacion(est):
+def consultar_estacion(est, mapa_global_anual):
     eid = est["id"]
     url = f"{URL_BASE}{eid}"
     headers = {"User-Agent": "Mozilla/5.0 (MeteoSorbasBot/1.0)"}
     try:
         html = leer_html_ametse(url, headers, timeout=15)
 
+        # 1. Temperatura actual (.Temperatura)
         temp = extraer_valor(html, [
             r'class=["\']Temperatura["\'][^>]*>\s*([\-0-9.,]+)',
-            r'id=["\']temp["\'][^>]*>\s*([\-0-9.,]+)',
-            r'Temperatura\s*(?:actual)?[^0-9\-]{0,40}([\-0-9]+\.[0-9])\s*°?C',
-            r'([\-0-9]+\.[0-9])\s*°C'
+            r'([\-0-9]+\.[0-9])\s*(?:°|º)?C'
         ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
 
-        max_dia_tab, min_dia_tab, temp_max_anual_web, temp_min_anual_web, lluvia_anual_tab, altitud_tab, muestra_debug = extraer_datos_completos_ametse(html, eid, headers)
-
-        temp_max_dia_web = max_dia_tab if max_dia_tab is not None else extraer_valor(html, [
+        # 2. Máxima y mínima del día reales de AMETSE (.thmax y .thmin)
+        # Formato real visto en debug_ametse: "5.5 ºC / 1.0 %  4.9 ºC / 1.0 %"
+        temp_max_dia_web = extraer_valor(html, [
             r'class=["\']thmax["\'][^>]*>[^0-9\-]*([\-0-9.,]+)',
-            r'M[aá]x(?:ima)?[^0-9\-]{0,40}([\-0-9.,]+)\s*°?C'
+            r'([\-0-9]+\.[0-9])\s*(?:°|º)C\s*/\s*[0-9.]+\s*%\s+[\-0-9.]+\s*(?:°|º)C'
         ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
 
-        temp_min_dia_web = min_dia_tab if min_dia_tab is not None else extraer_valor(html, [
+        temp_min_dia_web = extraer_valor(html, [
             r'class=["\']thmin["\'][^>]*>[^0-9\-]*([\-0-9.,]+)',
-            r'M[ií]n(?:ima)?[^0-9\-]{0,40}([\-0-9.,]+)\s*°?C'
+            r'[\-0-9.]+\s*(?:°|º)C\s*/\s*[0-9.]+\s*%\s+([\-0-9]+\.[0-9])\s*(?:°|º)C'
         ], min_val=TEMP_MIN_VALIDA, max_val=TEMP_MAX_VALIDA)
 
+        # 3. Humedad actual (.Humedad)
         hum = extraer_valor(html, [
             r'class=["\']Humedad["\'][^>]*>\s*([0-9.,]+)',
-            r'id=["\']hum["\'][^>]*>\s*([0-9.,]+)',
-            r'Humedad[^0-9]{0,40}([0-9.,]+)\s*%'
+            r'(?:°|º)C\s+([0-9.,]+)\s*%'
         ], min_val=0.0, max_val=100.0)
 
+        # 4. Viento y racha
         viento = extraer_valor(html, [
-            r'id=["\']viento["\'][^>]*>\s*([0-9.,]+)',
+            r'([0-9.,]+)\s*km/h\s+[A-Z]{1,3}\b',
             r'Viento[^0-9]{0,40}([0-9.,]+)\s*km/h'
         ], min_val=0.0, max_val=250.0)
 
         racha = extraer_valor(html, [
-            r'id=["\']racha["\'][^>]*>\s*([0-9.,]+)',
+            r'km/h\s+[A-Z]{1,3}\s+([0-9.,]+)\s*km/h',
             r'Racha[^0-9]{0,40}([0-9.,]+)\s*km/h'
         ], min_val=0.0, max_val=300.0)
 
+        # 5. Lluvia diaria y lluvia anual real de AMETSE ("0 mm Diaria | 142.9 mm Anual")
         lluvia = extraer_valor(html, [
-            r'id=["\']lluvia["\'][^>]*>\s*([0-9.,]+)',
-            r'Precipitaci[oó]n[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)',
-            r'Lluvia[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)'
+            r'([0-9.,]+)\s*mm\s*Diaria',
+            r'([0-9.,]+)\s*(?:mm|l/m)'
         ], 0.0, min_val=0.0, max_val=500.0)
 
-        lluvia_anual_web = lluvia_anual_tab if lluvia_anual_tab is not None else extraer_valor(html, [
-            r'Lluvia\s+anual[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)',
-            r'Precipitaci[oó]n\s+anual[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)'
+        lluvia_anual_web = extraer_valor(html, [
+            r'([0-9.,]+)\s*mm\s*Anual',
+            r'Lluvia\s+anual[^0-9]{0,40}([0-9.,]+)\s*(?:mm|l/m)'
         ], min_val=0.0, max_val=3000.0)
 
-        altitud_web = altitud_tab if altitud_tab is not None else extraer_valor(html, [
-            r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,40}([0-9.,]+)\s*m\b'
-        ], min_val=0.0, max_val=3000.0)
-
+        # 6. Presión y altitud
         presion = extraer_valor(html, [
-            r'id=["\']presion["\'][^>]*>\s*([0-9.,]+)',
-            r'Presi[oó]n[^0-9]{0,40}([0-9.,]+)\s*hPa'
+            r'([0-9.,]+)\s*hPa'
         ], min_val=850.0, max_val=1080.0)
 
-        radiacion = extraer_valor(html, [
-            r'id=["\']rad["\'][^>]*>\s*([0-9.,]+)',
-            r'Radiaci[oó]n[^0-9]{0,40}([0-9.,]+)\s*W/m'
-        ], min_val=0.0, max_val=1600.0)
-
-        uv = extraer_valor(html, [
-            r'id=["\']uv["\'][^>]*>\s*([0-9.,]+)',
-            r'\bUV\b[^0-9]{0,30}([0-9.,]+)'
-        ], min_val=0.0, max_val=18.0)
+        altitud_web = extraer_valor(html, [
+            r'(?:Altitud|Elevaci[oó]n)[^0-9]{0,40}([0-9.,]+)\s*m\b'
+        ], min_val=0.0, max_val=3000.0)
 
         altitud_final = est.get("altitud")
         if altitud_final is None and altitud_web is not None:
             altitud_final = int(round(altitud_web))
+
+        glob_anual = mapa_global_anual.get(eid.upper(), {})
+        temp_max_anual_web = glob_anual.get("max")
+        temp_min_anual_web = glob_anual.get("min")
 
         online = es_temp_valida(temp)
         return {
@@ -434,15 +364,12 @@ def consultar_estacion(est):
             "temp_min_dia_web": temp_min_dia_web,
             "temp_max_anual_web": temp_max_anual_web,
             "temp_min_anual_web": temp_min_anual_web,
-            "muestra_debug": muestra_debug,
             "hum": hum,
             "viento": viento,
             "racha": racha,
             "lluvia": lluvia,
             "lluvia_anual_web": lluvia_anual_web,
-            "presion": presion,
-            "radiacion": radiacion,
-            "uv": uv
+            "presion": presion
         }
     except Exception as e:
         return {
@@ -451,7 +378,6 @@ def consultar_estacion(est):
             "zona": est.get("zona", "Sorbas"),
             "altitud": est.get("altitud"),
             "online": False,
-            "muestra_debug": f"ERR:{e}",
             "error": str(e)
         }
 
@@ -480,10 +406,12 @@ def main():
         acumulado_anual = {}
         extremos_anuales = {}
 
+    headers = {"User-Agent": "Mozilla/5.0 (MeteoSorbasBot/1.0)"}
     foto_fondo = obtener_foto_diaria(fecha_iso_dia, datos_previos)
+    mapa_global_anual = obtener_extremos_anuales_globales_ametse(headers)
 
     with ThreadPoolExecutor(max_workers=12) as pool:
-        resultados = list(pool.map(consultar_estacion, estaciones))
+        resultados = list(pool.map(lambda e: consultar_estacion(e, mapa_global_anual), estaciones))
 
     altitudes_unicas = {r.get("altitud") for r in resultados}
     mapa_predicciones = {}
@@ -492,16 +420,10 @@ def main():
         for alt, fut in futuros.items():
             mapa_predicciones[alt] = fut.result()
 
-    debug_muestra = "SIN_MUESTRA"
-
     for r in resultados:
         eid = r["id"]
         if eid not in historial:
             historial[eid] = []
-
-        if eid == "ISORBA2" and r.get("muestra_debug"):
-            debug_muestra = r["muestra_debug"]
-        r.pop("muestra_debug", None)
 
         historial[eid] = [
             p for p in historial[eid]
@@ -533,9 +455,7 @@ def main():
                 "viento": r["viento"],
                 "racha": r["racha"],
                 "lluvia": r["lluvia"],
-                "presion": r["presion"],
-                "rad": r["radiacion"],
-                "uv": r["uv"]
+                "presion": r["presion"]
             })
             historial[eid] = historial[eid][-MAX_PUNTOS_HISTORIAL:]
 
@@ -556,21 +476,28 @@ def main():
         r["temp_max"] = max(temps_hoy) if temps_hoy else None
         r["temp_min"] = min(temps_hoy) if temps_hoy else None
 
-        ext_reg = extremos_anuales.get(eid, {"max": None, "min": None})
+        # Extremos anuales: usar datos oficiales de AMETSE si existen; si no, mostrar None ("--") para no confundir con el dato de hoy
+        ext_reg = extremos_anuales.get(eid, {"max": None, "min": None, "oficial": False})
         web_max = r.get("temp_max_anual_web")
         web_min = r.get("temp_min_anual_web")
-        prev_max = ext_reg.get("max")
-        prev_min = ext_reg.get("min")
 
-        temps_hist = [p["temp"] for p in historial[eid] if es_temp_valida(p.get("temp"))]
+        if es_temp_valida(web_max) or es_temp_valida(web_min):
+            candidatas_max = [v for v in [web_max, ext_reg.get("max"), r.get("temp_max")] if es_temp_valida(v)]
+            candidatas_min = [v for v in [web_min, ext_reg.get("min"), r.get("temp_min")] if es_temp_valida(v)]
+            max_anual_val = round(max(candidatas_max), 1) if candidatas_max else None
+            min_anual_val = round(min(candidatas_min), 1) if candidatas_min else None
+            extremos_anuales[eid] = {"max": max_anual_val, "min": min_anual_val, "oficial": True}
+        elif ext_reg.get("oficial"):
+            candidatas_max = [v for v in [ext_reg.get("max"), r.get("temp_max")] if es_temp_valida(v)]
+            candidatas_min = [v for v in [ext_reg.get("min"), r.get("temp_min")] if es_temp_valida(v)]
+            max_anual_val = round(max(candidatas_max), 1) if candidatas_max else None
+            min_anual_val = round(min(candidatas_min), 1) if candidatas_min else None
+            extremos_anuales[eid] = {"max": max_anual_val, "min": min_anual_val, "oficial": True}
+        else:
+            extremos_anuales[eid] = {"max": None, "min": None, "oficial": False}
+            max_anual_val = None
+            min_anual_val = None
 
-        candidatas_max = [v for v in [web_max, prev_max, r.get("temp_max")] + temps_hist if es_temp_valida(v)]
-        candidatas_min = [v for v in [web_min, prev_min, r.get("temp_min")] + temps_hist if es_temp_valida(v)]
-
-        max_anual_val = round(max(candidatas_max), 1) if candidatas_max else None
-        min_anual_val = round(min(candidatas_min), 1) if candidatas_min else None
-
-        extremos_anuales[eid] = {"max": max_anual_val, "min": min_anual_val}
         r["temp_max_anual"] = max_anual_val
         r["temp_min_anual"] = min_anual_val
         r.pop("temp_max_dia_web", None)
@@ -584,7 +511,6 @@ def main():
         "anio_natural": anio_actual,
         "foto_fecha": fecha_iso_dia,
         "foto_fondo": foto_fondo,
-        "debug_ametse": debug_muestra,
         "acumulado_anual": acumulado_anual,
         "extremos_anuales": extremos_anuales,
         "estaciones": resultados,
