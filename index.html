@@ -52,9 +52,11 @@
     .main { margin-top:-26px; padding:0 12px 42px; z-index:3; }
 
     .status-strip { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:32px; }
-    .pill { background:rgba(15,23,42,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.24); padding:5px 11px; border-radius:999px; font-size:.75rem; color:#f1f5f9; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(0,0,0,.15); text-decoration:none; }
-    .pill-fb { background:rgba(24,119,242,.82); border-color:rgba(255,255,255,.35); font-weight:700; color:#fff; transition:transform .15s, background .15s; }
-    .pill-fb:hover { background:#1877f2; transform:translateY(-1px); }
+    .pill { background:rgba(15,23,42,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.24); padding:5px 11px; border-radius:999px; font-size:.75rem; color:#f1f5f9; display:inline-flex; align-items:center; gap:7px; box-shadow:0 2px 8px rgba(0,0,0,.15); text-decoration:none; }
+    .pill-fb { background:#1877f2; border-color:rgba(255,255,255,.4); font-weight:700; color:#fff; box-shadow:0 3px 12px rgba(24,119,242,.45); transition:transform .15s, background .15s; }
+    .pill-fb:hover { background:#166fe5; transform:translateY(-1px); }
+    .fb-badge { width:18px; height:18px; border-radius:50%; background:#fff; color:#1877f2; display:inline-grid; place-items:center; flex-shrink:0; }
+    .fb-badge-inv { width:18px; height:18px; border-radius:50%; background:#1877f2; color:#fff; display:inline-grid; place-items:center; flex-shrink:0; }
     .dot-live { width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 3px rgba(74,222,128,.3); }
 
     .hero-bottom { display:flex; justify-content:space-between; align-items:flex-end; gap:14px; flex-wrap:wrap; }
@@ -204,7 +206,9 @@
             <div class="pill">↻ <strong id="countdown">03:00</strong></div>
           </div>
           <a class="pill pill-fb" href="https://www.facebook.com/MeteoSorbas" target="_blank" rel="noopener">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+            <span class="fb-badge" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.29-1.73 1.76-1.73z"/></svg>
+            </span>
             Facebook · MeteoSorbas
           </a>
         </div>
@@ -310,8 +314,11 @@
           <a class="f-pill" href="https://redmeteo.ametse.org" target="_blank" rel="noopener">
             <img src="logo-ametse.png" alt="AMETSE" style="height:16px;" onerror="this.style.display='none';" /> AMETSE
           </a>
-          <a class="f-pill" href="https://www.facebook.com/MeteoSorbas" target="_blank" rel="noopener" style="color:#1877f2;">
-            📘 Facebook MeteoSorbas
+          <a class="f-pill" href="https://www.facebook.com/MeteoSorbas" target="_blank" rel="noopener" style="color:#1877f2;border-color:#bfdbfe;background:#eff6ff;">
+            <span class="fb-badge-inv" aria-hidden="true">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.29-1.73 1.76-1.73z"/></svg>
+            </span>
+            Facebook · MeteoSorbas
           </a>
           <span>· Open-Meteo</span>
         </div>
@@ -409,7 +416,6 @@
         if (rv.count) { visits = Math.max(visits, rv.count); localStorage.setItem("ms_visits", visits); }
         if (ri.count) { inter = Math.max(inter, ri.count); localStorage.setItem("ms_interactions", inter); }
         updTraffic();
-        // Consultar el resto de orígenes para mostrar el desglose acumulado en tiempo real
         const [cDir, cFb, cGoo] = await Promise.all([
           origenActual.key === "directo" ? Promise.resolve(rOrig) : fetch(`https://api.counterapi.dev/v1/${NS}/origen-directo`).then(r=>r.json()).catch(()=>({})),
           origenActual.key === "facebook" ? Promise.resolve(rOrig) : fetch(`https://api.counterapi.dev/v1/${NS}/origen-facebook`).then(r=>r.json()).catch(()=>({})),
@@ -465,10 +471,10 @@
     function horaRegistro(e, m) {
       if (m === "lluvia" || m === "lluvia_anual") return "—";
       if (m === "altitud") return null;
-      if (m === "temp_max") return e.hora_temp_max || e.hora_estacion || "--:--";
-      if (m === "temp_min") return e.hora_temp_min || e.hora_estacion || "--:--";
-      if (m === "racha") return e.hora_racha_max || e.hora_estacion || "--:--";
-      if (m === "intensidad_lluvia") return (e.intensidad_lluvia ?? 0) > 0 ? (e.hora_intensidad_max || e.hora_estacion || "--:--") : "--:--";
+      if (m === "temp_max") return e.hora_temp_max || "--:--";
+      if (m === "temp_min") return e.hora_temp_min || "--:--";
+      if (m === "racha") return e.hora_racha_max || "--:--";
+      if (m === "intensidad_lluvia") return (e.intensidad_lluvia ?? 0) > 0 ? (e.hora_intensidad_max || "--:--") : "--:--";
       return e.hora_estacion || appData.actualizado_texto || "--:--";
     }
 
