@@ -1,6 +1,6 @@
 {
-  "actualizado_iso": "2026-12-13T09:04:44.449246+00:00",
-  "actualizado_texto": "10:04",
+  "actualizado_iso": "2026-12-13T09:08:37.443521+00:00",
+  "actualizado_texto": "10:08",
   "estaciones": [
     {
       "id": "ISORBA2",
@@ -10,13 +10,13 @@
       "lat": 37.099,
       "lon": -2.132,
       "online": true,
-      "temp": 10.0,
+      "temp": 10.5,
       "hum": null,
       "viento": 0.0,
-      "racha": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1025.2,
+      "presion": 1025.0,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -74,8 +74,8 @@
           }
         ]
       },
-      "temp_max": 10.0,
-      "hora_temp_max": "10:04",
+      "temp_max": 10.5,
+      "hora_temp_max": "10:08",
       "temp_min": 4.0,
       "hora_temp_min": "07:41",
       "racha_max_dia": 0.0,
@@ -172,13 +172,13 @@
       "lat": 37.149,
       "lon": -2.082,
       "online": true,
-      "temp": 15.3,
+      "temp": 15.9,
       "hum": null,
       "viento": null,
-      "racha": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1009.2,
+      "presion": 1009.1,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -236,8 +236,8 @@
           }
         ]
       },
-      "temp_max": 15.3,
-      "hora_temp_max": "10:04",
+      "temp_max": 15.9,
+      "hora_temp_max": "10:08",
       "temp_min": 7.5,
       "hora_temp_min": "05:28",
       "racha_max_dia": 0.0,
@@ -337,10 +337,10 @@
       "temp": 12.6,
       "hum": null,
       "viento": null,
-      "racha": null,
+      "racha": 0.4,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1018.9,
+      "presion": 1019.1,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -415,13 +415,13 @@
       "lat": 37.057,
       "lon": -2.02,
       "online": true,
-      "temp": 16.7,
+      "temp": 17.1,
       "hum": null,
       "viento": 0.0,
-      "racha": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1026.0,
+      "presion": 1025.9,
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -496,10 +496,10 @@
       "lat": 37.056,
       "lon": -2.004,
       "online": true,
-      "temp": 13.1,
+      "temp": 13.7,
       "hum": null,
       "viento": null,
-      "racha": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
       "presion": 1019.2,
@@ -560,8 +560,8 @@
           }
         ]
       },
-      "temp_max": 13.1,
-      "hora_temp_max": "10:04",
+      "temp_max": 13.7,
+      "hora_temp_max": "10:08",
       "temp_min": 6.0,
       "hora_temp_min": "08:28",
       "racha_max_dia": 0.0,
@@ -577,13 +577,13 @@
       "lat": 37.114,
       "lon": -2.013,
       "online": true,
-      "temp": 11.1,
+      "temp": 11.4,
       "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1009.2,
+      "presion": 1009.1,
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -641,8 +641,8 @@
           }
         ]
       },
-      "temp_max": 11.1,
-      "hora_temp_max": "10:04",
+      "temp_max": 11.4,
+      "hora_temp_max": "10:08",
       "temp_min": 7.6,
       "hora_temp_min": "09:02",
       "racha_max_dia": null,
@@ -658,13 +658,13 @@
       "lat": 37.165,
       "lon": -2.11,
       "online": true,
-      "temp": 15.8,
+      "temp": 14.9,
       "hum": null,
       "viento": null,
-      "racha": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1021.5,
+      "presion": 1021.3,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -739,13 +739,13 @@
       "lat": 37.147,
       "lon": -2.049,
       "online": true,
-      "temp": 11.2,
+      "temp": 12.1,
       "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1040.3,
+      "presion": 1040.4,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -803,8 +803,8 @@
           }
         ]
       },
-      "temp_max": 11.2,
-      "hora_temp_max": "10:04",
+      "temp_max": 12.1,
+      "hora_temp_max": "10:08",
       "temp_min": 5.3,
       "hora_temp_min": "07:41",
       "racha_max_dia": null,
@@ -820,13 +820,13 @@
       "lat": 37.016,
       "lon": -2.029,
       "online": true,
-      "temp": 15.1,
+      "temp": 15.3,
       "hum": null,
       "viento": null,
-      "racha": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 996.6,
+      "presion": 996.7,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -884,8 +884,8 @@
           }
         ]
       },
-      "temp_max": 15.1,
-      "hora_temp_max": "09:59",
+      "temp_max": 15.3,
+      "hora_temp_max": "10:08",
       "temp_min": 8.2,
       "hora_temp_min": "00:52",
       "racha_max_dia": 0.0,
@@ -903,11 +903,11 @@
       "online": true,
       "temp": 11.6,
       "hum": null,
-      "viento": 0.0,
-      "racha": null,
+      "viento": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1016.8,
+      "presion": 1016.9,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -982,10 +982,10 @@
       "lat": 37.078,
       "lon": -2.009,
       "online": true,
-      "temp": 12.2,
+      "temp": 12.4,
       "hum": null,
       "viento": null,
-      "racha": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
       "presion": 1021.3,
@@ -1066,7 +1066,7 @@
       "temp": 8.8,
       "hum": null,
       "viento": 0.0,
-      "racha": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
       "presion": 1025.7,
@@ -1144,13 +1144,13 @@
       "lat": 37.151,
       "lon": -2.074,
       "online": true,
-      "temp": 13.1,
+      "temp": 13.5,
       "hum": null,
       "viento": null,
       "racha": null,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1031.3,
+      "presion": 1031.4,
       "prediccion_24h": {
         "code": 45,
         "texto": "Niebla",
@@ -1208,8 +1208,8 @@
           }
         ]
       },
-      "temp_max": 13.1,
-      "hora_temp_max": "09:59",
+      "temp_max": 13.5,
+      "hora_temp_max": "10:08",
       "temp_min": 9.3,
       "hora_temp_min": "00:52",
       "racha_max_dia": null,
@@ -1306,13 +1306,13 @@
       "lat": 37.128,
       "lon": -2.157,
       "online": true,
-      "temp": 13.9,
+      "temp": 14.2,
       "hum": null,
-      "viento": 0.0,
-      "racha": null,
+      "viento": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1037.8,
+      "presion": 1038.0,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -1370,8 +1370,8 @@
           }
         ]
       },
-      "temp_max": 13.9,
-      "hora_temp_max": "10:04",
+      "temp_max": 14.2,
+      "hora_temp_max": "10:08",
       "temp_min": 5.1,
       "hora_temp_min": "05:28",
       "racha_max_dia": 0.0,
@@ -1387,13 +1387,13 @@
       "lat": 37.188,
       "lon": -2.099,
       "online": true,
-      "temp": 13.6,
+      "temp": 13.3,
       "hum": null,
       "viento": null,
-      "racha": null,
+      "racha": 0.0,
       "lluvia": 0.0,
       "intensidad_lluvia": 0.0,
-      "presion": 1025.0,
+      "presion": 1024.9,
       "prediccion_24h": {
         "code": 1,
         "texto": "Poco nuboso",
@@ -1621,6 +1621,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1025.2
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 10.5,
+        "hum": null,
+        "viento": 0.0,
+        "racha": 0.0,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1025.0
       }
     ],
     "ISORBAS2": [
@@ -1706,6 +1716,16 @@
       },
       {
         "t": "13/12 10:04",
+        "temp": 13.9,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 968.5
+      },
+      {
+        "t": "13/12 10:08",
         "temp": 13.9,
         "hum": null,
         "viento": null,
@@ -1884,6 +1904,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1009.2
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 15.9,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1009.1
       }
     ],
     "ISORBA24": [
@@ -2038,6 +2068,16 @@
       },
       {
         "t": "13/12 10:04",
+        "temp": 13.9,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1020.3
+      },
+      {
+        "t": "13/12 10:08",
         "temp": 13.9,
         "hum": null,
         "viento": null,
@@ -2206,6 +2246,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1018.9
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 12.6,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1019.1
       }
     ],
     "ISORBA18": [
@@ -2377,6 +2427,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1026.0
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 17.1,
+        "hum": null,
+        "viento": 0.0,
+        "racha": 0.0,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1025.9
       }
     ],
     "ISORBA16": [
@@ -2532,6 +2592,16 @@
       {
         "t": "13/12 10:04",
         "temp": 13.1,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1019.2
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 13.7,
         "hum": null,
         "viento": null,
         "racha": null,
@@ -2699,6 +2769,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1009.2
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 11.4,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1009.1
       }
     ],
     "ISORBA15": [
@@ -2860,6 +2940,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1021.5
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 14.9,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1021.3
       }
     ],
     "ISORBA20": [
@@ -3031,6 +3121,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1040.3
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 12.1,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1040.4
       }
     ],
     "ISORBA13": [
@@ -3202,6 +3302,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 996.6
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 15.3,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 996.7
       }
     ],
     "ISORBA4": [
@@ -3363,6 +3473,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1016.8
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 11.6,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1016.9
       }
     ],
     "ISORBA7": [
@@ -3518,6 +3638,16 @@
       {
         "t": "13/12 10:04",
         "temp": 12.2,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1021.3
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 12.4,
         "hum": null,
         "viento": null,
         "racha": null,
@@ -3685,6 +3815,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1025.7
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 8.8,
+        "hum": null,
+        "viento": 0.0,
+        "racha": 0.0,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1025.7
       }
     ],
     "ISORBA19": [
@@ -3846,6 +3986,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1031.3
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 13.5,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1031.4
       }
     ],
     "ISORBA26": [
@@ -3990,6 +4140,16 @@
       },
       {
         "t": "13/12 10:04",
+        "temp": 10.1,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1024.2
+      },
+      {
+        "t": "13/12 10:08",
         "temp": 10.1,
         "hum": null,
         "viento": null,
@@ -4148,6 +4308,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1037.8
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 14.2,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1038.0
       }
     ],
     "ILUBRN5": [
@@ -4201,6 +4371,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1025.0
+      },
+      {
+        "t": "13/12 10:08",
+        "temp": 13.3,
+        "hum": null,
+        "viento": null,
+        "racha": null,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1024.9
       }
     ]
   }
