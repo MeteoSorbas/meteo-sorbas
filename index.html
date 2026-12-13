@@ -274,8 +274,9 @@
     const ICONOS_WMO = { 0:"☀️", 1:"🌤️", 2:"⛅", 3:"☁️", 45:"🌫️", 48:"🌫️", 51:"🌦️", 53:"🌦️", 55:"🌦️", 61:"🌧️", 63:"🌧️", 65:"🌧️", 71:"🌨️", 73:"🌨️", 75:"🌨️", 80:"🌦️", 81:"🌧️", 82:"⛈️", 95:"⛈️", 96:"⛈️", 99:"⛈️" };
 
     const mesActual = new Date().getMonth() + 1;
+    const esInvierno = [1, 2, 11, 12].includes(mesActual);
     let mapMetric = "temp", cardMetric = "temp";
-    let rkMetric = [1,2,11,12].includes(mesActual) ? "temp_min" : ([5,6,7,8,9].includes(mesActual) ? "temp_max" : "temp");
+    let rkMetric = esInvierno ? "temp_min" : ([5, 6, 7, 8, 9].includes(mesActual) ? "temp_max" : "temp");
     let inicioAplicado = false;
 
     let appData = { estaciones: [], historial: {} };
@@ -347,6 +348,13 @@
     function rangoDe(estaciones, m) {
       const vals = estaciones.map(e => e[m]).filter(v => v != null && !isNaN(v));
       return { lo: vals.length ? Math.min(...vals) : 0, hi: vals.length ? Math.max(...vals) : 100 };
+    }
+
+    // Ordenación estacional: en invierno (ene, feb, nov, dic) la temperatura actual también ordena de menor a mayor
+    function esOrdenAscendente(m) {
+      if (m === "temp_min") return true;
+      if (m === "temp" && esInvierno) return true;
+      return false;
     }
 
     const mapSel = document.getElementById("mapParamSelect");
@@ -456,7 +464,7 @@
 
       renderMap(filtradas);
 
-      const rkAsc = PARAMS[rkMetric].asc;
+      const rkAsc = esOrdenAscendente(rkMetric);
       const rkSorted = [...filtradas].filter(e => e[rkMetric] != null).sort((a,b) => rkAsc ? a[rkMetric]-b[rkMetric] : b[rkMetric]-a[rkMetric]);
       const { lo: rkLo, hi: rkHi } = rangoDe(rkSorted, rkMetric);
       const rkSpan = rkHi > rkLo ? rkHi - rkLo : 1;
@@ -476,7 +484,7 @@
       }).join("");
 
       document.querySelectorAll("#sortChips .btn-pill").forEach(b => b.classList.toggle("active", b.dataset.s === cardMetric));
-      const cAsc = PARAMS[cardMetric].asc;
+      const cAsc = esOrdenAscendente(cardMetric);
       const cardsList = [...filtradas].sort((a,b) => {
         if (a[cardMetric] == null) return 1; if (b[cardMetric] == null) return -1;
         return cAsc ? a[cardMetric] - b[cardMetric] : b[cardMetric] - a[cardMetric];
