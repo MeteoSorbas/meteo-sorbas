@@ -1,6 +1,6 @@
 {
-  "actualizado_iso": "2026-12-13T10:55:07.681160+00:00",
-  "actualizado_texto": "11:55",
+  "actualizado_iso": "2026-12-13T10:57:38.175437+00:00",
+  "actualizado_texto": "11:57",
   "estaciones": [
     {
       "id": "ISORBA2",
@@ -83,7 +83,17 @@
       "racha_max_dia": 9.3,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 1.0,
+      "hora_hum_max": "00:52",
+      "hum_min": 1.0,
+      "hora_hum_min": "00:52",
+      "viento_max": 0.0,
+      "hora_viento_max": "00:52",
+      "presion_max": 1026.0,
+      "hora_presion_max": "11:10",
+      "presion_min": 1023.2,
+      "hora_presion_min": "01:55"
     },
     {
       "id": "ISORBAS2",
@@ -166,7 +176,17 @@
       "racha_max_dia": 7.2,
       "hora_racha_max": "11:10",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 53.0,
+      "hora_hum_max": "10:40",
+      "hum_min": 50.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 7.2,
+      "hora_viento_max": "11:10",
+      "presion_max": 969.2,
+      "hora_presion_max": "11:10",
+      "presion_min": 967.4,
+      "hora_presion_min": "07:41"
     },
     {
       "id": "ISORBA9",
@@ -249,7 +269,17 @@
       "racha_max_dia": 11.2,
       "hora_racha_max": "11:10",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 87.0,
+      "hora_hum_max": "00:59",
+      "hum_min": 50.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 11.2,
+      "hora_viento_max": "11:10",
+      "presion_max": 1009.8,
+      "hora_presion_max": "11:10",
+      "presion_min": 1007.4,
+      "hora_presion_min": "05:28"
     },
     {
       "id": "ISORBA24",
@@ -332,7 +362,17 @@
       "racha_max_dia": 15.0,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 91.0,
+      "hora_hum_max": "00:59",
+      "hum_min": 50.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 9.5,
+      "hora_viento_max": "11:10",
+      "presion_max": 1020.7,
+      "hora_presion_max": "10:40",
+      "presion_min": 1017.9,
+      "hora_presion_min": "05:28"
     },
     {
       "id": "ISORBA23",
@@ -415,7 +455,17 @@
       "racha_max_dia": 7.2,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 94.0,
+      "hora_hum_max": "00:52",
+      "hum_min": 48.0,
+      "hora_hum_min": "10:44",
+      "viento_max": 3.6,
+      "hora_viento_max": "11:10",
+      "presion_max": 1019.5,
+      "hora_presion_max": "10:48",
+      "presion_min": 1017.2,
+      "hora_presion_min": "05:28"
     },
     {
       "id": "ISORBA18",
@@ -498,7 +548,17 @@
       "racha_max_dia": 5.4,
       "hora_racha_max": "10:44",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 95.0,
+      "hora_hum_max": "00:52",
+      "hum_min": 49.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 5.4,
+      "hora_viento_max": "10:44",
+      "presion_max": 1026.5,
+      "hora_presion_max": "11:10",
+      "presion_min": 1024.1,
+      "hora_presion_min": "03:38"
     },
     {
       "id": "ISORBA16",
@@ -581,7 +641,17 @@
       "racha_max_dia": 7.2,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 94.0,
+      "hora_hum_max": "00:59",
+      "hum_min": 55.0,
+      "hora_hum_min": "10:44",
+      "viento_max": 7.2,
+      "hora_viento_max": "11:10",
+      "presion_max": 1019.7,
+      "hora_presion_max": "11:10",
+      "presion_min": 1017.1,
+      "hora_presion_min": "05:28"
     },
     {
       "id": "ISORBA17",
@@ -664,7 +734,17 @@
       "racha_max_dia": 11.2,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 86.0,
+      "hora_hum_max": "00:59",
+      "hum_min": 53.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 7.2,
+      "hora_viento_max": "10:48",
+      "presion_max": 1009.8,
+      "hora_presion_max": "10:48",
+      "presion_min": 1007.3,
+      "hora_presion_min": "05:28"
     },
     {
       "id": "ISORBA15",
@@ -747,7 +827,17 @@
       "racha_max_dia": 5.4,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 85.0,
+      "hora_hum_max": "00:52",
+      "hum_min": 51.0,
+      "hora_hum_min": "10:40",
+      "viento_max": 3.6,
+      "hora_viento_max": "10:40",
+      "presion_max": 1022.1,
+      "hora_presion_max": "11:10",
+      "presion_min": 1019.4,
+      "hora_presion_min": "05:28"
     },
     {
       "id": "ISORBA20",
@@ -830,7 +920,17 @@
       "racha_max_dia": 14.8,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 87.0,
+      "hora_hum_max": "00:52",
+      "hum_min": 50.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 1.8,
+      "hora_viento_max": "10:44",
+      "presion_max": 1040.9,
+      "hora_presion_max": "11:10",
+      "presion_min": 1038.5,
+      "hora_presion_min": "05:28"
     },
     {
       "id": "ISORBA13",
@@ -913,7 +1013,17 @@
       "racha_max_dia": 18.0,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 90.0,
+      "hora_hum_max": "00:52",
+      "hum_min": 48.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 6.1,
+      "hora_viento_max": "10:48",
+      "presion_max": 997.2,
+      "hora_presion_max": "11:10",
+      "presion_min": 994.8,
+      "hora_presion_min": "01:55"
     },
     {
       "id": "ISORBA4",
@@ -996,7 +1106,17 @@
       "racha_max_dia": 13.0,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 89.0,
+      "hora_hum_max": "00:59",
+      "hum_min": 56.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 3.6,
+      "hora_viento_max": "10:40",
+      "presion_max": 1017.5,
+      "hora_presion_max": "11:10",
+      "presion_min": 1015.1,
+      "hora_presion_min": "05:28"
     },
     {
       "id": "ISORBA7",
@@ -1079,7 +1199,17 @@
       "racha_max_dia": 9.4,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 92.0,
+      "hora_hum_max": "00:52",
+      "hum_min": 51.0,
+      "hora_hum_min": "10:44",
+      "viento_max": 3.6,
+      "hora_viento_max": "10:44",
+      "presion_max": 1022.0,
+      "hora_presion_max": "11:10",
+      "presion_min": 1019.4,
+      "hora_presion_min": "05:28"
     },
     {
       "id": "IANDALUC124",
@@ -1160,9 +1290,19 @@
       "temp_min": 4.6,
       "hora_temp_min": "08:44",
       "racha_max_dia": 0.0,
-      "hora_racha_max": "00:52",
+      "hora_racha_max": "10:08",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 87.0,
+      "hora_hum_max": "00:52",
+      "hum_min": 62.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 0.0,
+      "hora_viento_max": "00:52",
+      "presion_max": 1026.1,
+      "hora_presion_max": "10:40",
+      "presion_min": 1023.7,
+      "hora_presion_min": "05:28"
     },
     {
       "id": "ISORBA19",
@@ -1245,7 +1385,17 @@
       "racha_max_dia": 11.2,
       "hora_racha_max": "11:10",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 86.0,
+      "hora_hum_max": "00:52",
+      "hum_min": 50.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 11.2,
+      "hora_viento_max": "11:10",
+      "presion_max": 1031.8,
+      "hora_presion_max": "10:48",
+      "presion_min": 1029.1,
+      "hora_presion_min": "01:55"
     },
     {
       "id": "ISORBA26",
@@ -1328,7 +1478,17 @@
       "racha_max_dia": 5.4,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 97.0,
+      "hora_hum_max": "00:59",
+      "hum_min": 50.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 1.8,
+      "hora_viento_max": "10:40",
+      "presion_max": 1024.7,
+      "hora_presion_max": "11:10",
+      "presion_min": 1022.4,
+      "hora_presion_min": "01:55"
     },
     {
       "id": "ISORBA22",
@@ -1411,7 +1571,17 @@
       "racha_max_dia": 11.2,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 82.0,
+      "hora_hum_max": "00:52",
+      "hum_min": 53.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 5.4,
+      "hora_viento_max": "10:40",
+      "presion_max": 1038.5,
+      "hora_presion_max": "10:44",
+      "presion_min": 1035.9,
+      "hora_presion_min": "03:38"
     },
     {
       "id": "ILUBRN5",
@@ -1494,7 +1664,17 @@
       "racha_max_dia": 8.3,
       "hora_racha_max": "10:40",
       "intensidad_max_dia": 0.0,
-      "hora_intensidad_max": "--:--"
+      "hora_intensidad_max": "--:--",
+      "hum_max": 56.0,
+      "hora_hum_max": "10:40",
+      "hum_min": 53.0,
+      "hora_hum_min": "11:10",
+      "viento_max": 6.5,
+      "hora_viento_max": "10:44",
+      "presion_max": 1025.7,
+      "hora_presion_max": "11:10",
+      "presion_min": 1024.6,
+      "hora_presion_min": "09:35"
     }
   ],
   "historial": {
