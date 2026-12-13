@@ -85,16 +85,13 @@ def leer_estacion(est):
 def main():
     estaciones = json.load(open("estaciones.json", encoding="utf-8"))
     try:
-        prev = json.load(open("datos.json", encoding="utf-8"))
+        historial = json.load(open("datos.json", encoding="utf-8")).get("historial", {})
     except Exception:
-        prev = {}
-    historial = prev.get("historial", {})
-    diario = prev.get("resumen_diario", {})
+        historial = {}
 
     utc = datetime.now(timezone.utc)
     es = utc + timedelta(hours=1)
-    hoy_ddmm, hoy_iso = es.strftime("%d/%m"), es.strftime("%Y-%m-%d")
-    marca, hora = es.strftime("%d/%m %H:%M"), es.strftime("%H:%M")
+    hoy, marca, hora = es.strftime("%d/%m"), es.strftime("%d/%m %H:%M"), es.strftime("%H:%M")
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         res = list(pool.map(leer_estacion, estaciones))
@@ -113,12 +110,12 @@ def main():
         r["intensidad_lluvia"] = intens
 
         if r.get("online"):
-            hist.append({"f": hoy_iso, "t": marca, "temp": r["temp"], "hum": r["hum"], "viento": r["viento"],
+            hist.append({"t": marca, "temp": r["temp"], "hum": r["hum"], "viento": r["viento"],
                          "racha": r["racha"], "lluvia": r["lluvia"], "intensidad_lluvia": intens, "presion": r["presion"]})
             hist = hist[-2016:]
         historial[eid] = hist
 
-        p_hoy = [p for p in hist if p.get("f") == hoy_iso or p.get("t", "").startswith(hoy_ddmm)]
+        p_hoy = [p for p in hist if p.get("t", "").startswith(hoy)]
         c_max = [(p["temp"], p["t"][-5:]) for p in p_hoy if valido(p.get("temp"))]
         c_min = list(c_max)
         for v in (r.get("temp"), r.pop("_tmax", None)):
@@ -138,29 +135,7 @@ def main():
         best_i = max(c_int, key=lambda x: x[0])
         r["intensidad_max_dia"], r["hora_intensidad_max"] = best_i[0], (best_i[1] if best_i[0] > 0 else "--:--")
 
-        # Guardar resumen diario consolidado de cada estación (hasta 365 días)
-        diario.setdefault(eid, {})
-        if r.get("online") or p_hoy:
-            temps = [p["temp"] for p in p_hoy if valido(p.get("temp"))]
-            hums = [p["hum"] for p in p_hoy if p.get("hum") is not None]
-            vientos = [p["viento"] for p in p_hoy if p.get("viento") is not None]
-            pres = [p["presion"] for p in p_hoy if p.get("presion") is not None]
-            diario[eid][hoy_iso] = {
-                "temp": round(sum(temps)/len(temps), 1) if temps else r.get("temp"),
-                "temp_max": r["temp_max"], "hora_temp_max": r["hora_temp_max"],
-                "temp_min": r["temp_min"], "hora_temp_min": r["hora_temp_min"],
-                "hum": round(sum(hums)/len(hums), 1) if hums else r.get("hum"),
-                "viento": round(sum(vientos)/len(vientos), 1) if vientos else r.get("viento"),
-                "racha": r["racha_max_dia"], "hora_racha_max": r["hora_racha_max"],
-                "lluvia": round(max([p.get("lluvia") or 0.0 for p in p_hoy] + [ll]), 1),
-                "intensidad_lluvia": r["intensidad_max_dia"], "hora_intensidad_max": r["hora_intensidad_max"],
-                "presion": round(sum(pres)/len(pres), 1) if pres else r.get("presion")
-            }
-        fechas_ord = sorted(diario[eid].keys())[-365:]
-        diario[eid] = {k: diario[eid][k] for k in fechas_ord}
-
-    json.dump({"actualizado_iso": utc.isoformat(), "actualizado_texto": hora, "fecha_hoy": hoy_iso,
-               "estaciones": res, "historial": historial, "resumen_diario": diario},
+    json.dump({"actualizado_iso": utc.isoformat(), "actualizado_texto": hora, "estaciones": res, "historial": historial},
               open("datos.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 if __name__ == "__main__":
