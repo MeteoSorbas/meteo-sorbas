@@ -1,7 +1,7 @@
 {
   "fecha_dia": "19/12",
-  "actualizado_iso": "2026-12-19T20:26:58.527293+00:00",
-  "actualizado_texto": "21:26",
+  "actualizado_iso": "2026-12-19T20:57:56.254967+00:00",
+  "actualizado_texto": "21:57",
   "estaciones": [
     {
       "id": "ISORBA2",
@@ -12,15 +12,15 @@
       "lon": -2.132,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA2.jpg",
-      "hora_estacion": "21:22",
-      "temp": 15.1,
+      "hora_estacion": "21:52",
+      "temp": 14.8,
       "hum": 1.0,
       "viento": 0.0,
       "racha": 48.3,
       "lluvia": 0.0,
       "lluvia_anual": 143.6,
       "intensidad_lluvia": 0.0,
-      "presion": 1005.1,
+      "presion": 1005.6,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -200,15 +200,15 @@
       "lon": -2.082,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA9.jpg",
-      "hora_estacion": "21:22",
-      "temp": 14.2,
-      "hum": 75.0,
-      "viento": 3.6,
+      "hora_estacion": "21:52",
+      "temp": 15.2,
+      "hum": 55.0,
+      "viento": 6.8,
       "racha": 38.5,
       "lluvia": 0.0,
       "lluvia_anual": 103.7,
       "intensidad_lluvia": 0.0,
-      "presion": 991.6,
+      "presion": 992.3,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -294,15 +294,15 @@
       "lon": -1.997,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA24.jpg",
-      "hora_estacion": "21:22",
-      "temp": 14.7,
-      "hum": 96.0,
-      "viento": 28.5,
+      "hora_estacion": "21:51",
+      "temp": 15.0,
+      "hum": 88.0,
+      "viento": 9.7,
       "racha": 37.3,
       "lluvia": 0.0,
       "lluvia_anual": 54.6,
       "intensidad_lluvia": 0.0,
-      "presion": 1000.3,
+      "presion": 1001.0,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -388,15 +388,15 @@
       "lon": -2.011,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA23.jpg",
-      "hora_estacion": "21:23",
+      "hora_estacion": "21:53",
       "temp": 13.5,
-      "hum": 94.0,
-      "viento": 9.7,
+      "hum": 91.0,
+      "viento": 8.6,
       "racha": 29.5,
       "lluvia": 0.0,
       "lluvia_anual": 177.7,
       "intensidad_lluvia": 0.0,
-      "presion": 999.3,
+      "presion": 1000.1,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -482,15 +482,15 @@
       "lon": -2.02,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA18.jpg",
-      "hora_estacion": "21:23",
-      "temp": 13.7,
-      "hum": 94.0,
-      "viento": 0.7,
+      "hora_estacion": "21:53",
+      "temp": 13.4,
+      "hum": 92.0,
+      "viento": 1.1,
       "racha": 16.6,
       "lluvia": 0.0,
       "lluvia_anual": 180.8,
       "intensidad_lluvia": 0.0,
-      "presion": 1006.1,
+      "presion": 1006.7,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -576,15 +576,15 @@
       "lon": -2.004,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA16.jpg",
-      "hora_estacion": "21:22",
-      "temp": 14.2,
-      "hum": 90.0,
-      "viento": 20.5,
+      "hora_estacion": "21:53",
+      "temp": 14.1,
+      "hum": 86.0,
+      "viento": 13.3,
       "racha": 40.3,
       "lluvia": 0.0,
       "lluvia_anual": 167.9,
       "intensidad_lluvia": 0.0,
-      "presion": 1004.0,
+      "presion": 1005.0,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -670,15 +670,15 @@
       "lon": -2.013,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA17.jpg",
-      "hora_estacion": "21:22",
-      "temp": 18.8,
-      "hum": 56.0,
-      "viento": 10.8,
+      "hora_estacion": "21:52",
+      "temp": 17.0,
+      "hum": 57.0,
+      "viento": 7.9,
       "racha": 29.5,
       "lluvia": 0.0,
       "lluvia_anual": 194.2,
       "intensidad_lluvia": 0.0,
-      "presion": 988.1,
+      "presion": 988.6,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -764,15 +764,15 @@
       "lon": -2.11,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA15.jpg",
-      "hora_estacion": "21:22",
-      "temp": 14.5,
-      "hum": 63.0,
-      "viento": 2.9,
+      "hora_estacion": "21:53",
+      "temp": 14.0,
+      "hum": 52.0,
+      "viento": 10.4,
       "racha": 27.7,
       "lluvia": 0.0,
       "lluvia_anual": 187.5,
       "intensidad_lluvia": 0.0,
-      "presion": 1001.8,
+      "presion": 1002.3,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -840,8 +840,8 @@
       "hora_intensidad_max": "--:--",
       "hum_max": 84.0,
       "hora_hum_max": "--:--",
-      "hum_min": 56.0,
-      "hora_hum_min": "--:--",
+      "hum_min": 52.0,
+      "hora_hum_min": "21:53",
       "viento_max": 24.5,
       "hora_viento_max": "--:--",
       "presion_max": 1009.9,
@@ -858,15 +858,15 @@
       "lon": -2.049,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA20.jpg",
-      "hora_estacion": "21:22",
-      "temp": 15.2,
+      "hora_estacion": "21:52",
+      "temp": 14.7,
       "hum": 69.0,
-      "viento": 1.4,
+      "viento": 2.2,
       "racha": 34.9,
       "lluvia": 0.0,
       "lluvia_anual": 157.3,
       "intensidad_lluvia": 0.0,
-      "presion": 1020.0,
+      "presion": 1020.7,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -952,15 +952,15 @@
       "lon": -2.029,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA13.jpg",
-      "hora_estacion": "21:23",
-      "temp": 14.9,
-      "hum": 91.0,
-      "viento": 6.8,
+      "hora_estacion": "21:52",
+      "temp": 15.0,
+      "hum": 89.0,
+      "viento": 10.4,
       "racha": 62.6,
       "lluvia": 0.0,
       "lluvia_anual": 162.4,
       "intensidad_lluvia": 0.0,
-      "presion": 976.5,
+      "presion": 977.2,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -1046,15 +1046,15 @@
       "lon": -2.157,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA4.jpg",
-      "hora_estacion": "21:22",
-      "temp": 15.7,
-      "hum": 55.0,
-      "viento": 9.0,
+      "hora_estacion": "21:52",
+      "temp": 15.3,
+      "hum": 53.0,
+      "viento": 1.1,
       "racha": 22.0,
       "lluvia": 0.0,
       "lluvia_anual": 157.6,
       "intensidad_lluvia": 0.0,
-      "presion": 997.2,
+      "presion": 998.0,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -1122,8 +1122,8 @@
       "hora_intensidad_max": "--:--",
       "hum_max": 95.0,
       "hora_hum_max": "--:--",
-      "hum_min": 55.0,
-      "hora_hum_min": "21:22",
+      "hum_min": 52.0,
+      "hora_hum_min": "--:--",
       "viento_max": 23.8,
       "hora_viento_max": "--:--",
       "presion_max": 1005.2,
@@ -1140,15 +1140,15 @@
       "lon": -2.009,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA7.jpg",
-      "hora_estacion": "21:22",
-      "temp": 13.2,
-      "hum": 95.0,
-      "viento": 17.3,
+      "hora_estacion": "21:52",
+      "temp": 13.1,
+      "hum": 92.0,
+      "viento": 5.8,
       "racha": 36.7,
       "lluvia": 0.0,
       "lluvia_anual": 162.4,
       "intensidad_lluvia": 0.0,
-      "presion": 1013.7,
+      "presion": 1014.4,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -1234,15 +1234,15 @@
       "lon": -2.075,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/IANDALUC124.jpg",
-      "hora_estacion": "21:15",
-      "temp": 16.4,
-      "hum": 68.0,
+      "hora_estacion": "21:45",
+      "temp": 16.2,
+      "hum": 63.0,
       "viento": 0.0,
       "racha": 0.0,
       "lluvia": 0.0,
       "lluvia_anual": 123.7,
       "intensidad_lluvia": 0.0,
-      "presion": 1004.1,
+      "presion": 1004.4,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -1310,8 +1310,8 @@
       "hora_intensidad_max": "--:--",
       "hum_max": 91.0,
       "hora_hum_max": "--:--",
-      "hum_min": 64.0,
-      "hora_hum_min": "12:00",
+      "hum_min": 63.0,
+      "hora_hum_min": "21:45",
       "viento_max": 0.0,
       "hora_viento_max": "00:15",
       "presion_max": 1013.2,
@@ -1328,15 +1328,15 @@
       "lon": -2.074,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA19.jpg",
-      "hora_estacion": "21:22",
-      "temp": 14.4,
-      "hum": 72.0,
-      "viento": 6.8,
+      "hora_estacion": "21:52",
+      "temp": 15.3,
+      "hum": 54.0,
+      "viento": 9.7,
       "racha": 42.1,
       "lluvia": 0.0,
       "lluvia_anual": 141.1,
       "intensidad_lluvia": 0.0,
-      "presion": 1010.1,
+      "presion": 1010.3,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -1404,8 +1404,8 @@
       "hora_intensidad_max": "--:--",
       "hum_max": 87.0,
       "hora_hum_max": "--:--",
-      "hum_min": 55.0,
-      "hora_hum_min": "--:--",
+      "hum_min": 54.0,
+      "hora_hum_min": "21:52",
       "viento_max": 37.8,
       "hora_viento_max": "--:--",
       "presion_max": 1018.6,
@@ -1422,15 +1422,15 @@
       "lon": -2.041,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA26.jpg",
-      "hora_estacion": "21:23",
-      "temp": 15.2,
-      "hum": 85.0,
-      "viento": 19.4,
+      "hora_estacion": "21:53",
+      "temp": 15.4,
+      "hum": 80.0,
+      "viento": 10.4,
       "racha": 33.1,
       "lluvia": 0.0,
       "lluvia_anual": 55.9,
       "intensidad_lluvia": 0.0,
-      "presion": 1004.0,
+      "presion": 1004.4,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -1516,15 +1516,15 @@
       "lon": -2.157,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ISORBA22.jpg",
-      "hora_estacion": "21:23",
-      "temp": 14.3,
-      "hum": 55.0,
-      "viento": 11.5,
+      "hora_estacion": "21:53",
+      "temp": 15.3,
+      "hum": 47.0,
+      "viento": 16.2,
       "racha": 29.5,
       "lluvia": 0.0,
       "lluvia_anual": 194.6,
       "intensidad_lluvia": 0.0,
-      "presion": 1018.7,
+      "presion": 1019.2,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -1592,8 +1592,8 @@
       "hora_intensidad_max": "--:--",
       "hum_max": 89.0,
       "hora_hum_max": "--:--",
-      "hum_min": 54.0,
-      "hora_hum_min": "--:--",
+      "hum_min": 47.0,
+      "hora_hum_min": "21:53",
       "viento_max": 33.1,
       "hora_viento_max": "--:--",
       "presion_max": 1026.2,
@@ -1610,15 +1610,15 @@
       "lon": -2.099,
       "online": true,
       "imagen": "https://redmeteo.ametse.org/fotos/ILUBRN5.jpg",
-      "hora_estacion": "21:22",
+      "hora_estacion": "21:52",
       "temp": 12.6,
-      "hum": 70.0,
-      "viento": 7.9,
+      "hum": 65.0,
+      "viento": 2.2,
       "racha": 25.2,
       "lluvia": 0.0,
       "lluvia_anual": 190.3,
       "intensidad_lluvia": 0.0,
-      "presion": 1005.8,
+      "presion": 1007.0,
       "prediccion_24h": {
         "code": 3,
         "texto": "Nuboso",
@@ -3037,6 +3037,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1005.1
+      },
+      {
+        "t": "19/12 21:52",
+        "temp": 14.8,
+        "hum": 1.0,
+        "viento": 0.0,
+        "racha": 48.3,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1005.6
       }
     ],
     "ISORBAS2": [
@@ -5381,6 +5391,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 991.6
+      },
+      {
+        "t": "19/12 21:52",
+        "temp": 15.2,
+        "hum": 55.0,
+        "viento": 6.8,
+        "racha": 38.5,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 992.3
       }
     ],
     "ISORBA24": [
@@ -6723,6 +6743,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1000.3
+      },
+      {
+        "t": "19/12 21:51",
+        "temp": 15.0,
+        "hum": 88.0,
+        "viento": 9.7,
+        "racha": 37.3,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1001.0
       }
     ],
     "ISORBA23": [
@@ -8065,6 +8095,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 999.3
+      },
+      {
+        "t": "19/12 21:53",
+        "temp": 13.5,
+        "hum": 91.0,
+        "viento": 8.6,
+        "racha": 29.5,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1000.1
       }
     ],
     "ISORBA18": [
@@ -9407,6 +9447,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1006.1
+      },
+      {
+        "t": "19/12 21:53",
+        "temp": 13.4,
+        "hum": 92.0,
+        "viento": 1.1,
+        "racha": 16.6,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1006.7
       }
     ],
     "ISORBA16": [
@@ -10619,6 +10669,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1004.0
+      },
+      {
+        "t": "19/12 21:53",
+        "temp": 14.1,
+        "hum": 86.0,
+        "viento": 13.3,
+        "racha": 40.3,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1005.0
       }
     ],
     "ISORBA17": [
@@ -11951,6 +12011,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 988.1
+      },
+      {
+        "t": "19/12 21:52",
+        "temp": 17.0,
+        "hum": 57.0,
+        "viento": 7.9,
+        "racha": 29.5,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 988.6
       }
     ],
     "ISORBA15": [
@@ -13293,6 +13363,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1001.8
+      },
+      {
+        "t": "19/12 21:53",
+        "temp": 14.0,
+        "hum": 52.0,
+        "viento": 10.4,
+        "racha": 27.7,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1002.3
       }
     ],
     "ISORBA20": [
@@ -14635,6 +14715,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1020.0
+      },
+      {
+        "t": "19/12 21:52",
+        "temp": 14.7,
+        "hum": 69.0,
+        "viento": 2.2,
+        "racha": 34.9,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1020.7
       }
     ],
     "ISORBA13": [
@@ -15967,6 +16057,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 976.5
+      },
+      {
+        "t": "19/12 21:52",
+        "temp": 15.0,
+        "hum": 89.0,
+        "viento": 10.4,
+        "racha": 62.6,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 977.2
       }
     ],
     "ISORBA4": [
@@ -17289,6 +17389,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 997.2
+      },
+      {
+        "t": "19/12 21:52",
+        "temp": 15.3,
+        "hum": 53.0,
+        "viento": 1.1,
+        "racha": 22.0,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 998.0
       }
     ],
     "ISORBA7": [
@@ -18621,6 +18731,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1013.7
+      },
+      {
+        "t": "19/12 21:52",
+        "temp": 13.1,
+        "hum": 92.0,
+        "viento": 5.8,
+        "racha": 36.7,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1014.4
       }
     ],
     "IANDALUC124": [
@@ -19943,6 +20063,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1004.1
+      },
+      {
+        "t": "19/12 21:45",
+        "temp": 16.2,
+        "hum": 63.0,
+        "viento": 0.0,
+        "racha": 0.0,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1004.4
       }
     ],
     "ISORBA19": [
@@ -21275,6 +21405,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1010.1
+      },
+      {
+        "t": "19/12 21:52",
+        "temp": 15.3,
+        "hum": 54.0,
+        "viento": 9.7,
+        "racha": 42.1,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1010.3
       }
     ],
     "ISORBA26": [
@@ -22607,6 +22747,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1004.0
+      },
+      {
+        "t": "19/12 21:53",
+        "temp": 15.4,
+        "hum": 80.0,
+        "viento": 10.4,
+        "racha": 33.1,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1004.4
       }
     ],
     "ISORBA22": [
@@ -23949,6 +24099,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1018.7
+      },
+      {
+        "t": "19/12 21:53",
+        "temp": 15.3,
+        "hum": 47.0,
+        "viento": 16.2,
+        "racha": 29.5,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1019.2
       }
     ],
     "ILUBRN5": [
@@ -25281,6 +25441,16 @@
         "lluvia": 0.0,
         "intensidad_lluvia": 0.0,
         "presion": 1005.8
+      },
+      {
+        "t": "19/12 21:52",
+        "temp": 12.6,
+        "hum": 65.0,
+        "viento": 2.2,
+        "racha": 25.2,
+        "lluvia": 0.0,
+        "intensidad_lluvia": 0.0,
+        "presion": 1007.0
       }
     ]
   }
